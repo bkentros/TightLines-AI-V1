@@ -713,7 +713,7 @@ export default function ColorPickerScreen() {
 }
 const s = StyleSheet.create({
   artworkFrame: { overflow: "hidden", backgroundColor: paper.dashboardWhite },
-  selectionWash: { ...StyleSheet.absoluteFillObject, backgroundColor: paper.dashboardBlueLight, opacity: 0.42 },
+  selectionWash: { ...StyleSheet.absoluteFill, backgroundColor: paper.dashboardBlueLight, opacity: 0.42 },
   categoryCard: { width: "48%", borderWidth: 1, borderColor: paper.dashboardLine, borderRadius: paperRadius.card, backgroundColor: "white", alignItems: "center", overflow: "hidden", ...paperShadows.hard },
   categoryFooter: { width: "100%", paddingHorizontal: 6, paddingVertical: 10, gap: 3, borderTopWidth: 1, borderTopColor: paper.dashboardLine },
   categoryHint: { fontFamily: paperFonts.displayItalic, fontSize: 10, lineHeight: 14, textAlign: "center", color: paper.dashboardMuted },

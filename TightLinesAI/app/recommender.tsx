@@ -611,7 +611,7 @@ function SpeciesCard({
           <View
             pointerEvents="none"
             style={[
-              StyleSheet.absoluteFillObject,
+              StyleSheet.absoluteFill,
               { backgroundColor: paper.dashboardBlueSky, mixBlendMode: "multiply" },
             ]}
           />
@@ -2172,7 +2172,7 @@ const styles = StyleSheet.create({
     position: "relative",
   },
   loadingOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     justifyContent: "flex-end",
     alignItems: "center",
     paddingBottom: spacing.xl * 2,

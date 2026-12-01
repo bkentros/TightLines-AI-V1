@@ -3262,7 +3262,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.5,
   },
   forecastTileLockVeil: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(255,255,255,0.28)",
   },
   forecastTileLockIcon: {

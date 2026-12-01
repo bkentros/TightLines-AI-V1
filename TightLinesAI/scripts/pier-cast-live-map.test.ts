@@ -117,7 +117,7 @@ test("the map screen is the Live Lake Map web view, not the retired native map",
   assert.match(screen, /AppState\.addEventListener/); // and in the background
   assert.match(screen, /Try again/);
   assert.match(layout, /name="pier-cast-map"[\s\S]{0,200}gestureEnabled: false/);
-  assert.equal(pkg.dependencies["react-native-webview"], "13.16.0");
+  assert.equal(pkg.dependencies["react-native-webview"], "13.16.1");
 });
 
 test("the page speaks the same bridge", () => {

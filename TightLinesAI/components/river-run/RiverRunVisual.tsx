@@ -935,7 +935,7 @@ const styles = StyleSheet.create({
     height: ART_HEIGHT,
     marginTop: 3,
   },
-  fill: { ...StyleSheet.absoluteFillObject },
+  fill: { ...StyleSheet.absoluteFill },
   stageFish: {
     position: "absolute",
     top: 24,

@@ -605,7 +605,7 @@ export default function RiverRunScreen() {
 
   return (
     <SafeAreaView style={styles.safeRoot} edges={["top"]}>
-      <StatusBar style="light" backgroundColor={paper.dashboardInk} />
+      <StatusBar style="light" />
       {CHINOOK_IMAGE
         ? (
           <View pointerEvents="none" style={styles.preloadImage}>

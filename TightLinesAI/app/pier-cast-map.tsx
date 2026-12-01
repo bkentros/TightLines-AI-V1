@@ -458,7 +458,7 @@ export default function PierCastMapScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: NAVY },
   web: { flex: 1, backgroundColor: NAVY },
-  cover: { ...StyleSheet.absoluteFillObject, backgroundColor: NAVY },
+  cover: { ...StyleSheet.absoluteFill, backgroundColor: NAVY },
   centerScroll: { flex: 1, width: "100%" },
   center: {
     flexGrow: 1,

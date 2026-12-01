@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     paddingBottom: paperSpacing.md,
     backgroundColor: paper.dashboardInk,
   },
-  heroTopo: { ...StyleSheet.absoluteFillObject },
+  heroTopo: { ...StyleSheet.absoluteFill },
   eyebrow: {
     marginBottom: paperSpacing.sm,
     fontFamily: paperFonts.metaMonoBold,

@@ -11,7 +11,7 @@
 
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, type ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { paper } from '../../lib/theme';
 
@@ -25,7 +25,7 @@ function TabIcon({
 }: {
   iconName: keyof typeof Ionicons.glyphMap;
   iconNameActive: keyof typeof Ionicons.glyphMap;
-  color: string;
+  color: ColorValue;
   focused: boolean;
 }) {
   return (
@@ -46,7 +46,7 @@ function TabLabel({
   focused,
 }: {
   label: string;
-  color: string;
+  color: ColorValue;
   focused: boolean;
 }) {
   return (

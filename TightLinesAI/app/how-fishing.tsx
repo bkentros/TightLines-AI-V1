@@ -1537,7 +1537,7 @@ const styles = StyleSheet.create({
 
   /* Confirmation surface */
   confirmBgLines: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     opacity: 0.18,
   },
   confirmOuter: {
@@ -1741,7 +1741,7 @@ const styles = StyleSheet.create({
     position: "relative",
   },
   loadingOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     justifyContent: "flex-end",
     alignItems: "center",
     paddingBottom: paperSpacing.xl + paperSpacing.md,

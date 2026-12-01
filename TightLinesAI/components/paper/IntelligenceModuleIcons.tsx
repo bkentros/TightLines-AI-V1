@@ -752,7 +752,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   emblemInner: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     margin: 2,
   },
   emblemArt: {
@@ -769,7 +769,7 @@ const styles = StyleSheet.create({
     zIndex: 3,
   },
   emblemSheen: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     borderWidth: 1,
     zIndex: 5,
   },

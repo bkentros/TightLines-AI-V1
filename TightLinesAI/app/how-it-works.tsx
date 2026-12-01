@@ -1351,7 +1351,7 @@ const styles = StyleSheet.create({
     transform: [{ rotate: "-3deg" }],
   },
   pierWater: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "#0D2A40",
   },
   pierPhone: {
