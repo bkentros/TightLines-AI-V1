@@ -12,11 +12,6 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#0a1628"
-    },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.finseekr.finfindr",
@@ -39,6 +34,18 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#0a1628",
+          "imageWidth": 200,
+          "ios": {
+            "enableFullScreenImage_legacy": true
+          }
+        }
+      ],
       "expo-router",
       "@maplibre/maplibre-react-native",
       "expo-sqlite",
