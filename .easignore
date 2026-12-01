@@ -1,14 +1,16 @@
 # EAS archives from the Git root. Exclude material outside the mobile app.
-/.git/
+/.git
 /.claire/
 /.claude/
 /.cursor/
 /.github/
 /.wrangler/
 /docs/
+/Claude outputs/
 /legal-site/
 /lib/
 /deliverables/
+/marketing/
 /tmp/
 /*.jpg
 /*.png
@@ -39,7 +41,12 @@
 /TightLinesAI/scripts/
 /TightLinesAI/docs/
 /TightLinesAI/tmp/
+/TightLinesAI/web/
 /TightLinesAI/assets/store-listing/
+# Large QA-only River Run fixtures are excluded from mobile builds.
+/TightLinesAI/lib/riverRun*ReviewFixtures.generated.ts
+/TightLinesAI/lib/riverRunReviewFixtures.ts
+/TightLinesAI/lib/riverRunReviewFixtures.types.ts
 
 # Editor, operating-system, log, and compiler metadata
 /TightLinesAI/.DS_Store
