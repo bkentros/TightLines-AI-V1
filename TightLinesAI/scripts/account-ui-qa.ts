@@ -56,18 +56,18 @@ assert.match(
 );
 assert.match(
   membership,
-  /SIX INTELLIGENCE TOOLS · ONE MEMBERSHIP/,
-  "The membership page must identify all six included intelligence tools",
+  /\{ANGLER_FEATURES\.length\} TOOLS · ONE MEMBERSHIP/,
+  "The membership count must use the same list as the benefits",
 );
 assert.match(
   welcome,
-  /moduleId: "todays-bite"[\s\S]*?moduleId: "tackle-box"[\s\S]*?moduleId: "river-run"[\s\S]*?moduleId: "pier-cast"[\s\S]*?moduleId: "color-match"[\s\S]*?moduleId: "water-read"/,
-  "The public welcome screen must show all six Angler modules in product-priority order",
+  /moduleId: "todays-bite"[\s\S]*?moduleId: "tackle-box"[\s\S]*?moduleId: "river-run"[\s\S]*?moduleId: "pier-cast"[\s\S]*?moduleId: "water-read"/,
+  "The public welcome screen must show the five active tools in product-priority order",
 );
 assert.match(
   membership,
-  /module: 'todays-bite'[\s\S]*?module: 'tackle-box'[\s\S]*?module: 'river-run'[\s\S]*?module: 'pier-cast'[\s\S]*?module: 'color-match'[\s\S]*?module: 'water-read'/,
-  "Angler benefits must follow the current six-feature product order",
+  /module: 'todays-bite'[\s\S]*?module: 'tackle-box'[\s\S]*?module: 'river-run'[\s\S]*?module: 'pier-cast'[\s\S]*?module: 'water-read'/,
+  "Angler benefits must follow the five-tool product order",
 );
 assert.doesNotMatch(
   membership,
@@ -81,10 +81,10 @@ assert.match(
 );
 assert.match(
   unlockedModal,
-  /Today's Bite, Tackle Box, River Migration, Pier Cast, Color Match, and Water Read/,
-  "The Angler unlock confirmation must name all six included features",
+  /Today's Bite, Tackle Box, River Migration, Pier Cast, and Water Read/,
+  "The Angler unlock confirmation must name the five included features",
 );
 
 console.log(
-  "Account UI QA passed: two-tab shell, premium Settings, and six-feature Angler membership.",
+  "Account UI QA passed: two-tab shell, premium Settings, and five-tool Angler membership.",
 );

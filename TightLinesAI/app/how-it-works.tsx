@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useCallback, useEffect, useId, useRef } from "react";
+import { Fragment, useCallback, useEffect, useId, useRef } from "react";
 import {
   Image,
   type ImageSourcePropType,
@@ -34,7 +34,6 @@ type FeatureRoute =
   | "/river-run"
   | "/recommender"
   | "/water-reader"
-  | "/color-picker"
   | "/pier-cast-review";
 
 type FeatureGuide = {
@@ -120,27 +119,6 @@ const ART = {
     canvas: [960, 960],
     box: [0, 0, 960, 960],
   },
-  crankbait: {
-    source: require("../assets/images/color-picker/illustrated/crankbait.png"),
-    canvas: [768, 768],
-    box: [0, 0, 768, 768],
-  },
-  // Water clarity scenes: the painted circle sits inside a white square.
-  clear: {
-    source: require("../assets/images/color-picker/illustrated/clear.png"),
-    canvas: [768, 768],
-    box: [64, 64, 704, 704],
-  },
-  stained: {
-    source: require("../assets/images/color-picker/illustrated/stained.png"),
-    canvas: [768, 768],
-    box: [76, 76, 692, 692],
-  },
-  dirty: {
-    source: require("../assets/images/color-picker/illustrated/dirty.png"),
-    canvas: [768, 768],
-    box: [52, 52, 716, 716],
-  },
 } satisfies Record<string, Art>;
 
 const LIVE_MAP_PREVIEW = require(
@@ -201,33 +179,11 @@ const EVERY_TRIP: FeatureGuide[] = [
     accentDeep: "#8A6A1A",
     tint: "#FCF6E6",
   },
-  {
-    code: "03",
-    title: "Color Match",
-    tag: "THE COLOR",
-    question: "Which color, and why?",
-    cue: "Which color",
-    summary:
-      "Pick your bait and the water clarity. Get colors for bright sun and for cloud cover.",
-    gets: [
-      { icon: "sunny-outline", label: "2 for sun" },
-      { icon: "cloudy-outline", label: "2 for clouds" },
-      { icon: "water-outline", label: "Clear to muddy" },
-    ],
-    worksOn: "Soft plastics, hard baits, jigs and flies",
-    module: "color-match",
-    route: "/color-picker",
-    action: "Open Color Match",
-    iconBg: ["#FBEBDD", "#F3C9A7"],
-    accent: "#D9772B",
-    accentDeep: "#9B4E18",
-    tint: "#FDF1E6",
-  },
 ];
 
 const GO_DEEPER: FeatureGuide[] = [
   {
-    code: "04",
+    code: "03",
     title: "River Migration",
     tag: "THE RUN",
     question: "Where is the run right now?",
@@ -251,7 +207,7 @@ const GO_DEEPER: FeatureGuide[] = [
     tint: "#FDF0EE",
   },
   {
-    code: "05",
+    code: "04",
     title: "PierCast",
     tag: "THE PIER",
     question: "Which pier is worth the drive?",
@@ -274,7 +230,7 @@ const GO_DEEPER: FeatureGuide[] = [
     tint: "#EAF5F3",
   },
   {
-    code: "06",
+    code: "05",
     title: "Water Read",
     tag: "THE WATER",
     question: "Where do I start on new water?",
@@ -298,8 +254,6 @@ const GO_DEEPER: FeatureGuide[] = [
 ];
 
 const ALL_FEATURES = [...EVERY_TRIP, ...GO_DEEPER];
-
-const TRIP_STEPS: IntelligenceModuleId[] = ["todays-bite", "tackle-box", "color-match"];
 
 // ── Screen ───────────────────────────────────────────────────────────────
 
@@ -417,7 +371,7 @@ export default function FeatureGuideScreen() {
 
           <SectionLabel
             title="Every trip"
-            caption="Plan the day, the bait and the color."
+            caption="Plan when to fish and what to throw."
           />
           {EVERY_TRIP.map(renderCard)}
 
@@ -461,7 +415,7 @@ function Hero({ onJump }: { onJump: (module: IntelligenceModuleId) => void }) {
       <View style={styles.heroCopy}>
         <Text style={styles.heroEyebrow}>THE FINFINDR FIELD GUIDE</Text>
         <Text style={styles.heroTitle} allowFontScaling={false}>
-          Six tools.{"\n"}One answer each.
+          Five tools.{"\n"}One answer each.
         </Text>
         <Text style={styles.heroBody}>
           Start with the question you have today.
@@ -479,30 +433,37 @@ function Hero({ onJump }: { onJump: (module: IntelligenceModuleId) => void }) {
       </View>
 
       <View style={styles.heroIndex}>
-        {ALL_FEATURES.map((feature) => (
-          <Pressable
-            key={feature.module}
-            onPress={() => onJump(feature.module)}
-            style={({ pressed }) => [
-              styles.heroIndexItem,
-              pressed && styles.heroIndexItemPressed,
-            ]}
-            accessibilityRole="button"
-            accessibilityLabel={`Jump to ${feature.title}: ${feature.question}`}
-          >
-            <View
-              style={[styles.heroIndexDot, { backgroundColor: feature.accent }]}
-            />
-            <View style={styles.heroIndexText}>
-              <Text style={styles.heroIndexTitle} numberOfLines={1}>
-                {feature.title}
-              </Text>
-              <Text style={styles.heroIndexQuestion} numberOfLines={1}>
-                {feature.cue}
-              </Text>
-            </View>
-          </Pressable>
-        ))}
+        {ALL_FEATURES.map((feature, index) => {
+          const wide = ALL_FEATURES.length % 2 === 1 &&
+            index === ALL_FEATURES.length - 1;
+          return (
+            <Pressable
+              key={feature.module}
+              onPress={() => onJump(feature.module)}
+              style={({ pressed }) => [
+                styles.heroIndexItem,
+                wide && styles.heroIndexItemWide,
+                pressed && styles.heroIndexItemPressed,
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel={`Jump to ${feature.title}: ${feature.question}`}
+            >
+              <View
+                style={[styles.heroIndexDot, { backgroundColor: feature.accent }]}
+              />
+              <View
+                style={[styles.heroIndexText, wide && styles.heroIndexTextWide]}
+              >
+                <Text style={styles.heroIndexTitle} numberOfLines={1}>
+                  {feature.title}
+                </Text>
+                <Text style={styles.heroIndexQuestion} numberOfLines={1}>
+                  {feature.cue}
+                </Text>
+              </View>
+            </Pressable>
+          );
+        })}
       </View>
     </View>
   );
@@ -538,7 +499,7 @@ function DeepWater() {
   );
 }
 
-// ── Three-tap trip ───────────────────────────────────────────────────────
+// ── Trip planning ───────────────────────────────────────────────────────
 
 function TripStrip({
   onJump,
@@ -547,50 +508,47 @@ function TripStrip({
 }) {
   return (
     <View style={styles.trip}>
-      <Text style={styles.tripTitle}>A trip in three taps</Text>
+      <Text style={styles.tripTitle}>Plan your trip</Text>
       <View style={styles.tripRow}>
-        {TRIP_STEPS.map((module, index) => {
-          const feature = ALL_FEATURES.find((f) => f.module === module)!;
-          return (
-            <View key={module} style={styles.tripStepWrap}>
-              <Pressable
-                style={({ pressed }) => [
-                  styles.tripStep,
-                  pressed && styles.tripStepPressed,
-                ]}
-                onPress={() => onJump(module)}
-                accessibilityRole="button"
-                accessibilityLabel={`Step ${index + 1}: ${feature.title}, ${feature.cue}`}
+        {EVERY_TRIP.map((feature, index) => (
+          <Fragment key={feature.module}>
+            <Pressable
+              style={({ pressed }) => [
+                styles.tripStep,
+                pressed && styles.tripStepPressed,
+              ]}
+              onPress={() => onJump(feature.module)}
+              accessibilityRole="button"
+              accessibilityLabel={`Step ${index + 1}: ${feature.title}, ${feature.cue}`}
+            >
+              <IntelligenceModuleEmblem
+                module={feature.module}
+                iconBg={feature.iconBg}
+                iconBorder={feature.accent}
+                iconColor={feature.accentDeep}
+                size={38}
+                animate={false}
+              />
+              <Text style={styles.tripStepTitle} numberOfLines={2}>
+                {feature.title}
+              </Text>
+              <Text
+                style={[styles.tripStepCue, { color: feature.accentDeep }]}
+                numberOfLines={2}
               >
-                <IntelligenceModuleEmblem
-                  module={feature.module}
-                  iconBg={feature.iconBg}
-                  iconBorder={feature.accent}
-                  iconColor={feature.accentDeep}
-                  size={38}
-                  animate={false}
-                />
-                <Text style={styles.tripStepTitle} numberOfLines={1}>
-                  {feature.title}
-                </Text>
-                <Text
-                  style={[styles.tripStepCue, { color: feature.accentDeep }]}
-                  numberOfLines={1}
-                >
-                  {feature.cue}
-                </Text>
-              </Pressable>
-              {index < TRIP_STEPS.length - 1 ? (
-                <Ionicons
-                  name="chevron-forward"
-                  size={14}
-                  color="rgba(10,27,46,0.28)"
-                  style={styles.tripArrow}
-                />
-              ) : null}
-            </View>
-          );
-        })}
+                {feature.cue}
+              </Text>
+            </Pressable>
+            {index < EVERY_TRIP.length - 1 ? (
+              <Ionicons
+                name="chevron-forward"
+                size={14}
+                color="rgba(10,27,46,0.28)"
+                style={styles.tripArrow}
+              />
+            ) : null}
+          </Fragment>
+        ))}
       </View>
     </View>
   );
@@ -747,31 +705,6 @@ function FeatureStage({ feature }: { feature: FeatureGuide }) {
           </View>
           <View style={[styles.plate, styles.tacklePlateFront]}>
             <ArtImage art={ART.squarebill} width={138} />
-          </View>
-        </>
-      );
-    case "color-match":
-      return (
-        <>
-          <StageGlow color={feature.accent} />
-          <View style={[styles.plate, styles.colorPlate]}>
-            <ArtImage art={ART.crankbait} width={140} />
-          </View>
-          <View style={styles.clarityRow}>
-            {(
-              [
-                [ART.clear, "CLEAR"],
-                [ART.stained, "STAINED"],
-                [ART.dirty, "MUDDY"],
-              ] as const
-            ).map(([art, label]) => (
-              <View key={label} style={styles.clarityItem}>
-                <View style={styles.clarityDisc}>
-                  <ArtImage art={art} width={46} />
-                </View>
-                <Text style={styles.clarityLabel}>{label}</Text>
-              </View>
-            ))}
           </View>
         </>
       );
@@ -981,6 +914,9 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 10,
   },
+  heroIndexItemWide: {
+    width: "100%",
+  },
   heroIndexItemPressed: {
     backgroundColor: "rgba(255,255,255,0.08)",
   },
@@ -993,13 +929,21 @@ const styles = StyleSheet.create({
     minWidth: 0,
     flex: 1,
   },
+  heroIndexTextWide: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
   heroIndexTitle: {
+    flexShrink: 1,
     fontFamily: paperFonts.bodySemiBold,
     fontSize: 13,
     lineHeight: 17,
     color: "#FFFFFF",
   },
   heroIndexQuestion: {
+    flexShrink: 1,
     fontFamily: paperFonts.body,
     fontSize: 11,
     lineHeight: 15,
@@ -1027,13 +971,9 @@ const styles = StyleSheet.create({
   },
   tripRow: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "stretch",
+    gap: 8,
     marginTop: 10,
-  },
-  tripStepWrap: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
   },
   tripStep: {
     flex: 1,
@@ -1046,19 +986,21 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(10,27,46,0.05)",
   },
   tripStepTitle: {
+    textAlign: "center",
     fontFamily: paperFonts.bodySemiBold,
     fontSize: 12.5,
     lineHeight: 16,
     color: paper.dashboardInk,
   },
   tripStepCue: {
+    textAlign: "center",
     marginTop: -4,
     fontFamily: paperFonts.displayItalic,
     fontSize: 13,
     lineHeight: 17,
   },
   tripArrow: {
-    marginHorizontal: -2,
+    alignSelf: "center",
     marginTop: -18,
   },
 
@@ -1292,42 +1234,6 @@ const styles = StyleSheet.create({
     left: "50%",
     marginLeft: -116,
     top: 22,
-  },
-  colorPlate: {
-    width: 132,
-    height: 132,
-    left: "50%",
-    marginLeft: -136,
-    top: 20,
-  },
-  clarityRow: {
-    position: "absolute",
-    left: "50%",
-    marginLeft: 12,
-    top: 46,
-    flexDirection: "row",
-    gap: 10,
-  },
-  clarityItem: {
-    alignItems: "center",
-    gap: 6,
-  },
-  clarityDisc: {
-    width: 40,
-    height: 40,
-    alignItems: "center",
-    justifyContent: "center",
-    overflow: "hidden",
-    borderRadius: 20,
-    borderWidth: 2,
-    borderColor: "#FFFFFF",
-    ...paperShadows.hard,
-  },
-  clarityLabel: {
-    fontFamily: paperFonts.metaMonoBold,
-    fontSize: 7.5,
-    letterSpacing: 1,
-    color: "#9B4E18",
   },
   riverBed: {
     position: "absolute",

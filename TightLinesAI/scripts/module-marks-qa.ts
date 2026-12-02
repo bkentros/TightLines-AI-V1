@@ -10,12 +10,11 @@ const marks = readFileSync(
   "utf8",
 );
 const preview = readFileSync(`${projectRoot}app/module-icons-preview.tsx`, "utf8");
-const moduleCopy = readFileSync(`${projectRoot}lib/intelligenceModuleCopy.ts`, "utf8");
 
 assert.match(
   home,
-  /code="05"[\s\S]*?title="Color Match"[\s\S]*?tag="COLOR GUIDE"[\s\S]*?moduleId="color-match"[\s\S]*?iconBorder="#D9772B"[\s\S]*?onPress=\{\(\) => router\.push\("\/color-picker"\)\}[\s\S]*?code="06"[\s\S]*?title="Water Read"/,
-  "Color Match must be the orange, openable fifth module",
+  /code="05"\s+title="Water Read"/,
+  "Water Read must immediately follow the first four numbered modules",
 );
 assert.doesNotMatch(
   home,
@@ -50,7 +49,7 @@ assert.doesNotMatch(
 );
 assert.match(
   guide,
-  /Six tools\.\{"\\n"\}One answer each\.[\s\S]*?Start with the question you have today\./,
+  /Five tools\.\{"\\n"\}One answer each\.[\s\S]*?Start with the question you have today\./,
   "The getting-started hero must keep its concise question-first framing",
 );
 
@@ -80,15 +79,15 @@ for (const component of [
 }
 assert.match(
   preview,
-  /id: "color-match"[\s\S]*?title: "Color Match"[\s\S]*?key: "field"/,
-  "The internal icon preview must cover Color Match and the field-mark pass",
+  /id: "pier-cast"[\s\S]*?code: "05"[\s\S]*?key: "field"/,
+  "The icon preview must show the five active modules and the field marks",
 );
-assert.match(
-  moduleCopy,
-  /"color-match": "Lure and fly colors for clarity and light"/,
-  "Color Match must include fly color guidance",
+assert.doesNotMatch(
+  preview,
+  /color-match|Color Match/,
+  "The archived mark must stay out of the preview",
 );
 
 console.log(
-  "Module mark QA passed: compact guide CTA, shared instrument system, six refined marks, and fly-inclusive Color Match.",
+  "Module mark QA passed: compact guide CTA and five visible module marks.",
 );

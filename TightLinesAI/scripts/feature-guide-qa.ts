@@ -62,17 +62,21 @@ assert.match(
 
 assert.match(
   guide,
-  /title: "Today's Bite"[\s\S]*?title: "Tackle Box"[\s\S]*?title: "Color Match"[\s\S]*?title: "River Migration"[\s\S]*?title: "PierCast"[\s\S]*?title: "Water Read"/,
+  /title: "Today's Bite"[\s\S]*?title: "Tackle Box"[\s\S]*?title: "River Migration"[\s\S]*?title: "PierCast"[\s\S]*?title: "Water Read"/,
   "Feature guidance must follow the every-trip, then go-deeper order",
 );
 
 for (const field of ["question:", "summary:", "gets:", "worksOn:"]) {
   assert.equal(
     guide.split(`\n    ${field}`).length - 1,
-    6,
+    5,
     `Every feature card must define ${field.replace(":", "")}`,
   );
 }
+
+assert.match(guide, /heroIndexItemWide:\s*\{\s*width: "100%"/);
+assert.match(guide, /styles\.tripRow\}[\s\S]*?EVERY_TRIP\.map[\s\S]*?<Fragment[\s\S]*?styles\.tripStep/);
+assert.doesNotMatch(guide, /three taps|TRIP_STEPS/i);
 
 assert.match(
   guide,
@@ -86,15 +90,10 @@ assert.match(
   "Tackle Box must list only the species the wizard offers",
 );
 
-assert.match(
+assert.doesNotMatch(
   guide,
-  /module: "color-match"[\s\S]*?route: "\/color-picker"/,
-  "Color Match must be openable",
-);
-assert.match(
-  guide,
-  /label: "2 for sun"[\s\S]*?label: "2 for clouds"/,
-  "Color Match must describe its honest two-by-two guidance",
+  /Color Match|color-match|color-picker/i,
+  "The public feature guide must omit the owner-only tool",
 );
 
 assert.match(
@@ -122,5 +121,5 @@ assert.doesNotMatch(
 );
 
 console.log(
-  "Feature guide QA passed: image-forward six-tool guide, location hand-off, honest coverage, and seasonal product boundaries.",
+  "Feature guide QA passed: five-tool guide, location hand-off, coverage, and seasonal product boundaries.",
 );

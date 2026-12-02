@@ -128,16 +128,6 @@ const FEATURES: {
   },
   {
     numeral: "V",
-    moduleId: "color-match",
-    title: "Color Match",
-    tag: "COLOR GUIDE",
-    blurb: INTELLIGENCE_MODULE_DESCRIPTIONS["color-match"],
-    iconBg: ["#FBEBDD", "#F3C9A7"],
-    iconBorder: "#D9772B",
-    iconColor: "#9B4E18",
-  },
-  {
-    numeral: "VI",
     moduleId: "water-read",
     title: "Water Read",
     tag: "POLYGON",
@@ -182,7 +172,7 @@ export default function WelcomeScreen() {
   // viewport top to bottom without scrolling. On shorter phones the spacers
   // collapse to nothing and the page scrolls exactly as before.
   const roomy = layoutTier === "tall";
-  // Sized down when Pier Cast made this a six-module list — the masthead
+  // Sized for the module list — the masthead
   // gives up height first so the auth actions stay above the fold.
   // stage is the reserved layout box; shell is the rounded logo tile; logo is
   // the artwork inside it. stage > shell > logo, always — the aura is drawn
@@ -841,8 +831,8 @@ const styles = StyleSheet.create({
   },
   spacerTop: { flexGrow: 0.6 },
   spacerAfterMasthead: { flexGrow: 0.7 },
-  spacerBeforeActions: { flexGrow: 1.3 },
-  spacerBeforeFooter: { flexGrow: 0.5 },
+  spacerBeforeActions: { flexGrow: 0.7 },
+  spacerBeforeFooter: { flexGrow: 1.1 },
   heroSheen: {
     position: "absolute",
     top: -20,
@@ -1043,7 +1033,7 @@ const styles = StyleSheet.create({
   },
   valueModuleCompact: {
     // Very narrow phones and large Dynamic Type wrap the longer title/tag
-    // pairs while Water Read stays on one line. Keep the six modules visually
+    // pairs while Water Read stays on one line. Keep the modules visually
     // equal without fixing their height, so larger text can still grow instead
     // of clipping. Standard-width compact phones (SE, mini, small Android) fit
     // on one line and keep natural row heights so the page barely scrolls.

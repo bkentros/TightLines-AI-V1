@@ -85,14 +85,6 @@ const ANGLER_FEATURES: Array<{
     iconColor: '#20665E',
   },
   {
-    module: 'color-match',
-    title: 'Color Match',
-    copy: INTELLIGENCE_MODULE_DESCRIPTIONS['color-match'],
-    iconBg: ['#FBEBDD', '#F3C9A7'],
-    accent: '#D9772B',
-    iconColor: '#9B4E18',
-  },
-  {
     module: 'water-read',
     title: 'Water Read',
     copy: INTELLIGENCE_MODULE_DESCRIPTIONS['water-read'],
@@ -143,8 +135,8 @@ export default function SubscribeScreen() {
       </>
     );
   const heroCopy = hasAngler
-    ? `Your ${STORE_NAME} subscription is connected. Today's Bite, Tackle Box, River Migration, Pier Cast, Color Match, and Water Read are unlocked.`
-    : "One membership unlocks Today's Bite, Tackle Box, River Migration, Pier Cast, Color Match, and Water Read.";
+    ? `Your ${STORE_NAME} subscription is connected. Today's Bite, Tackle Box, River Migration, Pier Cast, and Water Read are unlocked.`
+    : "One membership unlocks Today's Bite, Tackle Box, River Migration, Pier Cast, and Water Read.";
 
   const handleRestore = async () => {
     hapticImpact(ImpactFeedbackStyle.Light);
@@ -225,7 +217,7 @@ export default function SubscribeScreen() {
             <View style={styles.heroMembershipStamp}>
               <Ionicons name="sparkles" size={12} color={paper.bandFair} />
               <Text style={styles.heroMembershipStampText}>
-                SIX INTELLIGENCE TOOLS · ONE MEMBERSHIP
+                {ANGLER_FEATURES.length} TOOLS · ONE MEMBERSHIP
               </Text>
             </View>
           </View>
@@ -517,6 +509,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(231,193,88,0.08)',
   },
   heroMembershipStampText: {
+    flexShrink: 1,
+    textAlign: 'center',
     fontFamily: paperFonts.metaMonoBold,
     fontSize: 7.5,
     letterSpacing: 1.1,

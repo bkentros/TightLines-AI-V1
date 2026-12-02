@@ -27,7 +27,7 @@ assert.doesNotMatch(
 );
 
 for (const moduleId of [
-  'todays-bite', 'tackle-box', 'river-run', 'pier-cast', 'color-match', 'water-read',
+  'todays-bite', 'tackle-box', 'river-run', 'pier-cast', 'water-read',
 ]) {
   assert.ok(
     welcome.includes(`INTELLIGENCE_MODULE_DESCRIPTIONS["${moduleId}"]`),

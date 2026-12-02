@@ -11,7 +11,6 @@ const descriptions = {
   "tackle-box": "Condition-matched lure and fly picks",
   "river-run": "River run timing, activity, and conditions",
   "pier-cast": "Great Lakes pier conditions and forecasts",
-  "color-match": "Lure and fly colors for clarity and light",
   "water-read": "Lake structure and likely fishing zones",
 } as const;
 
@@ -59,4 +58,4 @@ for (const retired of [
   assert.ok(!consumerCopy.includes(retired), `Retired module description remains: ${retired}`);
 }
 
-console.log("Intelligence module copy QA passed: six shared, concise descriptions across customer surfaces.");
+console.log("Intelligence module copy QA passed: five shared descriptions across customer surfaces.");

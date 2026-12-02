@@ -1,6 +1,9 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { resolveServerSubscriptionTier } from "../_shared/appAccess.ts";
+import {
+  isAdminEmail,
+  resolveServerSubscriptionTier,
+} from "../_shared/appAccess.ts";
 import {
   checkUserRateLimit,
   rateLimitExceededResponse,
@@ -39,6 +42,13 @@ Deno.serve(createColorHandler({
         "unauthorized",
         "Sign in to use Color Match.",
         401,
+      );
+    }
+    if (!isAdminEmail(user.email)) {
+      throw new ColorServiceError(
+        "feature_unavailable",
+        "Color Match is no longer publicly available.",
+        404,
       );
     }
     const { data: profile, error: profileError } = await db.from("profiles")

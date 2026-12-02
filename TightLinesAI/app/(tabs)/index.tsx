@@ -1853,17 +1853,6 @@ export default function HomeScreen() {
             />
             <ModuleRow
               code="05"
-              title="Color Match"
-              tag="COLOR GUIDE"
-              desc={INTELLIGENCE_MODULE_DESCRIPTIONS["color-match"]}
-              moduleId="color-match"
-              iconBg={["#FBEBDD", "#F3C9A7"]}
-              iconBorder="#D9772B"
-              iconColor="#9B4E18"
-              onPress={() => router.push("/color-picker")}
-            />
-            <ModuleRow
-              code="06"
               title="Water Read"
               tag="POLYGON"
               desc={INTELLIGENCE_MODULE_DESCRIPTIONS["water-read"]}

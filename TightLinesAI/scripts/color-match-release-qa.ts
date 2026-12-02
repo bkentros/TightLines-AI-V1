@@ -5,13 +5,35 @@ import { InvalidColorReportError, parseColorReportEnvelope } from "../lib/colorP
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const read = (path: string) => readFileSync(`${root}${path}`, "utf8");
-const screen = read("app/color-picker.tsx");
+const legacyRoute = read("app/color-picker.tsx");
+const screen = read("components/fishing/ColorPickerScreen.tsx");
 const report = read("components/fishing/ColorPickerView.tsx");
 const engine = read("supabase/functions/_shared/colorPickerEngine/selectionEngine.ts");
 const migration = read("supabase/migrations/20260908160000_color_picker_privacy_and_clarity_lock.sql");
 const client = read("lib/colorPicker.ts");
 const parser = read("lib/colorPickerReport.ts");
+const edge = read("supabase/functions/color-picker/index.ts");
+const accessMigration = read("supabase/migrations/20261202000000_restrict_color_picker_report_reads.sql");
 const publicCopy = `${screen}\n${report}`;
+
+// Old links return to Home without importing the archived screen.
+assert.match(legacyRoute, /return <Redirect href="\/\(tabs\)" \/>/);
+assert.doesNotMatch(legacyRoute, /ColorPickerScreen|ColorPickerContent|isAdminEmail/);
+assert.match(edge, /db\.auth\.getUser\(token\)[\s\S]*?!isAdminEmail\(user\.email\)[\s\S]*?"feature_unavailable"[\s\S]*?404,[\s\S]*?db\.from\("profiles"\)/);
+assert.match(accessMigration, /revoke select on table public\.color_picker_reports from public, anon, authenticated;/);
+for (const path of [
+  "app/(auth)/sign-in.tsx",
+  "app/(auth)/sign-up.tsx",
+  "app/(auth)/welcome.tsx",
+  "app/(tabs)/index.tsx",
+  "app/how-it-works.tsx",
+  "app/module-icons-preview.tsx",
+  "app/subscribe.tsx",
+  "components/fishing/RecommenderView.tsx",
+  "components/paper/AnglerUnlockedModal.tsx",
+]) {
+  assert.doesNotMatch(read(path), /Color Match|color-match|\/color-picker/i, path);
+}
 
 // The setup and report must use inclusive, customer-facing lure/fly language.
 for (const phrase of [

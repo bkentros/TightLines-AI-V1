@@ -1,5 +1,3 @@
-import { useRouter } from 'expo-router';
-import { colorTypeForArchetype } from '../../lib/colorPickerCatalog';
 /**
  * RecommenderView — FinFindr "What to Throw Today" experience.
  *
@@ -297,27 +295,6 @@ function PicksSectionMasthead({
  *   - Gold-tinted hairlines and subtle bottom edge to reinforce the
  *     "premium tier" feel.
  */
-/** Shared by both pick slots; never guess a target for an unsupported bait. */
-function ColorMatchLink({ pick }: { pick: DailyPicksResponsePick }) {
-  const router = useRouter();
-  const typeId = colorTypeForArchetype(pick.id);
-  if (!typeId) return null;
-  const label = `See today’s colors for this ${pick.gear_mode === 'fly' ? 'fly' : 'lure'}`;
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${label}: ${pick.display_name}`}
-      accessibilityHint="Opens Color Match with this bait selected. Choose water clarity next."
-      onPress={() => router.push({ pathname: '/color-picker', params: { typeId } })}
-      style={({ pressed }) => [styles.colorMatchLink, pressed && { opacity: 0.65 }]}
-    >
-      <Ionicons name="color-palette-outline" size={17} color={paper.dashboardBlue} />
-      <Text style={styles.colorMatchLinkText}>{label}</Text>
-      <Ionicons name="arrow-forward" size={16} color={paper.dashboardBlue} />
-    </Pressable>
-  );
-}
-
 function TopPickCard({ pick }: { pick: DailyPicksResponsePick }) {
   const image = pick.gear_mode === 'lure' ? getLureImage(pick.id) : getFlyImage(pick.id);
   const dayLabel =
@@ -427,7 +404,6 @@ function TopPickCard({ pick }: { pick: DailyPicksResponsePick }) {
             },
           ]}
         />
-        <ColorMatchLink pick={pick} />
       </View>
 
       <View style={styles.topPickBody}>
@@ -554,7 +530,6 @@ function HonorableMentionCard({ pick }: { pick: DailyPicksResponsePick }) {
         </View>
       </View>
 
-      <ColorMatchLink pick={pick} />
       <View style={styles.honorableRule} />
 
       <View style={styles.honorableReasonStack}>
@@ -1416,24 +1391,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(28, 36, 25, 0.32)',
   },
 
-  colorMatchLink: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    alignSelf: 'stretch',
-    gap: 8,
-    minHeight: 44,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    marginTop: 4,
-  },
-  colorMatchLinkText: {
-    fontFamily: paperFonts.bodySemiBold,
-    fontSize: 12,
-    lineHeight: 17,
-    color: paper.dashboardBlue,
-    flexShrink: 1,
-  },
   topPickImageBand: {
     minHeight: 200,
     borderBottomWidth: 1,
