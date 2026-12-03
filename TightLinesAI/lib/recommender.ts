@@ -21,8 +21,6 @@ import type {
   WaterClarity,
 } from './recommenderContracts';
 import {
-  DAILY_PICKS_RESPONSE_FEATURE,
-  DAILY_PICKS_RESPONSE_VERSION,
   DAILY_PICKS_SESSION_ENGINE_VERSION,
   isDailyPicksResponse,
 } from './recommenderContracts';
@@ -138,14 +136,9 @@ const _memCache = new Map<string, CacheEntry>();
 
 // ─── Shape validation ─────────────────────────────────────────────────────────
 
-/**
- * Guards against stale cached results from older API shapes.
- */
-function isCachedResultValid(result: RecommenderResponse): boolean {
+/** Validate the response contract independently of the scoring revision. */
+function isValidRecommendationResponse(result: unknown): result is RecommenderResponse {
   if (!isDailyPicksResponse(result)) return false;
-  if (result.feature !== DAILY_PICKS_RESPONSE_FEATURE) return false;
-  if (result.engine_version !== DAILY_PICKS_RESPONSE_VERSION) return false;
-  if (result.condition_model_version !== CONDITION_MODEL_VERSION) return false;
   if (
     result.recommendation_goal !== 'all_purpose' &&
     result.recommendation_goal !== 'big_fish'
@@ -194,6 +187,11 @@ function isCachedResultValid(result: RecommenderResponse): boolean {
   }
   if (session.locked_until !== result.cache_expires_at) return false;
   return true;
+}
+
+function isCachedResultValid(result: unknown): result is RecommenderResponse {
+  return isValidRecommendationResponse(result) &&
+    result.condition_model_version === CONDITION_MODEL_VERSION;
 }
 
 // ─── Read cache ───────────────────────────────────────────────────────────────
@@ -329,11 +327,12 @@ export async function fetchRecommendation(
         : requestParams,
   });
 
-  if (!isCachedResultValid(result) || result.recommendation_goal !== requestParams.recommendation_goal) {
+  if (!isValidRecommendationResponse(result) || result.recommendation_goal !== requestParams.recommendation_goal) {
     throw new Error('Unexpected recommender response shape. Please update and try again.');
   }
 
-  // Cache only the daily-picks 2x2 result shape.
+  // The server can run a different scoring revision during a coordinated rollout.
+  // Only cache responses tagged with this client's revision.
   const cacheOwner = ownerId ?? currentCacheOwnerId();
   if (cacheOwner) {
     await setCachedResult(requestParams, result, cacheOwner);

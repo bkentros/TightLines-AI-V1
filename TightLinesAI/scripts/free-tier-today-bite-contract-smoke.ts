@@ -130,6 +130,17 @@ assert(
   'today bite trial mark should verify persistence before succeeding',
 );
 
+assert(
+  /getForecastScores\(\s*lat,\s*lon,\s*isFreeTier\s*\?\s*\{ maxDayOffset: 0, includeSnapshotEnv: true \}/
+    .test(howFishingApp),
+  'all free Today’s Bite reads, including the first full trial, should request day zero',
+);
+assert(
+  /getForecastScores\(lat, lon, \{ maxDayOffset: 0, includeSnapshotEnv: true \}\)/
+    .test(readFileSync('app/recommender.tsx', 'utf8')),
+  'lure/fly recommendations should request a day-zero weather snapshot',
+);
+
 // ── Scenario matrix (what you cannot smoke-test until tomorrow on device) ───
 
 const spent = profileWithTrialUsed();

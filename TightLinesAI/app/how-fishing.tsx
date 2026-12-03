@@ -410,7 +410,7 @@ export default function HowFishingScreen() {
             lat,
             lon,
             isFreeTier
-              ? { maxDayOffset: 0, includeSnapshotEnv: false }
+              ? { maxDayOffset: 0, includeSnapshotEnv: true }
               : undefined,
           ).catch(() => null),
           requestedLocationLabel
@@ -421,11 +421,9 @@ export default function HowFishingScreen() {
         if (cancelled) return;
         setEnv(cachedEnv as EnvironmentData);
         setForecastSnapshotCoastalEligible(
-          Boolean(
-            (forecastSnapshot as
-              | Awaited<ReturnType<typeof getForecastScores>>
-              | null)?.snapshot_env?.coastal,
-          ),
+          forecastSnapshot?.snapshot_env
+            ? Boolean(forecastSnapshot.snapshot_env.coastal)
+            : null,
         );
         if (requestedLocationLabel) {
           setLocationLabel(requestedLocationLabel);
@@ -573,7 +571,7 @@ export default function HowFishingScreen() {
       const forecastSnapshot = await getForecastScores(
         lat,
         lon,
-        isLimitedFreeRead
+        isFreeTier
           ? { maxDayOffset: 0, includeSnapshotEnv: true }
           : undefined,
       );
@@ -709,7 +707,7 @@ export default function HowFishingScreen() {
     locationLabel,
     setLastReportEnv,
     isForecastDay,
-    isLimitedFreeRead,
+    todayReportCacheOptions,
     isFreeTier,
     targetDate,
     env,
@@ -777,7 +775,7 @@ export default function HowFishingScreen() {
     lon,
     units,
     isForecastDay,
-    isLimitedFreeRead,
+    todayReportCacheOptions,
     isFreeTier,
     targetDate,
     reportCacheOwnerKey,

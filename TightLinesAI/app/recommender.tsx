@@ -1164,7 +1164,7 @@ export default function RecommenderScreen() {
           throw new Error("state_resolution_failed");
         }
         const [forecastSnapshot, measuredWaterEnv] = await Promise.all([
-          getForecastScores(lat, lon),
+          getForecastScores(lat, lon, { maxDayOffset: 0, includeSnapshotEnv: true }),
           getEnvironment({ latitude: lat, longitude: lon }).catch(() => null),
         ]);
         const dailySnapshot = getTodaySnapshotRequest(
@@ -1196,7 +1196,11 @@ export default function RecommenderScreen() {
         // everything renders together instead of popping in at different speeds.
         const img = getRecommenderResultSpeciesImage(res);
         if (img) {
-          await Asset.fromModule(img).downloadAsync();
+          try {
+            await Asset.fromModule(img).downloadAsync();
+          } catch {
+            // The result can still render if the optional illustration fails to preload.
+          }
         }
 
         setResult(res);
@@ -1696,7 +1700,7 @@ export default function RecommenderScreen() {
                 ]}
                 onPress={() => {
                   hapticImpact(ImpactFeedbackStyle.Light);
-                  handleFetch(true);
+                  void handleFetch();
                 }}
                 android_ripple={{ color: "rgba(255,255,255,0.18)" }}
               >
