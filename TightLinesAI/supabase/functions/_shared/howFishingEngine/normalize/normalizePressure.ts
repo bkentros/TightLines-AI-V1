@@ -58,6 +58,7 @@ function smoothstep(edge0: number, edge1: number, value: number): number {
 
 export function normalizePressureDetailed(
   pressureHistoryMb: (number | null)[] | null | undefined,
+  freshwater = false,
 ): PressureNormalizeResult | null {
   // Hourly provider histories include 48 readings. A 24-hour interval needs
   // 25 endpoints. Trim BEFORE removing gaps so yesterday cannot fill missing hours.
@@ -88,6 +89,40 @@ export function normalizePressureDetailed(
       if (s !== 0 && prevSign !== 0 && s !== prevSign) directionChanges++;
       if (s !== 0) prevSign = s;
     }
+  }
+
+  if (freshwater) {
+    const abs = Math.abs(delta24);
+    const nearStable = smoothstep(0, 1.2, abs);
+    const directionScore = trendScoreForDelta(
+      Math.sign(delta24) * Math.max(0.51, abs),
+    ) * nearStable;
+    const recent = window.slice(-4);
+    const recentRange = recent.every((value) => value != null && value > 0)
+      ? Math.max(...recent as number[]) - Math.min(...recent as number[])
+      : Infinity;
+    const volatility = series.length < 3 ? 0 : Math.max(
+      smoothstep(7, 10, range24),
+      smoothstep(3, 5.5, max3hSwing),
+      smoothstep(3, 6, directionChanges) * smoothstep(4, 6.5, range24),
+    );
+    const settling = 1 - smoothstep(0.8, 2.2, recentRange);
+    const volatileScore = -1.35 + 1.60 * settling;
+    const label = volatility >= 0.65
+      ? settling > 0.5 ? "recently_stabilizing" : "volatile"
+      : delta24 < -0.5
+      ? abs > 6 ? "falling_hard" : abs > 3 ? "falling_moderate" : "falling_slow"
+      : delta24 > 0.5
+      ? delta24 > 3 ? "rising_fast" : "rising_slow"
+      : "stable_neutral";
+    return {
+      quality,
+      state: {
+        label,
+        score: 0.70 * (directionScore * (1 - volatility) + volatileScore * volatility),
+        detail: `${delta24.toFixed(1)} mb/24h, range ${range24.toFixed(1)} mb`,
+      },
+    };
   }
 
   // --- Volatile: erratic oscillation (genuinely bad) ---

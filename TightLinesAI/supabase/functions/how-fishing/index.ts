@@ -122,6 +122,7 @@ function limitReportForFree(report: HowsFishingReport): HowsFishingReport {
     daypart_preset: null,
     highlighted_periods: undefined,
     timing_debug: undefined,
+    freshwater_timing_plan: undefined,
     timing_insight: null,
     solunar_note: null,
     data_coverage_notes: undefined,
@@ -285,6 +286,9 @@ Deno.serve(async (req: Request) => {
       : null;
   const useForecastSnapshot = body.use_forecast_snapshot === true;
   const todayAtLocation = localDateInTz(extractTimezone(envData));
+  const dayInSnapshot = Array.isArray(envData.forecast_daily)
+    ? envData.forecast_daily[dayOffset]?.date
+    : null;
   const isTodayRead = dayOffset === 0 &&
     (targetDateStr == null || targetDateStr === todayAtLocation);
   if (!useForecastSnapshot) {
@@ -293,6 +297,19 @@ Deno.serve(async (req: Request) => {
         error: "canonical_snapshot_required",
         message:
           "A shared daily conditions snapshot is required to build this report. Please refresh and try again.",
+      }),
+      {
+        status: 409,
+        headers: { "Content-Type": "application/json", ...corsHeaders() },
+      },
+    );
+  }
+  if (typeof dayInSnapshot === "string" &&
+      dayInSnapshot !== (targetDateStr ?? todayAtLocation)) {
+    return new Response(
+      JSON.stringify({
+        error: "forecast_date_mismatch",
+        message: "The local forecast day changed. Refresh to load the matching outlook.",
       }),
       {
         status: 409,

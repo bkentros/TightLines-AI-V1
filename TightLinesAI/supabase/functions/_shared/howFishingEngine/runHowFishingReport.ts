@@ -1,3 +1,7 @@
+import { freshwaterWeatherRegime } from "./timing/freshwaterWeatherRegime.ts";
+import { DAYPART_BUCKET_RANGES } from "./timing/daypartHourly.ts";
+import type { DaypartFlags } from "./timing/timingTypes.ts";
+import { buildFreshwaterTimingPlan, remainingFreshwaterWindows } from "./timing/freshwaterWindows.ts";
 import type {
   HowsFishingReport,
   SharedEngineRequest,
@@ -121,6 +125,21 @@ export function runHowFishingReport(
   const summarySuppressors: ReportSummaryInput["suppressors"] = scored
     .suppressors.map((c) => toSummaryFactor(c, condition_context));
 
+  const timingPlan = req.context === "freshwater_lake_pond" ||
+      req.context === "freshwater_river"
+    ? buildFreshwaterTimingPlan(req.environment, freshwaterWeatherRegime(req))
+    : undefined;
+  const reportWindows = timingPlan ? remainingFreshwaterWindows(timingPlan, 0) : [];
+  // Older clients render whole fixed buckets. A partial window only belongs
+  // on the daylight-aware display, especially when it ends at a weather hazard.
+  const usesHourlyTiming = timingPlan && req.environment.freshwater_timing_hours != null;
+  const reportHighlights = usesHourlyTiming
+    ? DAYPART_BUCKET_RANGES.map(([first, last]) =>
+      reportWindows.some((window) =>
+        window.start <= first * 60 && window.end >= (last + 1) * 60
+      )
+    ) as DaypartFlags
+    : timing.highlighted_periods;
   const baseReport: HowsFishingReport = {
     context: req.context,
     display_context_label: DISPLAY_CONTEXT_LABEL[req.context],
@@ -150,10 +169,10 @@ export function runHowFishingReport(
     actionable_tip_tag: tip.actionable_tip_tag,
 
     // ── Timing fields from the new timing engine ─────────────────────────
-    daypart_note: timing.daypart_note,
-    daypart_preset: timing.daypart_preset,
+    daypart_note: usesHourlyTiming ? null : timing.daypart_note,
+    daypart_preset: usesHourlyTiming ? null : timing.daypart_preset,
     timing_strength: timing.timing_strength,
-    highlighted_periods: timing.highlighted_periods,
+    highlighted_periods: reportHighlights,
     timing_debug: {
       family_id: timing.trace.family_id,
       ...(timing.trace.family_id_secondary != null
@@ -192,7 +211,12 @@ export function runHowFishingReport(
 
   return {
     ...baseReport,
-    timing_insight: buildDeterministicTimingInsight(baseReport),
+    ...(timingPlan ? { freshwater_timing_plan: timingPlan } : {}),
+    timing_insight: timingPlan
+      ? reportWindows.length
+        ? "See the highlighted windows for the strongest forecast periods."
+        : "No clear best window."
+      : buildDeterministicTimingInsight(baseReport),
     solunar_note: buildDeterministicSolunarNote(baseReport),
   };
 }

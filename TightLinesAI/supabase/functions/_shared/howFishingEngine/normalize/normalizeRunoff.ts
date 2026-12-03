@@ -1,3 +1,4 @@
+import { seasonalValue } from "../config/seasonalInterpolation.ts";
 import type { RegionKey, VariableState } from "../contracts/mod.ts";
 import { clampEngineScore, pieceLinear } from "../score/engineScoreMath.ts";
 
@@ -46,6 +47,7 @@ const STALE_SETTLING_DETAIL = "stale_settling_p7d_only";
 
 type NormalizeRunoffOptions = {
   activeHeavyRain?: boolean | null;
+  localDate?: string;
 };
 
 function finiteWindow(value: number | null | undefined): value is number {
@@ -78,19 +80,16 @@ function baseThresholds(sens: Sens) {
   }
 }
 
-function scaledThresholds(region: RegionKey, month?: number) {
+function scaledThresholds(region: RegionKey, month?: number, localDate?: string) {
   const sens = REGION_SENS[region] ?? "medium";
   const thresholds = baseThresholds(sens);
-  let scale = 1;
-  if (
-    month != null && month >= 4 && month <= 6 &&
-    SNOWMELT_RISK_REGIONS.has(region)
-  ) {
-    scale *= 0.60;
-  }
-  if (FLASHY_REGIONS.has(region)) {
-    scale *= 0.82;
-  }
+  const snowmeltScale = (m: number) => m >= 4 && m <= 6 ? 0.60 : 1;
+  let scale = SNOWMELT_RISK_REGIONS.has(region)
+    ? localDate
+      ? seasonalValue(localDate, snowmeltScale) ?? 1
+      : snowmeltScale(month ?? 0)
+    : 1;
+  if (FLASHY_REGIONS.has(region)) scale *= 0.82;
   const scaleArr = (arr: number[]) => arr.map((x) => x * scale);
   return {
     clear: scaleArr(thresholds.clear),
@@ -205,7 +204,7 @@ export function normalizeRunoff(
     return null;
   }
 
-  const t = scaledThresholds(region, month);
+  const t = scaledThresholds(region, month, options.localDate);
   if (belowAll(p24, p72, p7d, t.clear)) {
     return {
       label: "perfect_clear",

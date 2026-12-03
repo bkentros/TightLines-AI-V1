@@ -1,3 +1,5 @@
+import type { FreshwaterTimingPlan } from "../timing/freshwaterWindows.ts";
+
 /** How's Fishing report + edge bundle. */
 
 import type {
@@ -155,7 +157,9 @@ export type HowsFishingReport = {
   };
   reliability: ReportReliabilityTier;
   reliability_note?: string | null;
-  /** Deterministic timing sentence derived from engine timing output */
+  /** Hourly freshwater timing inputs for calculating the remaining windows. */
+  freshwater_timing_plan?: FreshwaterTimingPlan;
+  /** Deterministic timing sentence derived from engine timing output. */
   timing_insight?: string | null;
   /** Soft deterministic solunar context note */
   solunar_note?: string | null;

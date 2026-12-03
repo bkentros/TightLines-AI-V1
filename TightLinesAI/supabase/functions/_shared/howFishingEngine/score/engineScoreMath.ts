@@ -47,3 +47,13 @@ export function pieceLinear(
   const u = (x - x0) / (x1 - x0);
   return lerp(y0, y1, u);
 }
+
+/** Cubic taper between two weather thresholds. */
+export function smoothWeatherTransition(
+  low: number,
+  high: number,
+  value: number,
+): number {
+  const progress = Math.max(0, Math.min(1, (value - low) / (high - low)));
+  return progress * progress * (3 - 2 * progress);
+}

@@ -1,3 +1,4 @@
+import { freshwaterWeatherRegime } from "../timing/freshwaterWeatherRegime.ts";
 import type {
   EngineContext,
   ScoredVariableKey,
@@ -120,7 +121,10 @@ export function buildSharedNormalizedOutput(
     },
   );
 
-  const pressureResult = normalizePressureDetailed(e.pressure_history_mb);
+  const pressureResult = normalizePressureDetailed(
+    e.pressure_history_mb,
+    !isCoastalFamilyContext(req.context),
+  );
   const pressure = pressureResult?.state ?? null;
   const pressureQuality: PressureHistoryQuality | null = pressureResult
     ? pressureResult.quality
@@ -130,6 +134,7 @@ export function buildSharedNormalizedOutput(
   const light = normalizeLight(e.cloud_cover_pct, req.context, {
     temperatureBandLabel: temp?.band_label ?? undefined,
     coldRelief: temp?.cold_light_relief,
+    coldExposure: isCoastalFamilyContext(req.context) ? undefined : freshwaterWeatherRegime(req).cold,
     windMph: e.wind_speed_mph,
   });
 
@@ -175,6 +180,7 @@ export function buildSharedNormalizedOutput(
   if (req.context === "freshwater_river") {
     if (p24 != null && p72 != null && p7dRiver != null) {
       runoff = normalizeRunoff(req.region_key, p24, p72, p7dRiver, month, {
+        localDate: req.local_date,
         activeHeavyRain: Boolean(
           e.active_precip_now && (e.precip_rate_now_in_per_hr ?? 0) >= 0.05,
         ),

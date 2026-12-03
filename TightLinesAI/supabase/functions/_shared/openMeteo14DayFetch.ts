@@ -154,7 +154,7 @@ export interface OpenMeteo14DayWeather {
   temp_7day_low?: number[];
   precip_48hr_inches?: number;
   precip_7day_inches?: number;
-  precip_7day_daily?: number[];
+  precip_7day_daily?: Array<number | null>;
   weather_code_daily?: number[];
   precipitation_probability_max_daily?: number[];
   /** Daily max wind (same unit as wind_speed), 21 entries: index 14 = today */
@@ -186,6 +186,7 @@ export interface OpenMeteo14DayResult {
   hourly_cloud_cover_pct?: Array<{ time_utc: string; value: number }>;
   /** Same unit as weather.wind_speed (mph or km/h per request) */
   hourly_wind_speed?: Array<{ time_utc: string; value: number }>;
+  hourly_wind_gust?: Array<{ time_utc: string; value: number }>;
   /** Wind direction in degrees, aligned with hourly_wind_speed */
   hourly_wind_direction_deg?: Array<{ time_utc: string; value: number }>;
   hourly_weather_code?: Array<{ time_utc: string; value: number }>;
@@ -211,7 +212,7 @@ export async function fetchOpenMeteo14Day(
     current:
       "temperature_2m,relative_humidity_2m,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,precipitation,weather_code,wind_gusts_10m",
     hourly:
-      "pressure_msl,temperature_2m,cloud_cover,wind_speed_10m,wind_direction_10m,precipitation,precipitation_probability,weather_code",
+      "pressure_msl,temperature_2m,cloud_cover,wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation,precipitation_probability,weather_code",
     daily:
       "sunrise,sunset,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,weather_code,wind_speed_10m_max",
     temperature_unit: tempUnit,
@@ -291,17 +292,9 @@ export async function fetchOpenMeteo14Day(
     weather.pressure_48hr = pressureHourly.slice(startIdx, currentHourIdx + 1);
   }
 
-  const tempHourly: number[] = Array.isArray(hourly.temperature_2m)
-    ? (hourly.temperature_2m as (number | null)[]).map((v) => Number(v) || 0)
-    : [];
-  const cloudHourly: number[] = Array.isArray(hourly.cloud_cover)
-    ? (hourly.cloud_cover as (number | null)[]).map((v) =>
-      Math.max(0, Math.min(100, Number(v) || 0))
-    )
-    : [];
-  const windHourly: number[] = Array.isArray(hourly.wind_speed_10m)
-    ? (hourly.wind_speed_10m as (number | null)[]).map((v) => Number(v) || 0)
-    : [];
+  const tempHourly = Array.isArray(hourly.temperature_2m) ? hourly.temperature_2m : [];
+  const cloudHourly = Array.isArray(hourly.cloud_cover) ? hourly.cloud_cover : [];
+  const windHourly = Array.isArray(hourly.wind_speed_10m) ? hourly.wind_speed_10m : [];
   const windDirectionHourly: Array<number | null> = Array.isArray(
       hourly.wind_direction_10m,
     )
@@ -311,23 +304,11 @@ export async function fetchOpenMeteo14Day(
         : null
     )
     : [];
-  const weatherCodeHourly: number[] = Array.isArray(hourly.weather_code)
-    ? (hourly.weather_code as (number | null)[]).map((v) =>
-      Math.round(Number(v) || 0)
-    )
-    : [];
-  const precipProbabilityHourly: number[] = Array.isArray(
-      hourly.precipitation_probability,
-    )
-    ? (hourly.precipitation_probability as (number | null)[]).map((v) =>
-      Math.max(0, Math.min(100, Math.round(Number(v) || 0)))
-    )
-    : [];
-  const precipHourlyIn: number[] = Array.isArray(hourly.precipitation)
-    ? (hourly.precipitation as (number | null)[]).map((v) =>
-      Math.round((Number(v) || 0) * MM_TO_INCHES * 1000) / 1000
-    )
-    : [];
+  const weatherCodeHourly = Array.isArray(hourly.weather_code) ? hourly.weather_code : [];
+  const gustHourly = Array.isArray(hourly.wind_gusts_10m) ? hourly.wind_gusts_10m : [];
+  const precipProbabilityHourly = Array.isArray(hourly.precipitation_probability)
+    ? hourly.precipitation_probability : [];
+  const precipHourlyMm = Array.isArray(hourly.precipitation) ? hourly.precipitation : [];
 
   if (tempHourly.length > 0 && currentHourIdx >= 0) {
     const idx72hAgo = Math.max(0, currentHourIdx - 72);
@@ -382,27 +363,22 @@ export async function fetchOpenMeteo14Day(
     Array.isArray(daily.precipitation_sum) ? daily.precipitation_sum : [];
 
   if (dailyPrecipMm.length > 0) {
-    const dailyPrecipIn = dailyPrecipMm.map((v) =>
-      Math.round((Number(v) || 0) * MM_TO_INCHES * 1000) / 1000
+    const dailyPrecipIn = dailyPrecipMm.map((value) =>
+      typeof value === "number" && Number.isFinite(value)
+        ? Math.round(value * MM_TO_INCHES * 1000) / 1000
+        : null
     );
     weather.precip_7day_daily = dailyPrecipIn;
-
-    const todayPrecipIdx = Math.min(14, dailyPrecipIn.length - 1);
-    const yesterdayIn = todayPrecipIdx >= 1
-      ? (dailyPrecipIn[todayPrecipIdx - 1] ?? 0)
-      : 0;
-    const todayIn = todayPrecipIdx >= 0
-      ? (dailyPrecipIn[todayPrecipIdx] ?? 0)
-      : 0;
-    weather.precip_48hr_inches = Math.round((yesterdayIn + todayIn) * 1000) /
-      1000;
-    const precip7Start = Math.max(0, todayPrecipIdx - 6);
-    weather.precip_7day_inches = Math.round(
-      dailyPrecipIn.slice(precip7Start, todayPrecipIdx + 1).reduce(
-        (sum, v) => sum + (v ?? 0),
-        0,
-      ) * 1000,
-    ) / 1000;
+    const today = Math.min(14, dailyPrecipIn.length - 1);
+    const history = dailyPrecipIn.slice(Math.max(0, today - 6), today + 1);
+    const recent = history.slice(-2);
+    if (recent.length === 2 && recent.every((value) => value != null)) {
+      weather.precip_48hr_inches = Math.round((recent[0]! + recent[1]!) * 1000) / 1000;
+    }
+    if (history.length === 7 && history.every((value) => value != null)) {
+      weather.precip_7day_inches = Math.round(history.reduce<number>((sum, value) =>
+        sum + value!, 0) * 1000) / 1000;
+    }
   }
 
   const sunriseArr = Array.isArray(daily.sunrise) ? daily.sunrise : [];
@@ -425,6 +401,7 @@ export async function fetchOpenMeteo14Day(
   const hourlyAirTempF: Array<{ time_utc: string; value: number }> = [];
   const hourlyCloudCoverPct: Array<{ time_utc: string; value: number }> = [];
   const hourlyWindSpeed: Array<{ time_utc: string; value: number }> = [];
+  const hourlyWindGust: Array<{ time_utc: string; value: number }> = [];
   const hourlyWindDirectionDeg: Array<{ time_utc: string; value: number }> = [];
   const hourlyWeatherCode: Array<{ time_utc: string; value: number }> = [];
   const hourlyPrecipProbabilityPct: Array<{ time_utc: string; value: number }> =
@@ -440,14 +417,17 @@ export async function fetchOpenMeteo14Day(
       if (pressureHourly.length > i) {
         hourlyPressureMb.push({ time_utc: utcIso, value: pressureHourly[i] });
       }
-      if (tempHourly.length > i) {
-        hourlyAirTempF.push({ time_utc: utcIso, value: tempHourly[i] });
+      const temp = tempHourly[i];
+      if (typeof temp === "number" && Number.isFinite(temp)) {
+        hourlyAirTempF.push({ time_utc: utcIso, value: temp });
       }
-      if (cloudHourly.length > i) {
-        hourlyCloudCoverPct.push({ time_utc: utcIso, value: cloudHourly[i] });
+      const cloud = cloudHourly[i];
+      if (typeof cloud === "number" && Number.isFinite(cloud)) {
+        hourlyCloudCoverPct.push({ time_utc: utcIso, value: Math.max(0, Math.min(100, cloud)) });
       }
-      if (windHourly.length > i) {
-        hourlyWindSpeed.push({ time_utc: utcIso, value: windHourly[i] });
+      const wind = windHourly[i];
+      if (typeof wind === "number" && Number.isFinite(wind)) {
+        hourlyWindSpeed.push({ time_utc: utcIso, value: wind });
       }
       if (windDirectionHourly[i] != null) {
         hourlyWindDirectionDeg.push({
@@ -455,22 +435,24 @@ export async function fetchOpenMeteo14Day(
           value: windDirectionHourly[i]!,
         });
       }
-      if (weatherCodeHourly.length > i) {
-        hourlyWeatherCode.push({
-          time_utc: utcIso,
-          value: weatherCodeHourly[i],
-        });
+      const code = weatherCodeHourly[i];
+      if (typeof code === "number" && Number.isFinite(code)) {
+        hourlyWeatherCode.push({ time_utc: utcIso, value: Math.round(code) });
       }
-      if (precipProbabilityHourly.length > i) {
+      const gust = gustHourly[i];
+      if (typeof gust === "number" && Number.isFinite(gust)) {
+        hourlyWindGust.push({ time_utc: utcIso, value: gust });
+      }
+      const probability = precipProbabilityHourly[i];
+      if (typeof probability === "number" && Number.isFinite(probability)) {
         hourlyPrecipProbabilityPct.push({
-          time_utc: utcIso,
-          value: precipProbabilityHourly[i],
+          time_utc: utcIso, value: Math.max(0, Math.min(100, Math.round(probability))),
         });
       }
-      if (precipHourlyIn.length > i) {
+      const precip = precipHourlyMm[i];
+      if (typeof precip === "number" && Number.isFinite(precip)) {
         hourlyPrecipitationIn.push({
-          time_utc: utcIso,
-          value: precipHourlyIn[i],
+          time_utc: utcIso, value: Math.round(precip * MM_TO_INCHES * 1000) / 1000,
         });
       }
     }
@@ -519,6 +501,7 @@ export async function fetchOpenMeteo14Day(
     hourly_air_temp_f: hourlyAirTempF,
     hourly_cloud_cover_pct: hourlyCloudCoverPct,
     hourly_wind_speed: hourlyWindSpeed,
+    hourly_wind_gust: hourlyWindGust,
     hourly_wind_direction_deg: hourlyWindDirectionDeg,
     hourly_weather_code: hourlyWeatherCode,
     hourly_precip_probability_pct: hourlyPrecipProbabilityPct,

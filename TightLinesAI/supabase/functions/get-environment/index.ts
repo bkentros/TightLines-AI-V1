@@ -1,3 +1,4 @@
+import { fetchFishingWeatherAlerts } from "./fishingWeatherAlerts.ts";
 /**
  * get-environment — Supabase Edge Function
  *
@@ -75,7 +76,7 @@ interface WeatherData {
   // Precip history
   precip_48hr_inches?: number;
   precip_7day_inches?: number;
-  precip_7day_daily?: number[];
+  precip_7day_daily?: Array<number | null>;
   weather_code_daily?: number[];
   precipitation_probability_max_daily?: number[];
   wind_speed_10m_max_daily?: number[];
@@ -136,6 +137,7 @@ interface EnvironmentData {
   hourly_cloud_cover_pct?: Array<{ time_utc: string; value: number }>;
   /** Hourly wind — same unit as weather.wind_speed (mph or km/h) */
   hourly_wind_speed?: Array<{ time_utc: string; value: number }>;
+  hourly_wind_gust?: Array<{ time_utc: string; value: number }>;
   /** Hourly wind direction in degrees, aligned with hourly_wind_speed */
   hourly_wind_direction_deg?: Array<{ time_utc: string; value: number }>;
   hourly_weather_code?: Array<{ time_utc: string; value: number }>;
@@ -1365,7 +1367,7 @@ Deno.serve(async (req: Request) => {
   }
   // Service role calls (from how-fishing) skip user auth — caller already validated the user
 
-  let body: { latitude?: number; longitude?: number; units?: string } = {};
+  let body: { latitude?: number; longitude?: number; units?: string; mode?: string } = {};
   try {
     body = await req.json();
   } catch {
@@ -1399,6 +1401,13 @@ Deno.serve(async (req: Request) => {
         "Content-Type": "application/json",
         "Access-Control-Allow-Origin": "*",
       },
+    });
+  }
+
+  if (body.mode === "fishing_weather_alerts") {
+    const alerts = await fetchFishingWeatherAlerts(lat, lon);
+    return new Response(JSON.stringify({ alerts }), {
+      headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
     });
   }
 
@@ -1527,6 +1536,7 @@ Deno.serve(async (req: Request) => {
       nwsFallback?.hourly_wind_speed ?? [],
     hourly_wind_direction_deg: meteo?.hourly_wind_direction_deg ??
       nwsFallback?.hourly_wind_direction_deg ?? [],
+    hourly_wind_gust: meteo?.hourly_wind_gust ?? [],
     hourly_weather_code: meteo?.hourly_weather_code ?? [],
     hourly_precip_probability_pct: meteo?.hourly_precip_probability_pct ??
       nwsFallback?.hourly_precip_probability_pct ?? [],

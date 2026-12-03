@@ -1,0 +1,1706 @@
+{
+  "overall": {
+    "count": 10950,
+    "before": {
+      "mean": 56.76,
+      "min": 14,
+      "p25": 47,
+      "median": 58,
+      "p75": 66,
+      "max": 98,
+      "lowerTail": 0,
+      "upperTail": 6,
+      "bands": {
+        "Tough": 626,
+        "Poor": 2703,
+        "Fair": 4213,
+        "Good": 3124,
+        "Prime": 284
+      }
+    },
+    "after": {
+      "mean": 57.12,
+      "min": 0,
+      "p25": 48,
+      "median": 59,
+      "p75": 66,
+      "max": 100,
+      "lowerTail": 5,
+      "upperTail": 6,
+      "bands": {
+        "Tough": 278,
+        "Poor": 2912,
+        "Fair": 4401,
+        "Good": 3117,
+        "Prime": 242
+      }
+    },
+    "meanChange": 0.36,
+    "exact": 3272,
+    "onePointOrLess": 10862,
+    "p95AbsoluteChange": 7,
+    "maxAbsoluteChange": 22
+  },
+  "months": {
+    "10": {
+      "count": 930,
+      "before": {
+        "mean": 58.72,
+        "min": 27,
+        "p25": 51,
+        "median": 62,
+        "p75": 67,
+        "max": 91,
+        "lowerTail": 0,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 24,
+          "Poor": 179,
+          "Fair": 390,
+          "Good": 328,
+          "Prime": 9
+        }
+      },
+      "after": {
+        "mean": 58.99,
+        "min": 18,
+        "p25": 51,
+        "median": 61,
+        "p75": 66,
+        "max": 82,
+        "lowerTail": 0,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 8,
+          "Poor": 179,
+          "Fair": 409,
+          "Good": 328,
+          "Prime": 6
+        }
+      },
+      "meanChange": 0.27,
+      "exact": 283,
+      "onePointOrLess": 928,
+      "p95AbsoluteChange": 6,
+      "maxAbsoluteChange": 14
+    },
+    "11": {
+      "count": 900,
+      "before": {
+        "mean": 57.43,
+        "min": 28,
+        "p25": 48,
+        "median": 57,
+        "p75": 67,
+        "max": 97,
+        "lowerTail": 0,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 24,
+          "Poor": 226,
+          "Fair": 355,
+          "Good": 269,
+          "Prime": 26
+        }
+      },
+      "after": {
+        "mean": 58.05,
+        "min": 30,
+        "p25": 50,
+        "median": 59,
+        "p75": 66,
+        "max": 100,
+        "lowerTail": 0,
+        "upperTail": 1,
+        "bands": {
+          "Tough": 8,
+          "Poor": 215,
+          "Fair": 376,
+          "Good": 281,
+          "Prime": 20
+        }
+      },
+      "meanChange": 0.62,
+      "exact": 249,
+      "onePointOrLess": 892,
+      "p95AbsoluteChange": 7,
+      "maxAbsoluteChange": 14
+    },
+    "12": {
+      "count": 930,
+      "before": {
+        "mean": 53.23,
+        "min": 17,
+        "p25": 43,
+        "median": 51,
+        "p75": 64,
+        "max": 97,
+        "lowerTail": 0,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 89,
+          "Poor": 351,
+          "Fair": 259,
+          "Good": 192,
+          "Prime": 39
+        }
+      },
+      "after": {
+        "mean": 54.55,
+        "min": 4,
+        "p25": 44,
+        "median": 52,
+        "p75": 65,
+        "max": 100,
+        "lowerTail": 0,
+        "upperTail": 3,
+        "bands": {
+          "Tough": 24,
+          "Poor": 383,
+          "Fair": 274,
+          "Good": 213,
+          "Prime": 36
+        }
+      },
+      "meanChange": 1.32,
+      "exact": 229,
+      "onePointOrLess": 918,
+      "p95AbsoluteChange": 8,
+      "maxAbsoluteChange": 16
+    },
+    "01": {
+      "count": 930,
+      "before": {
+        "mean": 50.17,
+        "min": 23,
+        "p25": 43,
+        "median": 48,
+        "p75": 59,
+        "max": 95,
+        "lowerTail": 0,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 102,
+          "Poor": 405,
+          "Fair": 277,
+          "Good": 141,
+          "Prime": 5
+        }
+      },
+      "after": {
+        "mean": 51.36,
+        "min": 20,
+        "p25": 44,
+        "median": 48,
+        "p75": 60,
+        "max": 94,
+        "lowerTail": 0,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 21,
+          "Poor": 474,
+          "Fair": 293,
+          "Good": 135,
+          "Prime": 7
+        }
+      },
+      "meanChange": 1.2,
+      "exact": 245,
+      "onePointOrLess": 920,
+      "p95AbsoluteChange": 7,
+      "maxAbsoluteChange": 22
+    },
+    "02": {
+      "count": 840,
+      "before": {
+        "mean": 53.2,
+        "min": 16,
+        "p25": 43,
+        "median": 51,
+        "p75": 65,
+        "max": 97,
+        "lowerTail": 0,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 91,
+          "Poor": 299,
+          "Fair": 238,
+          "Good": 179,
+          "Prime": 33
+        }
+      },
+      "after": {
+        "mean": 54.07,
+        "min": 2,
+        "p25": 44,
+        "median": 52,
+        "p75": 64,
+        "max": 99,
+        "lowerTail": 1,
+        "upperTail": 1,
+        "bands": {
+          "Tough": 35,
+          "Poor": 338,
+          "Fair": 263,
+          "Good": 176,
+          "Prime": 28
+        }
+      },
+      "meanChange": 0.87,
+      "exact": 195,
+      "onePointOrLess": 833,
+      "p95AbsoluteChange": 7,
+      "maxAbsoluteChange": 15
+    },
+    "03": {
+      "count": 930,
+      "before": {
+        "mean": 56.33,
+        "min": 18,
+        "p25": 46,
+        "median": 56,
+        "p75": 66,
+        "max": 98,
+        "lowerTail": 0,
+        "upperTail": 1,
+        "bands": {
+          "Tough": 67,
+          "Poor": 248,
+          "Fair": 326,
+          "Good": 254,
+          "Prime": 35
+        }
+      },
+      "after": {
+        "mean": 57.17,
+        "min": 5,
+        "p25": 47,
+        "median": 58,
+        "p75": 67,
+        "max": 97,
+        "lowerTail": 0,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 25,
+          "Poor": 270,
+          "Fair": 335,
+          "Good": 268,
+          "Prime": 32
+        }
+      },
+      "meanChange": 0.83,
+      "exact": 217,
+      "onePointOrLess": 915,
+      "p95AbsoluteChange": 8,
+      "maxAbsoluteChange": 17
+    },
+    "04": {
+      "count": 900,
+      "before": {
+        "mean": 56.11,
+        "min": 17,
+        "p25": 46,
+        "median": 57,
+        "p75": 67,
+        "max": 98,
+        "lowerTail": 0,
+        "upperTail": 2,
+        "bands": {
+          "Tough": 76,
+          "Poor": 237,
+          "Fair": 285,
+          "Good": 272,
+          "Prime": 30
+        }
+      },
+      "after": {
+        "mean": 56.58,
+        "min": 2,
+        "p25": 47,
+        "median": 58,
+        "p75": 67,
+        "max": 96,
+        "lowerTail": 1,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 40,
+          "Poor": 248,
+          "Fair": 314,
+          "Good": 270,
+          "Prime": 28
+        }
+      },
+      "meanChange": 0.47,
+      "exact": 256,
+      "onePointOrLess": 880,
+      "p95AbsoluteChange": 8,
+      "maxAbsoluteChange": 19
+    },
+    "05": {
+      "count": 930,
+      "before": {
+        "mean": 54.64,
+        "min": 14,
+        "p25": 46,
+        "median": 56,
+        "p75": 65,
+        "max": 93,
+        "lowerTail": 0,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 71,
+          "Poor": 274,
+          "Fair": 338,
+          "Good": 242,
+          "Prime": 5
+        }
+      },
+      "after": {
+        "mean": 54.41,
+        "min": 0,
+        "p25": 45,
+        "median": 55,
+        "p75": 64,
+        "max": 85,
+        "lowerTail": 3,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 62,
+          "Poor": 285,
+          "Fair": 350,
+          "Good": 228,
+          "Prime": 5
+        }
+      },
+      "meanChange": -0.24,
+      "exact": 294,
+      "onePointOrLess": 924,
+      "p95AbsoluteChange": 5,
+      "maxAbsoluteChange": 17
+    },
+    "06": {
+      "count": 900,
+      "before": {
+        "mean": 57.66,
+        "min": 25,
+        "p25": 50,
+        "median": 60,
+        "p75": 66,
+        "max": 97,
+        "lowerTail": 0,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 50,
+          "Poor": 171,
+          "Fair": 402,
+          "Good": 255,
+          "Prime": 22
+        }
+      },
+      "after": {
+        "mean": 57.53,
+        "min": 15,
+        "p25": 50,
+        "median": 59,
+        "p75": 66,
+        "max": 93,
+        "lowerTail": 0,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 36,
+          "Poor": 180,
+          "Fair": 418,
+          "Good": 250,
+          "Prime": 16
+        }
+      },
+      "meanChange": -0.13,
+      "exact": 308,
+      "onePointOrLess": 899,
+      "p95AbsoluteChange": 5,
+      "maxAbsoluteChange": 11
+    },
+    "07": {
+      "count": 930,
+      "before": {
+        "mean": 60.95,
+        "min": 29,
+        "p25": 53,
+        "median": 62,
+        "p75": 68,
+        "max": 98,
+        "lowerTail": 0,
+        "upperTail": 1,
+        "bands": {
+          "Tough": 7,
+          "Poor": 118,
+          "Fair": 454,
+          "Good": 321,
+          "Prime": 30
+        }
+      },
+      "after": {
+        "mean": 60.66,
+        "min": 27,
+        "p25": 53,
+        "median": 61,
+        "p75": 68,
+        "max": 100,
+        "lowerTail": 0,
+        "upperTail": 1,
+        "bands": {
+          "Tough": 3,
+          "Poor": 127,
+          "Fair": 462,
+          "Good": 316,
+          "Prime": 22
+        }
+      },
+      "meanChange": -0.29,
+      "exact": 348,
+      "onePointOrLess": 927,
+      "p95AbsoluteChange": 5,
+      "maxAbsoluteChange": 15
+    },
+    "08": {
+      "count": 930,
+      "before": {
+        "mean": 61.1,
+        "min": 24,
+        "p25": 54,
+        "median": 63,
+        "p75": 67,
+        "max": 98,
+        "lowerTail": 0,
+        "upperTail": 1,
+        "bands": {
+          "Tough": 8,
+          "Poor": 99,
+          "Fair": 473,
+          "Good": 322,
+          "Prime": 28
+        }
+      },
+      "after": {
+        "mean": 60.83,
+        "min": 23,
+        "p25": 55,
+        "median": 62,
+        "p75": 66,
+        "max": 96,
+        "lowerTail": 0,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 4,
+          "Poor": 106,
+          "Fair": 491,
+          "Good": 305,
+          "Prime": 24
+        }
+      },
+      "meanChange": -0.27,
+      "exact": 355,
+      "onePointOrLess": 929,
+      "p95AbsoluteChange": 5,
+      "maxAbsoluteChange": 13
+    },
+    "09": {
+      "count": 900,
+      "before": {
+        "mean": 61.45,
+        "min": 22,
+        "p25": 56,
+        "median": 63,
+        "p75": 68,
+        "max": 98,
+        "lowerTail": 0,
+        "upperTail": 1,
+        "bands": {
+          "Tough": 17,
+          "Poor": 96,
+          "Fair": 416,
+          "Good": 349,
+          "Prime": 22
+        }
+      },
+      "after": {
+        "mean": 61.11,
+        "min": 19,
+        "p25": 55,
+        "median": 63,
+        "p75": 67,
+        "max": 96,
+        "lowerTail": 0,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 12,
+          "Poor": 107,
+          "Fair": 416,
+          "Good": 347,
+          "Prime": 18
+        }
+      },
+      "meanChange": -0.34,
+      "exact": 293,
+      "onePointOrLess": 897,
+      "p95AbsoluteChange": 4,
+      "maxAbsoluteChange": 15
+    }
+  },
+  "byContext": {
+    "freshwater_lake_pond": {
+      "count": 5475,
+      "before": {
+        "mean": 58.05,
+        "min": 20,
+        "p25": 48,
+        "median": 60,
+        "p75": 67,
+        "max": 98,
+        "lowerTail": 0,
+        "upperTail": 6,
+        "bands": {
+          "Tough": 277,
+          "Poor": 1263,
+          "Fair": 2025,
+          "Good": 1716,
+          "Prime": 194
+        }
+      },
+      "after": {
+        "mean": 58.57,
+        "min": 10,
+        "p25": 49,
+        "median": 60,
+        "p75": 67,
+        "max": 100,
+        "lowerTail": 0,
+        "upperTail": 5,
+        "bands": {
+          "Tough": 50,
+          "Poor": 1406,
+          "Fair": 2066,
+          "Good": 1785,
+          "Prime": 168
+        }
+      },
+      "meanChange": 0.52,
+      "exact": 1590,
+      "onePointOrLess": 5423,
+      "p95AbsoluteChange": 7,
+      "maxAbsoluteChange": 22
+    },
+    "freshwater_river": {
+      "count": 5475,
+      "before": {
+        "mean": 55.48,
+        "min": 14,
+        "p25": 47,
+        "median": 56,
+        "p75": 65,
+        "max": 97,
+        "lowerTail": 0,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 349,
+          "Poor": 1440,
+          "Fair": 2188,
+          "Good": 1408,
+          "Prime": 90
+        }
+      },
+      "after": {
+        "mean": 55.67,
+        "min": 0,
+        "p25": 47,
+        "median": 57,
+        "p75": 65,
+        "max": 100,
+        "lowerTail": 5,
+        "upperTail": 1,
+        "bands": {
+          "Tough": 228,
+          "Poor": 1506,
+          "Fair": 2335,
+          "Good": 1332,
+          "Prime": 74
+        }
+      },
+      "meanChange": 0.19,
+      "exact": 1682,
+      "onePointOrLess": 5439,
+      "p95AbsoluteChange": 6,
+      "maxAbsoluteChange": 17
+    }
+  },
+  "bySite": {
+    "Alaska": {
+      "count": 730,
+      "before": {
+        "mean": 58.66,
+        "min": 24,
+        "p25": 49,
+        "median": 60,
+        "p75": 68,
+        "max": 98,
+        "lowerTail": 0,
+        "upperTail": 1,
+        "bands": {
+          "Tough": 29,
+          "Poor": 160,
+          "Fair": 281,
+          "Good": 226,
+          "Prime": 34
+        }
+      },
+      "after": {
+        "mean": 59.12,
+        "min": 13,
+        "p25": 50,
+        "median": 60,
+        "p75": 69,
+        "max": 97,
+        "lowerTail": 0,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 20,
+          "Poor": 149,
+          "Fair": 271,
+          "Good": 267,
+          "Prime": 23
+        }
+      },
+      "meanChange": 0.46,
+      "exact": 201,
+      "onePointOrLess": 720,
+      "p95AbsoluteChange": 7,
+      "maxAbsoluteChange": 15
+    },
+    "Appalachia": {
+      "count": 730,
+      "before": {
+        "mean": 56.16,
+        "min": 19,
+        "p25": 45,
+        "median": 57,
+        "p75": 67,
+        "max": 98,
+        "lowerTail": 0,
+        "upperTail": 1,
+        "bands": {
+          "Tough": 60,
+          "Poor": 209,
+          "Fair": 219,
+          "Good": 215,
+          "Prime": 27
+        }
+      },
+      "after": {
+        "mean": 56.88,
+        "min": 8,
+        "p25": 46,
+        "median": 59,
+        "p75": 67,
+        "max": 93,
+        "lowerTail": 0,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 21,
+          "Poor": 234,
+          "Fair": 225,
+          "Good": 232,
+          "Prime": 18
+        }
+      },
+      "meanChange": 0.71,
+      "exact": 204,
+      "onePointOrLess": 727,
+      "p95AbsoluteChange": 8,
+      "maxAbsoluteChange": 12
+    },
+    "California Delta": {
+      "count": 730,
+      "before": {
+        "mean": 59.56,
+        "min": 27,
+        "p25": 52,
+        "median": 62,
+        "p75": 66,
+        "max": 97,
+        "lowerTail": 0,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 8,
+          "Poor": 103,
+          "Fair": 352,
+          "Good": 266,
+          "Prime": 1
+        }
+      },
+      "after": {
+        "mean": 59.26,
+        "min": 18,
+        "p25": 52,
+        "median": 61,
+        "p75": 66,
+        "max": 98,
+        "lowerTail": 0,
+        "upperTail": 1,
+        "bands": {
+          "Tough": 5,
+          "Poor": 109,
+          "Fair": 357,
+          "Good": 258,
+          "Prime": 1
+        }
+      },
+      "meanChange": -0.3,
+      "exact": 275,
+      "onePointOrLess": 728,
+      "p95AbsoluteChange": 3,
+      "maxAbsoluteChange": 15
+    },
+    "Columbia": {
+      "count": 730,
+      "before": {
+        "mean": 61.58,
+        "min": 27,
+        "p25": 54,
+        "median": 63,
+        "p75": 69,
+        "max": 96,
+        "lowerTail": 0,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 2,
+          "Poor": 100,
+          "Fair": 322,
+          "Good": 280,
+          "Prime": 26
+        }
+      },
+      "after": {
+        "mean": 61.77,
+        "min": 30,
+        "p25": 55,
+        "median": 63,
+        "p75": 69,
+        "max": 100,
+        "lowerTail": 0,
+        "upperTail": 1,
+        "bands": {
+          "Tough": 2,
+          "Poor": 91,
+          "Fair": 332,
+          "Good": 280,
+          "Prime": 25
+        }
+      },
+      "meanChange": 0.2,
+      "exact": 243,
+      "onePointOrLess": 727,
+      "p95AbsoluteChange": 6,
+      "maxAbsoluteChange": 16
+    },
+    "Gulf Texas": {
+      "count": 730,
+      "before": {
+        "mean": 58.56,
+        "min": 23,
+        "p25": 49,
+        "median": 60,
+        "p75": 68,
+        "max": 97,
+        "lowerTail": 0,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 33,
+          "Poor": 154,
+          "Fair": 290,
+          "Good": 222,
+          "Prime": 31
+        }
+      },
+      "after": {
+        "mean": 58.32,
+        "min": 20,
+        "p25": 49,
+        "median": 60,
+        "p75": 67,
+        "max": 95,
+        "lowerTail": 0,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 24,
+          "Poor": 165,
+          "Fair": 298,
+          "Good": 213,
+          "Prime": 30
+        }
+      },
+      "meanChange": -0.24,
+      "exact": 257,
+      "onePointOrLess": 729,
+      "p95AbsoluteChange": 5,
+      "maxAbsoluteChange": 12
+    },
+    "Hawaii": {
+      "count": 730,
+      "before": {
+        "mean": 64.98,
+        "min": 36,
+        "p25": 63,
+        "median": 65,
+        "p75": 68,
+        "max": 81,
+        "lowerTail": 0,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 0,
+          "Poor": 12,
+          "Fair": 279,
+          "Good": 437,
+          "Prime": 2
+        }
+      },
+      "after": {
+        "mean": 64.3,
+        "min": 35,
+        "p25": 63,
+        "median": 65,
+        "p75": 67,
+        "max": 77,
+        "lowerTail": 0,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 0,
+          "Poor": 14,
+          "Fair": 338,
+          "Good": 378,
+          "Prime": 0
+        }
+      },
+      "meanChange": -0.67,
+      "exact": 307,
+      "onePointOrLess": 730,
+      "p95AbsoluteChange": 2,
+      "maxAbsoluteChange": 7
+    },
+    "Lake Erie": {
+      "count": 730,
+      "before": {
+        "mean": 56.43,
+        "min": 23,
+        "p25": 47,
+        "median": 55,
+        "p75": 66,
+        "max": 98,
+        "lowerTail": 0,
+        "upperTail": 1,
+        "bands": {
+          "Tough": 38,
+          "Poor": 204,
+          "Fair": 276,
+          "Good": 181,
+          "Prime": 31
+        }
+      },
+      "after": {
+        "mean": 57.22,
+        "min": 13,
+        "p25": 48,
+        "median": 56,
+        "p75": 68,
+        "max": 96,
+        "lowerTail": 0,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 22,
+          "Poor": 196,
+          "Fair": 289,
+          "Good": 195,
+          "Prime": 28
+        }
+      },
+      "meanChange": 0.79,
+      "exact": 186,
+      "onePointOrLess": 722,
+      "p95AbsoluteChange": 8,
+      "maxAbsoluteChange": 15
+    },
+    "Lake Mead": {
+      "count": 730,
+      "before": {
+        "mean": 60.35,
+        "min": 32,
+        "p25": 53,
+        "median": 61,
+        "p75": 67,
+        "max": 95,
+        "lowerTail": 0,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 6,
+          "Poor": 106,
+          "Fair": 352,
+          "Good": 251,
+          "Prime": 15
+        }
+      },
+      "after": {
+        "mean": 60.53,
+        "min": 32,
+        "p25": 54,
+        "median": 61,
+        "p75": 66,
+        "max": 99,
+        "lowerTail": 0,
+        "upperTail": 1,
+        "bands": {
+          "Tough": 3,
+          "Poor": 91,
+          "Fair": 394,
+          "Good": 229,
+          "Prime": 13
+        }
+      },
+      "meanChange": 0.18,
+      "exact": 212,
+      "onePointOrLess": 730,
+      "p95AbsoluteChange": 6,
+      "maxAbsoluteChange": 10
+    },
+    "Maine": {
+      "count": 730,
+      "before": {
+        "mean": 52.66,
+        "min": 17,
+        "p25": 43,
+        "median": 51,
+        "p75": 65,
+        "max": 95,
+        "lowerTail": 0,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 95,
+          "Poor": 250,
+          "Fair": 199,
+          "Good": 174,
+          "Prime": 12
+        }
+      },
+      "after": {
+        "mean": 53.4,
+        "min": 4,
+        "p25": 43,
+        "median": 51,
+        "p75": 64,
+        "max": 86,
+        "lowerTail": 0,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 37,
+          "Poor": 303,
+          "Fair": 212,
+          "Good": 169,
+          "Prime": 9
+        }
+      },
+      "meanChange": 0.74,
+      "exact": 180,
+      "onePointOrLess": 725,
+      "p95AbsoluteChange": 7,
+      "maxAbsoluteChange": 15
+    },
+    "Minnesota": {
+      "count": 730,
+      "before": {
+        "mean": 52.26,
+        "min": 19,
+        "p25": 43,
+        "median": 50,
+        "p75": 63,
+        "max": 98,
+        "lowerTail": 0,
+        "upperTail": 1,
+        "bands": {
+          "Tough": 63,
+          "Poor": 301,
+          "Fair": 223,
+          "Good": 127,
+          "Prime": 16
+        }
+      },
+      "after": {
+        "mean": 53.23,
+        "min": 7,
+        "p25": 44,
+        "median": 50,
+        "p75": 64,
+        "max": 93,
+        "lowerTail": 0,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 25,
+          "Poor": 321,
+          "Fair": 213,
+          "Good": 158,
+          "Prime": 13
+        }
+      },
+      "meanChange": 0.97,
+      "exact": 198,
+      "onePointOrLess": 721,
+      "p95AbsoluteChange": 7,
+      "maxAbsoluteChange": 15
+    },
+    "Okeechobee": {
+      "count": 730,
+      "before": {
+        "mean": 64.11,
+        "min": 32,
+        "p25": 61,
+        "median": 65,
+        "p75": 69,
+        "max": 97,
+        "lowerTail": 0,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 1,
+          "Poor": 58,
+          "Fair": 297,
+          "Good": 348,
+          "Prime": 26
+        }
+      },
+      "after": {
+        "mean": 63.62,
+        "min": 37,
+        "p25": 60,
+        "median": 64,
+        "p75": 69,
+        "max": 100,
+        "lowerTail": 0,
+        "upperTail": 2,
+        "bands": {
+          "Tough": 0,
+          "Poor": 63,
+          "Fair": 313,
+          "Good": 327,
+          "Prime": 27
+        }
+      },
+      "meanChange": -0.49,
+      "exact": 265,
+      "onePointOrLess": 728,
+      "p95AbsoluteChange": 3,
+      "maxAbsoluteChange": 22
+    },
+    "Ozarks": {
+      "count": 730,
+      "before": {
+        "mean": 51.85,
+        "min": 18,
+        "p25": 45,
+        "median": 51,
+        "p75": 59,
+        "max": 96,
+        "lowerTail": 0,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 56,
+          "Poor": 281,
+          "Fair": 278,
+          "Good": 101,
+          "Prime": 14
+        }
+      },
+      "after": {
+        "mean": 52.38,
+        "min": 2,
+        "p25": 45,
+        "median": 51,
+        "p75": 60,
+        "max": 100,
+        "lowerTail": 1,
+        "upperTail": 1,
+        "bands": {
+          "Tough": 31,
+          "Poor": 303,
+          "Fair": 270,
+          "Good": 114,
+          "Prime": 12
+        }
+      },
+      "meanChange": 0.53,
+      "exact": 202,
+      "onePointOrLess": 717,
+      "p95AbsoluteChange": 7,
+      "maxAbsoluteChange": 16
+    },
+    "Rockies": {
+      "count": 730,
+      "before": {
+        "mean": 49.15,
+        "min": 17,
+        "p25": 38,
+        "median": 50,
+        "p75": 58,
+        "max": 87,
+        "lowerTail": 0,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 120,
+          "Poor": 244,
+          "Fair": 270,
+          "Good": 95,
+          "Prime": 1
+        }
+      },
+      "after": {
+        "mean": 50.85,
+        "min": 2,
+        "p25": 42,
+        "median": 50,
+        "p75": 60,
+        "max": 84,
+        "lowerTail": 1,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 36,
+          "Poor": 318,
+          "Fair": 289,
+          "Good": 86,
+          "Prime": 1
+        }
+      },
+      "meanChange": 1.71,
+      "exact": 117,
+      "onePointOrLess": 719,
+      "p95AbsoluteChange": 8,
+      "maxAbsoluteChange": 17
+    },
+    "South Dakota": {
+      "count": 730,
+      "before": {
+        "mean": 50.5,
+        "min": 14,
+        "p25": 43,
+        "median": 49,
+        "p75": 59,
+        "max": 98,
+        "lowerTail": 0,
+        "upperTail": 1,
+        "bands": {
+          "Tough": 72,
+          "Poor": 315,
+          "Fair": 239,
+          "Good": 93,
+          "Prime": 11
+        }
+      },
+      "after": {
+        "mean": 51.54,
+        "min": 0,
+        "p25": 44,
+        "median": 50,
+        "p75": 59,
+        "max": 96,
+        "lowerTail": 2,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 27,
+          "Poor": 335,
+          "Fair": 253,
+          "Good": 106,
+          "Prime": 9
+        }
+      },
+      "meanChange": 1.04,
+      "exact": 171,
+      "onePointOrLess": 718,
+      "p95AbsoluteChange": 8,
+      "maxAbsoluteChange": 19
+    },
+    "Tennessee Valley": {
+      "count": 730,
+      "before": {
+        "mean": 54.64,
+        "min": 16,
+        "p25": 47,
+        "median": 53,
+        "p75": 61,
+        "max": 98,
+        "lowerTail": 0,
+        "upperTail": 1,
+        "bands": {
+          "Tough": 43,
+          "Poor": 206,
+          "Fair": 336,
+          "Good": 108,
+          "Prime": 37
+        }
+      },
+      "after": {
+        "mean": 54.38,
+        "min": 2,
+        "p25": 47,
+        "median": 53,
+        "p75": 61,
+        "max": 97,
+        "lowerTail": 1,
+        "upperTail": 0,
+        "bands": {
+          "Tough": 25,
+          "Poor": 220,
+          "Fair": 347,
+          "Good": 105,
+          "Prime": 33
+        }
+      },
+      "meanChange": -0.26,
+      "exact": 254,
+      "onePointOrLess": 721,
+      "p95AbsoluteChange": 5,
+      "maxAbsoluteChange": 14
+    }
+  },
+  "largestChanges": [
+    {
+      "site": "Okeechobee",
+      "date": "2025-01-18",
+      "context": "freshwater_lake_pond",
+      "before": 70,
+      "after": 92,
+      "change": 22,
+      "oldBand": "Good",
+      "newBand": "Prime"
+    },
+    {
+      "site": "South Dakota",
+      "date": "2025-04-27",
+      "context": "freshwater_lake_pond",
+      "before": 35,
+      "after": 54,
+      "change": 19,
+      "oldBand": "Poor",
+      "newBand": "Fair"
+    },
+    {
+      "site": "Rockies",
+      "date": "2025-03-24",
+      "context": "freshwater_lake_pond",
+      "before": 44,
+      "after": 61,
+      "change": 17,
+      "oldBand": "Poor",
+      "newBand": "Fair"
+    },
+    {
+      "site": "South Dakota",
+      "date": "2025-05-16",
+      "context": "freshwater_river",
+      "before": 17,
+      "after": 0,
+      "change": -17,
+      "oldBand": "Tough",
+      "newBand": "Tough"
+    },
+    {
+      "site": "Columbia",
+      "date": "2025-12-09",
+      "context": "freshwater_lake_pond",
+      "before": 40,
+      "after": 56,
+      "change": 16,
+      "oldBand": "Poor",
+      "newBand": "Fair"
+    },
+    {
+      "site": "Ozarks",
+      "date": "2025-04-05",
+      "context": "freshwater_river",
+      "before": 18,
+      "after": 2,
+      "change": -16,
+      "oldBand": "Tough",
+      "newBand": "Tough"
+    },
+    {
+      "site": "South Dakota",
+      "date": "2025-04-16",
+      "context": "freshwater_lake_pond",
+      "before": 37,
+      "after": 53,
+      "change": 16,
+      "oldBand": "Poor",
+      "newBand": "Fair"
+    },
+    {
+      "site": "South Dakota",
+      "date": "2025-04-20",
+      "context": "freshwater_lake_pond",
+      "before": 36,
+      "after": 52,
+      "change": 16,
+      "oldBand": "Poor",
+      "newBand": "Fair"
+    },
+    {
+      "site": "Alaska",
+      "date": "2025-03-01",
+      "context": "freshwater_lake_pond",
+      "before": 93,
+      "after": 78,
+      "change": -15,
+      "oldBand": "Prime",
+      "newBand": "Good"
+    },
+    {
+      "site": "Alaska",
+      "date": "2025-09-01",
+      "context": "freshwater_lake_pond",
+      "before": 64,
+      "after": 79,
+      "change": 15,
+      "oldBand": "Fair",
+      "newBand": "Good"
+    },
+    {
+      "site": "California Delta",
+      "date": "2025-02-02",
+      "context": "freshwater_lake_pond",
+      "before": 64,
+      "after": 79,
+      "change": 15,
+      "oldBand": "Fair",
+      "newBand": "Good"
+    },
+    {
+      "site": "Columbia",
+      "date": "2025-12-15",
+      "context": "freshwater_lake_pond",
+      "before": 54,
+      "after": 69,
+      "change": 15,
+      "oldBand": "Fair",
+      "newBand": "Good"
+    },
+    {
+      "site": "Lake Erie",
+      "date": "2025-04-14",
+      "context": "freshwater_lake_pond",
+      "before": 54,
+      "after": 69,
+      "change": 15,
+      "oldBand": "Fair",
+      "newBand": "Good"
+    },
+    {
+      "site": "Maine",
+      "date": "2025-12-19",
+      "context": "freshwater_lake_pond",
+      "before": 43,
+      "after": 58,
+      "change": 15,
+      "oldBand": "Poor",
+      "newBand": "Fair"
+    },
+    {
+      "site": "Minnesota",
+      "date": "2025-05-20",
+      "context": "freshwater_river",
+      "before": 25,
+      "after": 10,
+      "change": -15,
+      "oldBand": "Tough",
+      "newBand": "Tough"
+    },
+    {
+      "site": "Minnesota",
+      "date": "2025-07-22",
+      "context": "freshwater_lake_pond",
+      "before": 64,
+      "after": 79,
+      "change": 15,
+      "oldBand": "Fair",
+      "newBand": "Good"
+    },
+    {
+      "site": "Minnesota",
+      "date": "2025-07-27",
+      "context": "freshwater_lake_pond",
+      "before": 40,
+      "after": 55,
+      "change": 15,
+      "oldBand": "Poor",
+      "newBand": "Fair"
+    },
+    {
+      "site": "Minnesota",
+      "date": "2025-09-13",
+      "context": "freshwater_lake_pond",
+      "before": 64,
+      "after": 79,
+      "change": 15,
+      "oldBand": "Fair",
+      "newBand": "Good"
+    },
+    {
+      "site": "Rockies",
+      "date": "2025-05-06",
+      "context": "freshwater_river",
+      "before": 17,
+      "after": 2,
+      "change": -15,
+      "oldBand": "Tough",
+      "newBand": "Tough"
+    },
+    {
+      "site": "Lake Erie",
+      "date": "2025-12-28",
+      "context": "freshwater_lake_pond",
+      "before": 46,
+      "after": 60,
+      "change": 14,
+      "oldBand": "Poor",
+      "newBand": "Fair"
+    },
+    {
+      "site": "Minnesota",
+      "date": "2025-07-26",
+      "context": "freshwater_lake_pond",
+      "before": 64,
+      "after": 78,
+      "change": 14,
+      "oldBand": "Fair",
+      "newBand": "Good"
+    },
+    {
+      "site": "Ozarks",
+      "date": "2025-03-27",
+      "context": "freshwater_lake_pond",
+      "before": 53,
+      "after": 67,
+      "change": 14,
+      "oldBand": "Fair",
+      "newBand": "Good"
+    },
+    {
+      "site": "Ozarks",
+      "date": "2025-12-09",
+      "context": "freshwater_lake_pond",
+      "before": 32,
+      "after": 46,
+      "change": 14,
+      "oldBand": "Tough",
+      "newBand": "Poor"
+    },
+    {
+      "site": "Rockies",
+      "date": "2025-03-24",
+      "context": "freshwater_river",
+      "before": 47,
+      "after": 61,
+      "change": 14,
+      "oldBand": "Poor",
+      "newBand": "Fair"
+    },
+    {
+      "site": "Rockies",
+      "date": "2025-10-15",
+      "context": "freshwater_lake_pond",
+      "before": 55,
+      "after": 69,
+      "change": 14,
+      "oldBand": "Fair",
+      "newBand": "Good"
+    },
+    {
+      "site": "Rockies",
+      "date": "2025-11-02",
+      "context": "freshwater_lake_pond",
+      "before": 52,
+      "after": 66,
+      "change": 14,
+      "oldBand": "Fair",
+      "newBand": "Good"
+    },
+    {
+      "site": "South Dakota",
+      "date": "2025-05-15",
+      "context": "freshwater_river",
+      "before": 14,
+      "after": 0,
+      "change": -14,
+      "oldBand": "Tough",
+      "newBand": "Tough"
+    },
+    {
+      "site": "Tennessee Valley",
+      "date": "2025-02-13",
+      "context": "freshwater_river",
+      "before": 16,
+      "after": 2,
+      "change": -14,
+      "oldBand": "Tough",
+      "newBand": "Tough"
+    },
+    {
+      "site": "Alaska",
+      "date": "2025-01-05",
+      "context": "freshwater_lake_pond",
+      "before": 56,
+      "after": 69,
+      "change": 13,
+      "oldBand": "Fair",
+      "newBand": "Good"
+    },
+    {
+      "site": "Alaska",
+      "date": "2025-01-09",
+      "context": "freshwater_lake_pond",
+      "before": 64,
+      "after": 77,
+      "change": 13,
+      "oldBand": "Fair",
+      "newBand": "Good"
+    }
+  ],
+  "maxByContext": [
+    {
+      "site": "Columbia",
+      "date": "2025-07-20",
+      "context": "freshwater_lake_pond",
+      "before": 95,
+      "after": 100,
+      "change": 5,
+      "oldBand": "Prime",
+      "newBand": "Prime"
+    },
+    {
+      "site": "Okeechobee",
+      "date": "2025-12-18",
+      "context": "freshwater_river",
+      "before": 95,
+      "after": 100,
+      "change": 5,
+      "oldBand": "Prime",
+      "newBand": "Prime"
+    }
+  ],
+  "minByContext": [
+    {
+      "site": "South Dakota",
+      "date": "2025-05-15",
+      "context": "freshwater_lake_pond",
+      "before": 20,
+      "after": 10,
+      "change": -10,
+      "oldBand": "Tough",
+      "newBand": "Tough"
+    },
+    {
+      "site": "South Dakota",
+      "date": "2025-05-15",
+      "context": "freshwater_river",
+      "before": 14,
+      "after": 0,
+      "change": -14,
+      "oldBand": "Tough",
+      "newBand": "Tough"
+    }
+  ],
+  "parity": 0,
+  "windowCount": 8768,
+  "stormCases": 0,
+  "baselineStormConflicts": 0,
+  "stormWindowConflicts": 0,
+  "perturb": {
+    "pressure": {
+      "count": 720,
+      "beforeMax": 14,
+      "afterMax": 4,
+      "beforeOver3": 18,
+      "afterOver3": 1
+    },
+    "airTemp": {
+      "count": 720,
+      "beforeMax": 5,
+      "afterMax": 4,
+      "beforeOver3": 4,
+      "afterOver3": 2
+    },
+    "monthBoundary": {
+      "count": 360,
+      "beforeMax": 7,
+      "afterMax": 2,
+      "beforeOver3": 8,
+      "afterOver3": 0
+    }
+  },
+  "dailyPicks": 768,
+  "dailyPicksChanged": 39,
+  "dailyPicksSupportChanged": 0,
+  "boundaryOutliers": [
+    {
+      "site": "Appalachia",
+      "date": "2025-05-01",
+      "context": "freshwater_lake_pond",
+      "before": 4,
+      "after": 2
+    },
+    {
+      "site": "California Delta",
+      "date": "2025-04-01",
+      "context": "freshwater_river",
+      "before": 6,
+      "after": 0
+    },
+    {
+      "site": "Columbia",
+      "date": "2025-04-01",
+      "context": "freshwater_river",
+      "before": 5,
+      "after": 0
+    },
+    {
+      "site": "Lake Erie",
+      "date": "2025-04-01",
+      "context": "freshwater_river",
+      "before": 5,
+      "after": 0
+    },
+    {
+      "site": "Lake Erie",
+      "date": "2025-07-01",
+      "context": "freshwater_river",
+      "before": 7,
+      "after": 0
+    },
+    {
+      "site": "Minnesota",
+      "date": "2025-04-01",
+      "context": "freshwater_river",
+      "before": 5,
+      "after": 1
+    },
+    {
+      "site": "Minnesota",
+      "date": "2025-07-01",
+      "context": "freshwater_river",
+      "before": 6,
+      "after": 0
+    },
+    {
+      "site": "Rockies",
+      "date": "2025-04-01",
+      "context": "freshwater_river",
+      "before": 4,
+      "after": 0
+    }
+  ],
+  "stormStressCases": 720,
+  "baselineStormStressConflicts": 440,
+  "candidateStormStressConflicts": 0
+}

@@ -115,6 +115,7 @@ export interface ForecastSnapshotEnv {
   hourly_air_temp_f?: Array<{ time_utc: string; value: number }>;
   hourly_cloud_cover_pct?: Array<{ time_utc: string; value: number }>;
   hourly_wind_speed?: Array<{ time_utc: string; value: number }>;
+  hourly_wind_gust?: Array<{ time_utc: string; value: number }>;
   forecast_tides_by_date?: ForecastSnapshotTideDay[];
 }
 
@@ -225,6 +226,10 @@ export function bestDayScore(day: DayForecastScore): number {
   );
 }
 
+export function averageConditionScores(scores: readonly number[]): number {
+  return scores.reduce((sum, score) => sum + score, 0) / scores.length;
+}
+
 /**
  * Mean score (0–100) across the water-type tabs the user can open at this location.
  * Matches how the 7-day outlook aligns with multi-tab reports: inland = lake + river;
@@ -234,14 +239,9 @@ export function meanDayScore(
   day: DayForecastScore,
   isCoastalEligible: boolean,
 ): number {
-  if (isCoastalEligible) {
-    const flats = day.coastal_flats_estuary ?? day.coastal;
-    return (
-      (day.freshwater_lake_pond + day.freshwater_river + day.coastal + flats) /
-      4
-    );
-  }
-  return (day.freshwater_lake_pond + day.freshwater_river) / 2;
+  const scores = [day.freshwater_lake_pond, day.freshwater_river];
+  if (isCoastalEligible) scores.push(day.coastal, day.coastal_flats_estuary ?? day.coastal);
+  return averageConditionScores(scores);
 }
 
 /**

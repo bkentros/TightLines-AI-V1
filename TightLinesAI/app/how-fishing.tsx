@@ -1,4 +1,8 @@
 import {
+  type FishingWeatherAlert,
+  localFishingClock,
+} from "../supabase/functions/_shared/howFishingEngine/timing/freshwaterWindows";
+import {
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -8,6 +12,7 @@ import {
 } from "react";
 import {
   ActivityIndicator,
+  AppState,
   Alert,
   Image,
   type NativeScrollEvent,
@@ -22,7 +27,7 @@ import {
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import * as Location from "expo-location";
 import { paper, paperFonts, paperSpacing } from "../lib/theme";
@@ -255,17 +260,12 @@ export default function HowFishingScreen() {
     lat?: string;
     lon?: string;
     location_label?: string;
-    day_offset?: string;
     target_date?: string;
   }>();
   const lat = params.lat != null ? parseFloat(params.lat) : NaN;
   const lon = params.lon != null ? parseFloat(params.lon) : NaN;
   const hasCoords = !Number.isNaN(lat) && !Number.isNaN(lon);
 
-  // Forecast day support: day_offset > 0 means this is a future-day report
-  const dayOffset = params.day_offset != null
-    ? parseInt(params.day_offset, 10)
-    : 0;
   const targetDate = params.target_date ?? null;
   const isForecastDay = targetDate != null;
   const requestedLocationLabel = typeof params.location_label === "string" &&
@@ -582,6 +582,16 @@ export default function HowFishingScreen() {
       const snapshotDateForReport = isForecastDay
         ? targetDate
         : todaySnapshotDate;
+      const snapshotDayOffset = forecastSnapshot?.forecast.find((day) =>
+        day.date === snapshotDateForReport
+      )?.day_offset;
+      if (snapshotDayOffset == null) {
+        throw new Error(
+          isForecastDay
+            ? "That date is outside the current forecast. Choose an available day from Home."
+            : "Today's forecast is still updating. Please try again shortly.",
+        );
+      }
       const shouldUseMeasuredWaterTemp =
         shouldUseMeasuredWaterTempForForecastReport({
           isForecastDay,
@@ -624,7 +634,7 @@ export default function HowFishingScreen() {
         use_forecast_snapshot: Boolean(forecastEnvForReport),
         location_name: polishLocationName,
         ...(isForecastDay &&
-          { day_offset: dayOffset, target_date: targetDate }),
+          { day_offset: snapshotDayOffset, target_date: targetDate }),
       });
 
       if (result && typeof result === "object" && "error" in result) {
@@ -701,7 +711,6 @@ export default function HowFishingScreen() {
     isForecastDay,
     isLimitedFreeRead,
     isFreeTier,
-    dayOffset,
     targetDate,
     env,
     reportCacheOwnerKey,
@@ -774,7 +783,72 @@ export default function HowFishingScreen() {
     reportCacheOwnerKey,
   ]);
 
+  const hasFreshwaterTiming = Boolean(
+    multiBundles?.freshwater_lake_pond?.report.freshwater_timing_plan ||
+    multiBundles?.freshwater_river?.report.freshwater_timing_plan,
+  );
+  const [weatherAlerts, setWeatherAlerts] = useState<FishingWeatherAlert[] | null>(null);
+  useFocusEffect(useCallback(() => {
+    if (!hasFreshwaterTiming || !hasCoords) return;
+    let live = true;
+    let pending = false;
+    const refresh = async () => {
+      if (pending || AppState.currentState === "background" ||
+          AppState.currentState === "inactive") return;
+      pending = true;
+      try {
+        const accessToken = await getValidAccessToken();
+        if (!accessToken) return;
+        const result = await invokeEdgeFunction<{ alerts: FishingWeatherAlert[] | null }>(
+          "get-environment",
+          { accessToken, body: { mode: "fishing_weather_alerts", latitude: lat, longitude: lon } },
+        );
+        if (live) setWeatherAlerts(result.alerts ?? null);
+      } catch {
+        if (live) setWeatherAlerts(null);
+      } finally {
+        pending = false;
+      }
+    };
+    setWeatherAlerts(null);
+    void refresh();
+    const interval = setInterval(() => void refresh(), 10 * 60_000);
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") void refresh();
+    });
+    return () => {
+      live = false;
+      clearInterval(interval);
+      subscription.remove();
+    };
+  }, [hasFreshwaterTiming, hasCoords, lat, lon]));
+
   const activeBundle = multiBundles?.[activeTab] ?? null;
+  const activeExpiry = activeBundle?.cache_expires_at;
+  const reportTimezone = activeBundle?.report.location.timezone;
+  useFocusEffect(useCallback(() => {
+    if (!activeExpiry || !reportTimezone) return;
+    const expires = Date.parse(activeExpiry);
+    if (!Number.isFinite(expires)) return;
+    const refreshExpired = () => {
+      if (Date.now() < expires || AppState.currentState === "background" ||
+          AppState.currentState === "inactive") return;
+      if (targetDate && localFishingClock(new Date(), reportTimezone).date > targetDate) {
+        // The opened forecast date is now historical. Keep its summary visible.
+        return;
+      }
+      void generateReports();
+    };
+    const timeout = setTimeout(refreshExpired, Math.max(0, expires - Date.now() + 1000));
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") refreshExpired();
+    });
+    return () => {
+      clearTimeout(timeout);
+      subscription.remove();
+    };
+  }, [activeExpiry, reportTimezone, targetDate, generateReports]));
+
   const activeTz = activeBundle?.report.location.timezone ?? env?.timezone;
   const heroDateLabel = isForecastDay && targetDate
     ? dayLabelFromDateStr(targetDate)
@@ -1173,6 +1247,7 @@ export default function HowFishingScreen() {
                           <>
                             <RebuildReportView
                               report={bundle.report}
+                              weatherAlerts={weatherAlerts}
                               dateLabel={heroDateLabel}
                               isLimited={shouldLimitReportSurface(bundle)}
                               onAnglerUnlocked={() => {
@@ -1225,6 +1300,7 @@ export default function HowFishingScreen() {
                   <>
                     <RebuildReportView
                       report={activeBundle.report}
+                      weatherAlerts={weatherAlerts}
                       dateLabel={heroDateLabel}
                       isLimited={shouldLimitReportSurface(activeBundle)}
                       onAnglerUnlocked={() => {

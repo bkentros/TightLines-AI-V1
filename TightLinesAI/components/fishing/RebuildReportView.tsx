@@ -1,6 +1,14 @@
+import {
+  alertMinutesForDate,
+  type FishingWeatherAlert,
+  freshwaterWindowReason,
+  localFishingClock,
+  remainingFreshwaterWindows,
+} from "../../supabase/functions/_shared/howFishingEngine/timing/freshwaterWindows";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  AppState,
   Alert,
   Animated,
   Easing,
@@ -459,6 +467,78 @@ function getTimingPeriods(report: HowsFishingReportV1): PeriodSlot[] | null {
   return resolveTimingFromPreset(report.daypart_preset);
 }
 
+function formatLocalMinute(minute: number): string {
+  if (minute === 1440) return "midnight";
+  const hour = Math.floor(minute / 60);
+  return `${hour % 12 || 12}:${String(minute % 60).padStart(2, "0")} ${hour < 12 ? "AM" : "PM"}`;
+}
+
+function FreshwaterTiming({
+  report,
+  alerts,
+}: {
+  report: HowsFishingReportV1;
+  alerts: readonly FishingWeatherAlert[] | null;
+}) {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 30_000);
+    const foreground = AppState.addEventListener("change", (state) => {
+      if (state === "active") setNow(new Date());
+    });
+    return () => {
+      clearInterval(timer);
+      foreground.remove();
+    };
+  }, []);
+  const plan = report.freshwater_timing_plan;
+  if (!plan) return null;
+  const { local_date: date, timezone } = report.location;
+  const clock = localFishingClock(now, timezone);
+  const earliest = clock.date < date ? 0 : clock.date === date ? clock.minute : 1440;
+  const active = (alerts ?? []).filter((alert) => Date.parse(alert.end) > now.getTime());
+  const blocked = alertMinutesForDate(active, date, timezone);
+  const alertNames = [...new Set(active.filter((alert) =>
+    alertMinutesForDate([alert], date, timezone).length
+  ).map((alert) => alert.event))];
+  const windows = remainingFreshwaterWindows(plan, earliest, blocked);
+  const windowReason = freshwaterWindowReason(windows, plan.reason);
+  const reason = windowReason && {
+    warmer_air: "Warmer air gives this stretch an edge.",
+    cooler_air: "Cooler air gives this stretch an edge.",
+    low_light: "Lower light gives these hours an edge.",
+    mixed: "Air temperature and daylight together give these hours an edge.",
+  }[windowReason];
+  const weather = [
+    ...alertNames,
+    ...(plan.storm ? ["Thunderstorms in the forecast"] : []),
+    ...(plan.strong_wind ? ["Strong winds in the forecast"] : []),
+  ];
+  return (
+    <View style={styles.timingSection}>
+      <SectionMasthead title="WHEN TO GO" meta={`local time - ${shortTz(timezone)}`} />
+      <Text style={styles.daypartNote}>
+        {windows.length
+          ? windows.map((window) => `${formatLocalMinute(window.start)}–${formatLocalMinute(window.end)}`).join(" or ")
+          : earliest >= 1440 ? "This forecast day has ended."
+          : "No clear best window."}
+      </Text>
+      {windows.length > 0 && reason && (
+        <Text style={styles.daypartNote}>{reason}</Text>
+      )}
+      {(weather.length > 0 || plan.forecast_gap || !plan.daylight_available || alerts == null) && (
+        <Text style={styles.daypartNote}>
+          {[
+            ...weather,
+            ...(plan.forecast_gap || !plan.daylight_available ? ["Hourly timing coverage is limited"] : []),
+            ...(alerts == null ? ["Check local weather alerts before heading out"] : []),
+          ].join(". ")}.
+        </Text>
+      )}
+    </View>
+  );
+}
+
 // ─── Component ───────────────────────────────────────────────────────────────
 
 export function RebuildReportView({
@@ -466,8 +546,10 @@ export function RebuildReportView({
   dateLabel = "TODAY",
   isLimited = false,
   onAnglerUnlocked,
+  weatherAlerts = null,
 }: {
   report: HowsFishingReportV1;
+  weatherAlerts?: FishingWeatherAlert[] | null;
   /** Uppercase date label shown in the hero outlook eyebrow. */
   dateLabel?: string;
   /** Free-tier preview: show the headline read and hide the deeper guide detail. */
@@ -819,7 +901,10 @@ export function RebuildReportView({
           )}
 
           {/* ── WHEN TO GO ──────────────────────────────────────────────────── */}
-          {showTiming && timingPeriods && (
+          {report.freshwater_timing_plan && (
+            <FreshwaterTiming report={report} alerts={weatherAlerts} />
+          )}
+          {!report.freshwater_timing_plan && showTiming && timingPeriods && (
             <View style={styles.timingSection}>
               <SectionMasthead
                 title="WHEN TO GO"

@@ -1,3 +1,5 @@
+import { freshwaterDailyTimingSupport } from "./timing/freshwaterWeatherRegime.ts";
+import { isCoastalFamilyContext } from "./contracts/context.ts";
 import type {
   HowsFishingReport,
   SharedEngineRequest,
@@ -129,6 +131,9 @@ export function scoreDayOptionsFromRequest(
   return {
     mode,
     timingStrength,
+    freshwaterTimingSupport: isCoastalFamilyContext(req.context)
+      ? undefined
+      : freshwaterDailyTimingSupport(req),
     currentSpeedKnotsMax: req.environment.current_speed_knots_max ?? null,
     activePrecipNow: req.environment.active_precip_now ?? null,
     precipRateNowInPerHr: req.environment.precip_rate_now_in_per_hr ?? null,

@@ -1,3 +1,4 @@
+import { utcIsoToLocalDateHour } from "../_shared/howFishingEngine/request/hourlyLocalDay.ts";
 import { CONDITION_MODEL_VERSION } from "../_shared/conditionModelVersion.ts";
 /**
  * forecast-scores — Supabase Edge Function
@@ -70,11 +71,13 @@ const DAILY_WEATHER_ARRAY_KEYS = [
   "precipitation_probability_max_daily",
   "wind_speed_10m_max_daily",
 ] as const;
-const HOURLY_ENV_ARRAY_KEYS = [
+
+const SNAPSHOT_HOURLY_KEYS = [
   "hourly_pressure_mb",
   "hourly_air_temp_f",
   "hourly_cloud_cover_pct",
   "hourly_wind_speed",
+  "hourly_wind_gust",
   "hourly_weather_code",
   "hourly_precip_probability_pct",
   "hourly_precipitation_in",
@@ -310,11 +313,7 @@ function rebaseForecastSnapshotPayload(
     rebased.weather = weather;
   }
 
-  const hourlyStart = startIndex * 24;
-  for (const key of HOURLY_ENV_ARRAY_KEYS) {
-    const value = payload[key];
-    if (Array.isArray(value)) rebased[key] = value.slice(hourlyStart);
-  }
+  // Keep timestamped history intact for local-day selection and pressure lookback.
   const daily = payload.forecast_daily;
   if (Array.isArray(daily)) {
     rebased.forecast_daily = daily.slice(startIndex);
@@ -355,6 +354,7 @@ function environmentPayloadToForecastPayload(
     hourly_wind_speed: Array.isArray(payload.hourly_wind_speed)
       ? payload.hourly_wind_speed
       : [],
+    hourly_wind_gust: Array.isArray(payload.hourly_wind_gust) ? payload.hourly_wind_gust : [],
     hourly_weather_code: Array.isArray(payload.hourly_weather_code)
       ? payload.hourly_weather_code
       : [],
@@ -453,17 +453,6 @@ function addDaysYmd(date: string, days: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-function localHourIsoToUtc(localDate: string, hour: number, offset: string) {
-  const hh = String(hour).padStart(2, "0");
-  return new Date(`${localDate}T${hh}:00:00${offset}`).toISOString();
-}
-
-function nwsStartOffset(periods: Array<Record<string, unknown>>): string {
-  const startTime = String(periods[0]?.startTime ?? "");
-  const match = startTime.match(/([+-]\d{2}:\d{2})$/);
-  return match?.[1] ?? "Z";
-}
-
 function nwsPeriodDate(period: Record<string, unknown>): string | null {
   const startTime = typeof period.startTime === "string"
     ? period.startTime
@@ -525,7 +514,7 @@ async function fetchNwsForecastSnapshotFallback(
     if (periods.length === 0) return null;
 
     const today = formatDateInZone(new Date(), timezone);
-    const offset = nwsStartOffset(periods);
+
     const dailyPeriods = new Map<string, Array<Record<string, unknown>>>();
     for (const period of periods) {
       const date = nwsPeriodDate(period);
@@ -618,7 +607,9 @@ async function fetchNwsForecastSnapshotFallback(
       const date = nwsPeriodDate(period);
       const hour = nwsPeriodHour(period);
       if (!date || hour == null) continue;
-      const time_utc = localHourIsoToUtc(date, hour, offset);
+      const timestamp = typeof period.startTime === "string" ? Date.parse(period.startTime) : NaN;
+      if (!Number.isFinite(timestamp)) continue;
+      const time_utc = new Date(timestamp).toISOString();
       hourlyAirTempF.push({
         time_utc,
         value: Math.round(
@@ -876,12 +867,24 @@ function trimArray<T>(value: unknown, endExclusive: number): T[] | undefined {
     : undefined;
 }
 
+function trimHourlyThroughForecastDate(
+  value: unknown,
+  lastDate: string | undefined,
+  timezone: string,
+): unknown[] {
+  if (!lastDate || !Array.isArray(value)) return [];
+  return value.filter((point) => {
+    if (!point || typeof point.time_utc !== "string") return false;
+    const local = utcIsoToLocalDateHour(point.time_utc, timezone);
+    return local != null && local.ymd <= lastDate;
+  });
+}
+
 function trimSnapshotForMaxDayOffset(
   envRecord: Record<string, unknown>,
   maxDayOffset: number,
 ): Record<string, unknown> {
   const maxDailyLength = 14 + maxDayOffset + 1;
-  const maxHourlyLength = maxDailyLength * 24;
   const weather = envRecord.weather && typeof envRecord.weather === "object"
     ? { ...(envRecord.weather as Record<string, unknown>) }
     : null;
@@ -891,25 +894,16 @@ function trimSnapshotForMaxDayOffset(
     if (highs) weather.temp_7day_high = highs;
     if (lows) weather.temp_7day_low = lows;
   }
+  const lastDate = forecastDailyDates(envRecord)[maxDayOffset];
+  const timezone = typeof envRecord.timezone === "string" ? envRecord.timezone : "UTC";
+  const hourly = Object.fromEntries(SNAPSHOT_HOURLY_KEYS.map((key) => [
+    key, trimHourlyThroughForecastDate(envRecord[key], lastDate, timezone),
+  ]));
   return {
     ...envRecord,
     ...(weather ? { weather } : {}),
     forecast_daily: trimArray(envRecord.forecast_daily, maxDayOffset + 1) ?? [],
-    hourly_pressure_mb:
-      trimArray(envRecord.hourly_pressure_mb, maxHourlyLength) ?? [],
-    hourly_air_temp_f:
-      trimArray(envRecord.hourly_air_temp_f, maxHourlyLength) ?? [],
-    hourly_cloud_cover_pct:
-      trimArray(envRecord.hourly_cloud_cover_pct, maxHourlyLength) ?? [],
-    hourly_wind_speed:
-      trimArray(envRecord.hourly_wind_speed, maxHourlyLength) ?? [],
-    hourly_weather_code:
-      trimArray(envRecord.hourly_weather_code, maxHourlyLength) ?? [],
-    hourly_precip_probability_pct:
-      trimArray(envRecord.hourly_precip_probability_pct, maxHourlyLength) ??
-        [],
-    hourly_precipitation_in:
-      trimArray(envRecord.hourly_precipitation_in, maxHourlyLength) ?? [],
+    ...hourly,
     forecast_tides_by_date:
       trimArray(envRecord.forecast_tides_by_date, maxDayOffset + 1) ?? [],
   };
@@ -1335,6 +1329,7 @@ Deno.serve(async (req: Request) => {
         hourly_cloud_cover_pct: om.hourly_cloud_cover_pct ?? [],
         hourly_wind_speed: om.hourly_wind_speed ?? [],
         hourly_weather_code: om.hourly_weather_code ?? [],
+        hourly_wind_gust: om.hourly_wind_gust ?? [],
         hourly_precip_probability_pct: om.hourly_precip_probability_pct ?? [],
         hourly_precipitation_in: om.hourly_precipitation_in ?? [],
         forecast_tides_by_date: tideSnapshot.forecast_tides_by_date,
@@ -1396,10 +1391,7 @@ Deno.serve(async (req: Request) => {
   // the full 504-entry (21-day) array 7× blows the edge function compute limit.
   // Slicing air/cloud/wind to ~3 days (~72 entries) per day offset reduces that by ~7×.
   //
-  // NOTE: hourly_pressure_mb is NOT sliced here — buildSharedEngineRequestFromEnvData
-  // accesses it by absolute index ((14+D)*24+12 as the noon anchor) and a relative slice
-  // must preserve those absolute offsets. Pressure arrays are small objects so the cost
-  // of passing them full is negligible compared to the Intl-heavy air/cloud/wind scans.
+  // Retain the full pressure history for the noon-anchored lookback.
   const INTL_HEAVY_KEYS = [
     "hourly_air_temp_f",
     "hourly_cloud_cover_pct",
@@ -1437,15 +1429,14 @@ Deno.serve(async (req: Request) => {
       : (DAY_NAMES[dayOfWeek] ?? "");
     const monthDay = `${mo}/${dy}`;
 
-    // Slice air/cloud/wind arrays to a ~3-day window around the target day.
-    // Index layout: past_days=14 → index 14*24=336 = today's midnight UTC.
-    // Include one day before and one after to cover any timezone offset.
-    const targetIdx = (14 + D) * 24;
-    const sliceStart = Math.max(0, targetIdx - 24);
-    const sliceEnd = targetIdx + 48; // exclusive — covers target + 1 buffer day
+    // Timestamp bounds also work when the provider has sparse or no history.
+    const utcMidnight = dateObj.getTime();
     const slicedEnvRecord: Record<string, unknown> = { ...envRecord };
     for (const key of INTL_HEAVY_KEYS) {
-      slicedEnvRecord[key] = fullHourly[key]!.slice(sliceStart, sliceEnd);
+      slicedEnvRecord[key] = fullHourly[key]!.filter((point) => {
+        const time = Date.parse(point.time_utc);
+        return time >= utcMidnight - 24 * 3600_000 && time < utcMidnight + 48 * 3600_000;
+      });
     }
     const tideForDay = forecastTidesByDate.find((entry) =>
       entry.date === localDate
@@ -1469,7 +1460,7 @@ Deno.serve(async (req: Request) => {
       "freshwater_lake_pond",
       slicedEnvRecord,
       D,
-      D === 0 ? { useCalendarDayProfileForToday: true } : undefined,
+      { useCalendarDayProfileForToday: D === 0, includeFreshwaterTiming: false },
     );
 
     const scores: Record<string, number> = {};

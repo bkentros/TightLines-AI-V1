@@ -21,6 +21,7 @@ const MAJOR_SUPPRESSOR_POLICY_THRESHOLD = -10;
 export type ScoreDayOptions = {
   mode?: "production" | "legacy";
   timingStrength?: TimingStrength | null;
+  freshwaterTimingSupport?: number;
   currentSpeedKnotsMax?: number | null;
   activePrecipNow?: boolean | null;
   precipRateNowInPerHr?: number | null;
@@ -78,6 +79,7 @@ export function scoreDay(
 ): ScoreDayResult {
   const legacy = scoreDayLegacy(norm);
   if (options.mode === "legacy") return legacy;
+  if (isFreshwaterContext(norm.context)) return scoreFreshwater(norm, legacy, options);
   return scoreDayV46CombinedLight(norm, legacy, options);
 }
 
@@ -208,6 +210,90 @@ type V43RowFacts = {
   strongSupport: boolean;
   trustedSuppressorSupport: boolean;
 };
+
+function scoreFreshwater(
+  norm: SharedNormalizedOutput,
+  legacy: ScoreDayResult,
+  options: ScoreDayOptions,
+): ScoreDayResult {
+  const { contributions } = legacy;
+  const drivers = surfaceContributions(contributions, true);
+  const suppressors = surfaceContributions(contributions, false);
+  const support = conditionSupport(contributions, drivers, suppressors);
+  const { positiveDriverMass: positive, negativeSuppressorMass: negative } = support;
+  const raw = positive - negative;
+  const base = 50 + raw / (raw >= 0 ? POSITIVE_RAW_SCORE_DIVISOR : NEGATIVE_RAW_SCORE_DIVISOR);
+  const wind = norm.normalized.wind_condition?.score ?? 0;
+  const wetImpact = norm.normalized.runoff_flow_disruption?.score ??
+    norm.normalized.precipitation_disruption?.score ?? 0;
+  const activeRain = options.activePrecipNow
+    ? smoothstep(0.03, 0.07, options.precipRateNowInPerHr ?? 0)
+    : 0;
+  const stormDisruption = Math.max(smoothstep(1.20, 1.65, -wind),
+    smoothstep(1.20, 1.65, -wetImpact));
+  const shutdown = Math.max(stormDisruption, activeRain);
+  const worst = -support.strongestSuppressorContribution;
+  const lowest = normalizedCleanliness(norm);
+
+  // Use the underlying contributions, so adding or removing a displayed driver
+  // cannot switch the entire high-score path on or off.
+  const [, second = 0] = contributions.map((c) => c.weightedContribution)
+    .filter((value) => value > 0).sort((a, b) => b - a);
+  const corroboration = smoothstep(4, 9, second) * smoothstep(28, 42, positive);
+  const cleanliness = (1 - smoothstep(2.5, 7, negative)) *
+    (1 - smoothstep(0.20, 0.55, -lowest));
+  const primeSupport = corroboration * cleanliness;
+  const timingLift = (options.freshwaterTimingSupport ??
+    Math.min(2, timingLiftV3(options.timingStrength ?? null))) *
+    smoothstep(6, 14, support.strongestDriverContribution) *
+    (1 - smoothstep(5, 11, worst));
+  const seasonalElite = applyEliteScoreCurvePolicy(base, norm, contributions, raw, true);
+  const adjusted = base + (1 - shutdown) *
+    (curveLiftV3(base) + timingLift +
+      primeSupport * (6 * smoothstep(64, 75, base) +
+        10 * smoothstep(72, 92, base)));
+  let score = Math.max(adjusted, seasonalElite);
+
+  // Both ends of the scale require several aligned factors. Mild mixed weather
+  // keeps its ordinary score, while the tails use the remaining range smoothly.
+  const isRiver = norm.context === "freshwater_river";
+  const upper = primeSupport * smoothstep(isRiver ? 80 : 82, isRiver ? 92 : 101, raw) *
+    (1 - smoothstep(0.3, 3, negative));
+  const lower = smoothstep(82, 130, -raw) *
+    smoothstep(12, 24, worst);
+  score += (100 - score) * upper;
+  score *= 1 - lower;
+
+  const recentWet = Math.max(
+    smoothstep(0.85, 1.20, options.precip72hIn ?? 0),
+    isStaleSettlingRunoff(norm) ? 0 : Math.max(
+      smoothstep(1.75, 2.25, options.precip7dIn ?? 0),
+      smoothstep(0.85, 1.2, -(norm.normalized.runoff_flow_disruption?.score ?? 0)),
+    ),
+  );
+  const dominance = temperatureDominanceRestriction({
+    contributions, support, supportScore: base, norm,
+  });
+  const ceiling = Math.min(
+    79 + 21 * primeSupport,
+    100 - 21 * dominance,
+    100 - 60 * stormDisruption,
+    100 - 45 * activeRain,
+    100 - 31 * smoothstep(7, 13, worst),
+    100 - 35 * recentWet * (1 - smoothstep(60, 77, base)),
+    isMissingOrPartial(norm) ? 64 : norm.reliability !== "high" ? 72 : 100,
+  );
+  score = Math.round(Math.max(0, Math.min(ceiling, score)));
+  return {
+    ...legacy,
+    score,
+    band: bandFromScore(score),
+    drivers,
+    suppressors,
+    legacy_score: legacy.score,
+    legacy_band: legacy.band,
+  };
+}
 
 function scoreDayV46CombinedLight(
   norm: SharedNormalizedOutput,
@@ -684,7 +770,9 @@ function relaxedMinorNegativePrimeEligible(
  * remove nine points when seasonal interpolation moved mass by only 0.23.
  * Transition widths are conservative model guardrails, not fitted catch rates.
  */
-function temperatureDominanceRestriction(facts: V43RowFacts): number {
+function temperatureDominanceRestriction(
+  facts: Pick<V43RowFacts, "norm" | "contributions" | "supportScore" | "support">,
+): number {
   if (facts.norm.context !== "freshwater_lake_pond") return 0;
   const thermal =
     facts.contributions.find((c) => c.key === "temperature_condition")
@@ -834,6 +922,7 @@ function applyEliteScoreCurvePolicy(
   norm: SharedNormalizedOutput,
   contributions: ActiveVariableScore[],
   rawSum: number,
+  taperedPressure = false,
 ): number {
   if (!isFreshwaterContext(norm.context) || !hasCompleteHighQualityData(norm)) {
     return score;
@@ -852,12 +941,14 @@ function applyEliteScoreCurvePolicy(
 
   const pos = positiveDriverMass(contributions);
   const suppressor = strongestSuppressor(contributions);
-  const rawRatio = rawSum / envelope;
+  const pressureWeight = contributions.find((c) => c.key === "pressure_regime")?.weight ?? 0;
+  const reference = taperedPressure ? envelope - 0.20 * pressureWeight : envelope;
+  const rawRatio = rawSum / reference;
   const posGate = norm.context === "freshwater_lake_pond"
     ? smoothstep(68, 82, pos)
     : smoothstep(52, 68, pos);
   const suppressorGate = 1 - smoothstep(2.5, 5.5, suppressor);
-  const relativeGate = smoothstep(0.88, 1.0, rawRatio) *
+  const relativeGate = smoothstep(taperedPressure ? 0.86 : 0.88, 1.0, rawRatio) *
     posGate *
     suppressorGate;
   const maxBoost = norm.context === "freshwater_lake_pond" ? 22 : 26;

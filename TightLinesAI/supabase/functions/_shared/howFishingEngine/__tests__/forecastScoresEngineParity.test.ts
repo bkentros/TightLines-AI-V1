@@ -4,7 +4,10 @@
  */
 import { assertEquals, assertNotEquals } from "jsr:@std/assert";
 import { buildSharedEngineRequestFromEnvData } from "../request/buildFromEnvData.ts";
-import { runHowFishingScoreOnly } from "../runHowFishingReport.ts";
+import {
+  runHowFishingReport,
+  runHowFishingScoreOnly,
+} from "../runHowFishingReport.ts";
 
 Deno.test("forecast-scores envRecord shape: engine runs for day_offset 0 and 1", () => {
   const baseWeather = {
@@ -280,4 +283,89 @@ Deno.test("forecast-scores envRecord shape carries hourly weather risk fields", 
   assertEquals(req.environment.rain_risk_later_today, true);
   assertEquals(req.environment.storm_window_start_local_hour, 15);
   assertEquals(req.environment.max_precip_probability_pct, 80);
+});
+
+Deno.test("today and every six-day calendar score match their daylight-aware report", () => {
+  const timezone = "America/Detroit";
+  const dates = Array.from({ length: 7 }, (_, d) => ({
+    date: `2026-03-${String(6 + d).padStart(2, "0")}`,
+    sunrise_local: d < 2 ? "06:57" : "07:55",
+    sunset_local: d < 2 ? "18:27" : "19:33",
+  }));
+  const start = Date.parse("2026-03-03T05:00:00Z");
+  const hourly = (compute: (i: number) => number) =>
+    Array.from({ length: 24 * 13 }, (_, i) => ({
+      time_utc: new Date(start + i * 3_600_000).toISOString(),
+      value: compute(i),
+    }));
+  const snapshot = {
+    timezone,
+    forecast_daily: dates,
+    weather: {
+      wind_speed_unit: "mph",
+      temp_7day_high: Array.from({ length: 21 }, (_, i) => 51 + i / 2),
+      temp_7day_low: Array.from({ length: 21 }, (_, i) => 37 + i / 2),
+      precip_7day_daily: Array.from(
+        { length: 21 },
+        (_, i) => i === 17 ? 0.40 : 0,
+      ),
+    },
+    hourly_pressure_mb: hourly((i) => 1011 + Math.sin(i / 24)),
+    hourly_air_temp_f: hourly((i) =>
+      55 + Math.sin((i % 24) / 24 * 2 * Math.PI) * 6
+    ),
+    hourly_cloud_cover_pct: hourly((i) => i % 24 < 12 ? 28 : 57),
+    hourly_weather_code: hourly(() => 0),
+    hourly_wind_speed: hourly(() => 8),
+    hourly_wind_gust: hourly(() => 14),
+  };
+
+  for (const [offset, day] of dates.entries()) {
+    const utcMidnight = Date.parse(`${day.date}T00:00:00Z`);
+    const nearby = (points: ReturnType<typeof hourly>) =>
+      points.filter((point) =>
+        Date.parse(point.time_utc) >= utcMidnight - 24 * 3600_000 &&
+        Date.parse(point.time_utc) < utcMidnight + 48 * 3600_000
+      );
+    const calendarSnapshot = {
+      ...snapshot,
+      hourly_air_temp_f: nearby(snapshot.hourly_air_temp_f),
+      hourly_cloud_cover_pct: nearby(snapshot.hourly_cloud_cover_pct),
+      hourly_weather_code: nearby(snapshot.hourly_weather_code),
+      hourly_wind_speed: nearby(snapshot.hourly_wind_speed),
+    };
+
+    for (
+      const context of ["freshwater_lake_pond", "freshwater_river"] as const
+    ) {
+      const chipRequest = buildSharedEngineRequestFromEnvData(
+        42.33,
+        -83.04,
+        day.date,
+        timezone,
+        context,
+        calendarSnapshot,
+        offset,
+        {
+          useCalendarDayProfileForToday: offset === 0,
+          includeFreshwaterTiming: false,
+        },
+      );
+      const reportRequest = buildSharedEngineRequestFromEnvData(
+        42.33,
+        -83.04,
+        day.date,
+        timezone,
+        context,
+        snapshot,
+        offset,
+        { useCalendarDayProfileForToday: offset === 0 },
+      );
+      const report = runHowFishingReport(reportRequest);
+      assertEquals(runHowFishingScoreOnly(chipRequest), report.score);
+      assertEquals(report.location.local_date, day.date);
+      assertEquals(reportRequest.environment.sunrise_local, day.sunrise_local);
+      assertEquals(report.freshwater_timing_plan?.daylight_available, true);
+    }
+  }
 });

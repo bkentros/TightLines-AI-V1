@@ -207,7 +207,7 @@ function buildWeatherActionableTip(
 
   const river = isFreshwaterRiver(context);
   if (weather.storm_risk_later_today === true) {
-    const hasHourlyWindow = weather.storm_window_start_local_hour != null;
+    const hasHourlyWindow = (weather.storm_window_start_local_hour ?? 0) >= 10;
     return {
       actionable_tip: pick(
         hasHourlyWindow

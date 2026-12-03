@@ -41,6 +41,7 @@ export function normalizeLight(
   opts?: {
     temperatureBandLabel?: string;
     coldRelief?: number;
+    coldExposure?: number;
     windMph?: number | null;
   },
 ): LightVariableState | null {
@@ -94,7 +95,12 @@ export function normalizeLight(
     );
   }
 
-  if (freshwater && score < 0) score *= 1 - coldRelief;
+  if (freshwater) {
+    if (score < 0) score *= 1 - coldRelief;
+    // Cloud cover has less leverage on the daily outlook in sustained cold.
+    // Preserve the original factor weight so the missing-data policy is unchanged.
+    score *= 1 - 0.55 * (opts?.coldExposure ?? 0);
+  }
   score = clampEngineScore(score);
 
   let label: "glare" | "bright" | "mixed" | "low_light" | "heavy_overcast";

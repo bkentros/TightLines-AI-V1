@@ -6,23 +6,25 @@
 /** Minimum distinct local hours with samples required to build a 24-slot series. */
 export const MIN_LOCAL_DAY_HOURS = 12;
 
+const localHourFormatters = new Map<string, Intl.DateTimeFormat>();
+
 export function utcIsoToLocalDateHour(iso: string, timeZone: string): { ymd: string; hour: number } | null {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return null;
-  const ymd = new Intl.DateTimeFormat("en-CA", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(d);
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    hour: "numeric",
-    hour12: false,
-  }).formatToParts(d);
-  const hp = parts.find((p) => p.type === "hour");
-  const hour = hp ? parseInt(hp.value, 10) : 0;
-  return { ymd, hour: hour % 24 };
+  let formatter = localHourFormatters.get(timeZone);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat("sv-SE", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      hourCycle: "h23",
+    });
+    localHourFormatters.set(timeZone, formatter);
+  }
+  const local = formatter.format(d);
+  return { ymd: local.slice(0, 10), hour: Number(local.slice(-2)) };
 }
 
 function fillHourGaps(raw: (number | null)[]): number[] {

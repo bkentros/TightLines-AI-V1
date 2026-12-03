@@ -52,6 +52,7 @@ export interface EnvironmentData {
   hourly_cloud_cover_pct?: Array<{ time_utc: string; value: number }>;
   /** Hourly wind — same unit as weather.wind_speed (mph or km/h) */
   hourly_wind_speed?: Array<{ time_utc: string; value: number }>;
+  hourly_wind_gust?: Array<{ time_utc: string; value: number }>;
   /** Hourly wind direction in degrees, aligned with hourly_wind_speed */
   hourly_wind_direction_deg?: Array<{ time_utc: string; value: number }>;
   /** 30-day tide range history for deterministic engine input */
@@ -117,7 +118,7 @@ export interface WeatherData {
   /** Total precipitation in the last 7 days (inches) */
   precip_7day_inches?: number;
   /** Daily precipitation totals in inches, 21 entries: index 0 = 14 days ago, index 14 = today, 15-20 = forecast */
-  precip_7day_daily?: number[];
+  precip_7day_daily?: Array<number | null>;
   /** Daily max wind (same unit as wind_speed), aligned with temp_7day indices */
   wind_speed_10m_max_daily?: number[];
 }

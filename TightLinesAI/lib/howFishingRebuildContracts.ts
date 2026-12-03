@@ -1,3 +1,5 @@
+import type { FreshwaterTimingPlan } from "../supabase/functions/_shared/howFishingEngine/timing/freshwaterWindows";
+
 /**
  * Canonical How's Fishing rebuild contracts — mirror of
  * supabase/functions/_shared/howFishingEngine/contracts/
@@ -118,6 +120,7 @@ export interface HowsFishingReportV1 {
   /** Direct period highlighting [dawn, morning, afternoon, evening] */
   highlighted_periods?: [boolean, boolean, boolean, boolean];
   /** Deterministic timing sentence derived from engine timing output */
+  freshwater_timing_plan?: FreshwaterTimingPlan;
   timing_insight?: string | null;
   /** Soft deterministic solunar note — bonus context only */
   solunar_note?: string | null;

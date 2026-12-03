@@ -1,3 +1,5 @@
+import type { FreshwaterTimingHour } from "../timing/freshwaterWindows.ts";
+
 /**
  * Shared engine input — ENGINE_REBUILD_MASTER_PLAN § Shared input contract
  * Optional fields beyond the doc snippet are allowed for richer normalization (e.g. precip rate).
@@ -21,7 +23,7 @@ export type SharedEngineRequest = {
     measured_water_temp_24h_ago_f?: number | null;
     measured_water_temp_72h_ago_f?: number | null;
     measured_water_temp_source?: string | null;
-    /** Forecast calendar-day low/high (°F), same index as 7-day arrays — for UI + narration only. */
+    /** Forecast calendar-day air low/high (°F), aligned with the daily weather arrays. */
     daily_low_air_temp_f?: number | null;
     daily_high_air_temp_f?: number | null;
     prior_day_mean_air_temp_f?: number | null;
@@ -57,6 +59,7 @@ export type SharedEngineRequest = {
     tide_high_low?:
       | Array<{ time: string; value: number; type?: string }>
       | null;
+    freshwater_timing_hours?: FreshwaterTimingHour[];
     sunrise_local?: string | null;
     sunset_local?: string | null;
     solunar_peak_local?: string[] | null;

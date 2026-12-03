@@ -1,3 +1,4 @@
+import { type FreshwaterTimingHour, isThunderstormCode } from "../timing/freshwaterWindows.ts";
 import { timestampedPressureHistory } from "./pressureHistory.ts";
 import type { EngineContext, SharedEngineRequest } from "../contracts/mod.ts";
 import { resolveRegionForCoordinates } from "../context/resolveRegion.ts";
@@ -5,6 +6,7 @@ import {
   countValidHoursForLocalDate,
   hourlyPointsTo24ArrayForLocalDate,
   MIN_LOCAL_DAY_HOURS,
+  utcIsoToLocalDateHour,
 } from "./hourlyLocalDay.ts";
 
 function num(x: unknown): number | null {
@@ -58,19 +60,20 @@ function currentDailyIndex(
 }
 
 function sumRecent(
-  values: number[] | undefined,
+  values: Array<number | null> | undefined,
   endIdx: number | null,
   days: number,
 ): number | null {
   if (!values || values.length === 0 || endIdx == null) return null;
-  const start = Math.max(0, endIdx - (days - 1));
+  const start = endIdx - (days - 1);
+  if (start < 0) return null;
   let total = 0;
-  for (let i = start; i <= endIdx; i++) total += values[i] ?? 0;
+  for (let i = start; i <= endIdx; i++) {
+    const value = num(values[i]);
+    if (value == null) return null;
+    total += value;
+  }
   return total;
-}
-
-function isThunderstormCode(code: number | null): boolean {
-  return code === 95 || code === 96 || code === 99;
 }
 
 function isRainCode(code: number | null): boolean {
@@ -98,6 +101,43 @@ function asHourlyPoints(
     out.push({ time_utc: r.time_utc, value });
   }
   return out.length ? out : null;
+}
+
+function observedLocalHours(
+  raw: unknown,
+  date: string,
+  timezone: string,
+  merge = Math.max,
+): Array<number | null> {
+  const hours = Array<number | null>(24).fill(null);
+  for (const point of asHourlyPoints(raw) ?? []) {
+    const local = utcIsoToLocalDateHour(point.time_utc, timezone);
+    if (local?.ymd !== date) continue;
+    const prior = hours[local.hour];
+    hours[local.hour] = prior == null ? point.value : merge(prior, point.value);
+  }
+  return hours;
+}
+
+function buildFreshwaterTimingHours(
+  env: Record<string, unknown>,
+  date: string,
+  timezone: string,
+  codes: Array<number | null>,
+  windUnit: unknown,
+): FreshwaterTimingHour[] {
+  const temps = observedLocalHours(env.hourly_air_temp_f, date, timezone);
+  const clouds = observedLocalHours(env.hourly_cloud_cover_pct, date, timezone);
+  const winds = observedLocalHours(env.hourly_wind_speed, date, timezone);
+  const gusts = observedLocalHours(env.hourly_wind_gust, date, timezone);
+  return codes.map((code, hour) => ({
+    minute: hour * 60,
+    storm: code == null ? null : isThunderstormCode(code),
+    airTempF: temps[hour] ?? undefined,
+    cloudPct: clouds[hour] ?? undefined,
+    windMph: windToMph(winds[hour], windUnit) ?? undefined,
+    gustMph: windToMph(gusts[hour], windUnit) ?? undefined,
+  }));
 }
 
 function maxFinite(values: Array<number | null | undefined>): number | null {
@@ -143,6 +183,7 @@ function buildLaterWeatherSignals(
   timeZone: string,
   dayOffset: number,
   precip24hIn: number | null,
+  codes: Array<number | null>,
 ): LaterWeatherSignals {
   const empty = {
     storm_risk_later_today: null,
@@ -153,18 +194,11 @@ function buildLaterWeatherSignals(
   } satisfies LaterWeatherSignals;
   if (!weather) return empty;
 
-  const weatherCodePts = asHourlyPoints(env.hourly_weather_code);
-  const precipProbPts = asHourlyPoints(env.hourly_precip_probability_pct);
-  const precipInPts = asHourlyPoints(env.hourly_precipitation_in);
-  const hourlyCodes = weatherCodePts
-    ? hourlyPointsTo24ArrayForLocalDate(weatherCodePts, localDate, timeZone)
-    : null;
-  const hourlyProb = precipProbPts
-    ? hourlyPointsTo24ArrayForLocalDate(precipProbPts, localDate, timeZone)
-    : null;
-  const hourlyPrecipIn = precipInPts
-    ? hourlyPointsTo24ArrayForLocalDate(precipInPts, localDate, timeZone)
-    : null;
+  const hourlyCodes = codes.some((code) => code != null) ? codes : null;
+  const probability = observedLocalHours(env.hourly_precip_probability_pct, localDate, timeZone);
+  const amounts = observedLocalHours(env.hourly_precipitation_in, localDate, timeZone);
+  const hourlyProb = probability.some((value) => value != null) ? probability : null;
+  const hourlyPrecipIn = amounts.some((value) => value != null) ? amounts : null;
 
   const laterStartHour = 10;
   let firstStormHour: number | null = null;
@@ -175,17 +209,17 @@ function buildLaterWeatherSignals(
   let laterHourlyProbMax: number | null = null;
 
   if (hourlyCodes) {
-    for (let hour = laterStartHour; hour < hourlyCodes.length; hour++) {
-      const code = Math.round(hourlyCodes[hour] ?? 0);
+    for (let hour = 0; hour < hourlyCodes.length; hour++) {
+      const code = hourlyCodes[hour];
       if (isThunderstormCode(code)) {
         stormFromHourly = true;
         firstStormHour ??= hour;
       }
-      if (isRainCode(code)) {
+      if (hour >= laterStartHour && isRainCode(code)) {
         rainFromHourly = true;
         firstRainHour ??= hour;
       }
-      if (isHeavyRainCode(code)) heavyFromHourly = true;
+      if (hour >= laterStartHour && isHeavyRainCode(code)) heavyFromHourly = true;
     }
   }
 
@@ -203,7 +237,8 @@ function buildLaterWeatherSignals(
 
   if (hourlyProb) {
     for (let hour = laterStartHour; hour < hourlyProb.length; hour++) {
-      const prob = hourlyProb[hour] ?? 0;
+      const prob = hourlyProb[hour];
+      if (prob == null) continue;
       laterHourlyProbMax = laterHourlyProbMax == null
         ? prob
         : Math.max(laterHourlyProbMax, prob);
@@ -230,7 +265,8 @@ function buildLaterWeatherSignals(
     ? num(dailyCodes[dailyCodeIdx])
     : null;
   const useDailyWeatherCode = hourlyCodes == null;
-  const stormFromDaily = useDailyWeatherCode && isThunderstormCode(dailyCode);
+  const stormFromDaily = isThunderstormCode(dailyCode) &&
+    codes.some((code) => code == null) && !stormFromHourly;
   const rainFromDaily = useDailyWeatherCode && isRainCode(dailyCode);
   const heavyFromDaily = useDailyWeatherCode && isHeavyRainCode(dailyCode);
 
@@ -249,7 +285,7 @@ function buildLaterWeatherSignals(
       meaningfulDailyRain || probabilityRain,
     heavy_rain_later_today: heavyFromHourly || heavyFromDaily ||
       heavyDailyRain,
-    storm_window_start_local_hour: firstStormHour ?? firstRainHour,
+    storm_window_start_local_hour: stormFromHourly ? firstStormHour : stormFromDaily ? null : firstRainHour,
     max_precip_probability_pct: maxProb,
   };
 }
@@ -275,6 +311,7 @@ function buildLaterWeatherSignals(
  */
 export type BuildFromEnvDataOptions = {
   useCalendarDayProfileForToday?: boolean;
+  includeFreshwaterTiming?: boolean;
 };
 
 export function buildSharedEngineRequestFromEnvData(
@@ -401,7 +438,7 @@ export function buildSharedEngineRequestFromEnvData(
     ? num(th[tempIdx])
     : null;
 
-  const pd = w?.precip_7day_daily as number[] | undefined;
+  const pd = w?.precip_7day_daily as Array<number | null> | undefined;
   const precipIdx = currentDailyIndex(pd, dayOffset);
 
   let precip_24h: number | null = null;
@@ -409,19 +446,19 @@ export function buildSharedEngineRequestFromEnvData(
   let precip_7d_in: number | null = null;
 
   if (precipIdx != null && Array.isArray(pd) && pd.length > 0) {
-    precip_24h = pd[precipIdx] ?? 0;
+    precip_24h = num(pd[precipIdx]);
     precip_72h = sumRecent(pd, precipIdx, 3);
     precip_7d_in = sumRecent(pd, precipIdx, 7);
   }
 
-  if (precip_24h == null && num(w?.precip_48hr_inches) != null) {
+  if (precipIdx == null && precip_24h == null && num(w?.precip_48hr_inches) != null) {
     precip_24h = num(w!.precip_48hr_inches)! / 2;
   }
-  if (precip_72h == null && num(w?.precip_48hr_inches) != null) {
+  if (precipIdx == null && precip_72h == null && num(w?.precip_48hr_inches) != null) {
     precip_72h = num(w!.precip_48hr_inches)!;
   }
 
-  if (precip_7d_in == null) {
+  if (precipIdx == null && precip_7d_in == null) {
     precip_7d_in = num(w?.precip_7day_inches) ?? null;
   }
 
@@ -460,7 +497,12 @@ export function buildSharedEngineRequestFromEnvData(
       )
       : null;
 
+  const forecastDay = Array.isArray(envData.forecast_daily)
+    ? envData.forecast_daily.find((entry) => entry?.date === localDate)
+    : null;
   const sun = envData.sun as Record<string, unknown> | null | undefined;
+  const sunrise = forecastDay?.sunrise_local ?? sun?.sunrise;
+  const sunset = forecastDay?.sunset_local ?? sun?.sunset;
 
   const solunar = envData.solunar as {
     major_periods?: Array<{ start: string }>;
@@ -613,6 +655,11 @@ export function buildSharedEngineRequestFromEnvData(
     );
   }
 
+  const codes = observedLocalHours(envData.hourly_weather_code, localDate, tzForHourly);
+  const freshwaterTimingHours = opts?.includeFreshwaterTiming !== false &&
+    (context === "freshwater_lake_pond" || context === "freshwater_river")
+    ? buildFreshwaterTimingHours(envData, localDate, tzForHourly, codes, windUnitLabel)
+    : undefined;
   const laterWeatherSignals = buildLaterWeatherSignals(
     envData,
     w,
@@ -620,6 +667,7 @@ export function buildSharedEngineRequestFromEnvData(
     tzForHourly,
     dayOffset,
     precip_24h,
+    codes,
   );
 
   return {
@@ -664,10 +712,9 @@ export function buildSharedEngineRequestFromEnvData(
       tide_high_low,
       current_speed_knots_max: currentKts,
       tide_height_hourly_ft: null,
-      sunrise_local: sun && typeof sun.sunrise === "string"
-        ? sun.sunrise
-        : null,
-      sunset_local: sun && typeof sun.sunset === "string" ? sun.sunset : null,
+      ...(freshwaterTimingHours ? { freshwater_timing_hours: freshwaterTimingHours } : {}),
+      sunrise_local: typeof sunrise === "string" ? sunrise : null,
+      sunset_local: typeof sunset === "string" ? sunset : null,
       solunar_peak_local: solunar_peak_local?.length
         ? solunar_peak_local
         : undefined,

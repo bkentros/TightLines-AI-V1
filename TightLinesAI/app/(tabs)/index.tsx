@@ -85,6 +85,7 @@ import {
   formatScoreDisplay,
   getForecastScores,
   invalidateForecastCache,
+  averageConditionScores,
   meanDayScore,
   nextMidnightInTimeZoneMs,
   roundedScore10FromRaw,
@@ -473,16 +474,14 @@ export default function HomeScreen() {
       return;
     }
     const scores = contexts.map((ctx) => source[ctx]!.report.score);
-    const meanRaw = scores.reduce((a, b) => a + b, 0) / scores.length;
+    const meanRaw = averageConditionScores(scores);
     const expiresAtMs = Math.min(
       ...contexts
         .map((ctx) => new Date(source[ctx]!.cache_expires_at).getTime())
         .filter(Number.isFinite),
     );
-    const v = Math.round(meanRaw) / 10;
-    const display = Number.isInteger(v) ? v.toFixed(0) : v.toFixed(1);
     setCachedMeanRaw(meanRaw);
-    setCachedScore(display);
+    setCachedScore(formatScoreDisplay(meanRaw));
     setCachedScoreExpiresAtMs(
       Number.isFinite(expiresAtMs) ? expiresAtMs : null,
     );
@@ -585,30 +584,8 @@ export default function HomeScreen() {
     useCallback(() => {
       refreshLiveConditions();
       void loadForecastScores();
-      if (coords) {
-        const contexts = howFishingMultiContexts(locationCoastalEligible);
-        const inMemory = getCurrentMultiRebuild(
-          coords.lat,
-          coords.lon,
-          reportCacheOwnerKey,
-        );
-        if (inMemory && contexts.every((ctx) => inMemory[ctx] != null)) {
-          const meanRaw = contexts.reduce(
-            (sum, ctx) => sum + inMemory[ctx]!.report.score,
-            0,
-          ) / contexts.length;
-          const v = Math.round(meanRaw) / 10;
-          setCachedScore(Number.isInteger(v) ? v.toFixed(0) : v.toFixed(1));
-        }
-      }
-    }, [
-      refreshLiveConditions,
-      loadForecastScores,
-      coords?.lat,
-      coords?.lon,
-      locationCoastalEligible,
-      reportCacheOwnerKey,
-    ]),
+      void loadCachedReportMean();
+    }, [refreshLiveConditions, loadForecastScores, loadCachedReportMean]),
   );
 
   useEffect(() => {

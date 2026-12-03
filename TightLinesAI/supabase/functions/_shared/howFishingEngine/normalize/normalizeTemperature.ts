@@ -112,6 +112,11 @@ function clampComponent(n: number, maxAbs: number): number {
   return Math.max(-maxAbs, Math.min(maxAbs, n));
 }
 
+function transition(lo: number, hi: number, value: number): number {
+  const t = Math.max(0, Math.min(1, (value - lo) / (hi - lo)));
+  return t * t * (3 - 2 * t);
+}
+
 /**
  * TEMPERATURE_AND_MODIFIER_REFERENCE:
  * - freshwater contexts use calendar-day mean AIR temperature
@@ -288,17 +293,42 @@ export function normalizeTemperature(
 
   const trendLabel = shockLabel === "none" ? candidateTrendLabel : "stable";
   const shockAdj: -1 | 0 = shockComponent < 0 ? -1 : 0;
-  const uncalibratedScore = clampEngineScore(
-    bandScore * BAND_WEIGHT + stabilityComponent + trendAdj + shockComponent,
+  // Keep the interpretation thresholds for tips, while tapering their numeric effect.
+  const absD1 = Math.abs(d1 ?? 0);
+  const absD2 = Math.abs(d2 ?? 0);
+  const dayShock = transition(9.0, 12.8, absD1);
+  const sustainedShock = d1 != null && d2 != null &&
+      Math.sign(d1) === Math.sign(d2)
+    ? transition(4.5, 6, absD1) * transition(17, 20, absD2)
+    : 0;
+  const shockStrength = Math.max(dayShock, sustainedShock);
+  const improvement = transition(
+    1.20, 1.80, Math.max(favorabilityDelta24h ?? 0, favorabilityDeltaHistory ?? 0),
   );
+  const freshwaterShock = Math.max(
+    (1.05 - 0.15 * improvement) * dayShock,
+    0.90 * sustainedShock,
+  );
+  const freshwaterTrend = clampComponent(
+    (favorabilityDeltaHistory ?? 0) * TREND_WEIGHT, MAX_TREND_COMPONENT,
+  ) * transition(4, 6, absD2) * (1 - shockStrength);
+  const freshwaterStability = hasCompleteHistory
+    ? STABLE_BONUS * transition(0.9, 1.1, bandScore) *
+        (1 - Math.max(transition(2, 4, absD1), transition(4, 6, absD2))) +
+      UNSTABLE_STABILITY_ADJ *
+        Math.max(transition(6, 8, absD1), transition(10, 14, absD2))
+    : 0;
+  const uncalibratedScore = clampEngineScore(bandScore * BAND_WEIGHT +
+    (coastalContext
+      ? stabilityComponent + trendAdj + shockComponent
+      : freshwaterStability + freshwaterTrend - freshwaterShock));
 
-  // Only the cool side of the seasonal curve can receive regional relief.
-  // Heat and abrupt shocks keep their original suppressive interpretation.
+  const calibrated = calibratedRegionalThermalScore(region, uncalibratedScore);
+  const relief = opts?.currentAirFallback ? 0 : coastalContext
+    ? Number(shockLabel === "none" && selectedTempF <= opt && hasMeasuredWaterTemp)
+    : (1 - shockStrength) * (1 - transition(opt, opt + 1, selectedTempF));
   const final_score = clampEngineScore(
-    shockLabel === "none" && selectedTempF <= opt &&
-      (!coastalContext || hasMeasuredWaterTemp) && !opts?.currentAirFallback
-      ? calibratedRegionalThermalScore(region, uncalibratedScore)
-      : uncalibratedScore,
+    uncalibratedScore + relief * (calibrated - uncalibratedScore),
   );
   const context_group = coastalContext ? "coastal" : "freshwater";
   const measurement_source = hasMeasuredWaterTemp
@@ -322,7 +352,7 @@ export function normalizeTemperature(
     band_label: label,
     band_score: bandScore,
     trend_label: trendLabel,
-    trend_adjustment: trendAdj,
+    trend_adjustment: coastalContext ? trendAdj : freshwaterTrend,
     shock_label: shockLabel,
     shock_adjustment: shockAdj,
     regional_calibration_adjustment: clampEngineScore(

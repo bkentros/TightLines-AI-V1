@@ -1,0 +1,82 @@
+{
+  "regions": 18,
+  "days": 365,
+  "profiles": 8,
+  "contexts": 2,
+  "cases": 105120,
+  "calendarTests": 105120,
+  "weatherTests": 105120,
+  "midnightDaylightCases": 672,
+  "maxCalendarSlotChange": 0.055431,
+  "maxWeatherSlotChange": 0.010407,
+  "disjointOnCalendarDate": 0,
+  "disjointOnSmallWeatherChange": 0,
+  "zeroLengthOrOverlaps": 0,
+  "hazardousWindows": 0,
+  "weatherByProfile": {
+    "hard_cold": {
+      "cases": 13140,
+      "noWindow": 13140,
+      "warmth": 0,
+      "cooling": 0,
+      "light": 0,
+      "mixed": 0
+    },
+    "cold_warming": {
+      "cases": 13140,
+      "noWindow": 0,
+      "warmth": 12924,
+      "cooling": 0,
+      "light": 122,
+      "mixed": 94
+    },
+    "cold_overcast": {
+      "cases": 13140,
+      "noWindow": 26,
+      "warmth": 10701,
+      "cooling": 0,
+      "light": 406,
+      "mixed": 2007
+    },
+    "mixed_cooling": {
+      "cases": 13140,
+      "noWindow": 0,
+      "warmth": 23,
+      "cooling": 0,
+      "light": 5994,
+      "mixed": 7123
+    },
+    "mild_clear": {
+      "cases": 13140,
+      "noWindow": 0,
+      "warmth": 0,
+      "cooling": 0,
+      "light": 13140,
+      "mixed": 0
+    },
+    "mild_overcast": {
+      "cases": 13140,
+      "noWindow": 13140,
+      "warmth": 0,
+      "cooling": 0,
+      "light": 0,
+      "mixed": 0
+    },
+    "sustained_heat": {
+      "cases": 13140,
+      "noWindow": 160,
+      "warmth": 0,
+      "cooling": 10898,
+      "light": 50,
+      "mixed": 2032
+    },
+    "hot_afternoon_cooldown": {
+      "cases": 13140,
+      "noWindow": 0,
+      "warmth": 0,
+      "cooling": 11782,
+      "light": 0,
+      "mixed": 1358
+    }
+  }
+}

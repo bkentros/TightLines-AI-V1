@@ -1,12 +1,12 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');const vm=require('node:vm');const ts=require('typescript');
-const version='bite_conditions_2026_09_v1';
+const version=fs.readFileSync('supabase/functions/_shared/conditionModelVersion.ts','utf8').match(/CONDITION_MODEL_VERSION = "([^"]+)"/)[1];
 function load(file,privateExports=[]){
  const entries=new Map();const storage={getItem:async k=>entries.get(k)??null,setItem:async(k,v)=>entries.set(k,v),removeItem:async k=>entries.delete(k),getAllKeys:async()=>[...entries.keys()],multiRemove:async keys=>keys.forEach(k=>entries.delete(k))};
  const source=fs.readFileSync(file,'utf8')+'\n'+privateExports.map(k=>`export { ${k} };`).join('\n');
  const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;
- const exports={};const mocks={'@react-native-async-storage/async-storage':storage,'../supabase/functions/_shared/conditionModelVersion':{CONDITION_MODEL_VERSION:version},'./supabase':{},'./howFishingRebuildContracts':{},'./forecastSnapshot':{},'./recommenderContracts':{DAILY_PICKS_SESSION_ENGINE_VERSION:'recommender_daily_picks_2x2_sessionv1_goalv3'}};
+ const exports={};const mocks={'@react-native-async-storage/async-storage':storage,'../supabase/functions/_shared/conditionModelVersion':{CONDITION_MODEL_VERSION:version},'./supabase':{},'./howFishingRebuildContracts':{},'./forecastSnapshot':{},'../supabase/functions/_shared/forecastHorizon':{},'./recommenderContracts':{DAILY_PICKS_SESSION_ENGINE_VERSION:'recommender_daily_picks_2x2_sessionv1_goalv3'}};
  vm.runInNewContext(code,{exports,require:name=>{if(!(name in mocks))throw Error(name);return mocks[name];},process:{env:{}},Date,Map,encodeURIComponent,console,setTimeout,clearTimeout});
  return {api:exports,entries};
 }
@@ -33,4 +33,12 @@ test('recommendation cache revision isolates prior model, owner and variants wit
  const key=api.cacheKey(req,'A','owner');assert.ok(key.includes(version));
  assert.notEqual(key,api.cacheKey(req,'B','owner'));assert.notEqual(key,api.cacheKey(req,'A','other'));
  assert.ok(key.startsWith('recommender_daily_picks_2x2_sessionv1_goalv3'));
+});
+test('Home report average and six-day forecast preserve both score endpoints',()=>{
+ const {api}=load('lib/forecastScores.ts');
+ const freshwater={freshwater_lake_pond:0,freshwater_river:100,coastal:100,coastal_flats_estuary:0};
+ assert.equal(api.meanDayScore(freshwater,false),api.averageConditionScores([0,100]));
+ assert.equal(api.meanDayScore(freshwater,true),api.averageConditionScores([0,100,100,0]));
+ assert.equal(api.formatScoreDisplay(0),'0');
+ assert.equal(api.formatScoreDisplay(100),'10');
 });
