@@ -14,7 +14,7 @@ type SupabaseLike = {
 };
 
 export const DAILY_PICKS_SESSION_ENGINE_VERSION =
-  "recommender_daily_picks_2x2_sessionv1_goalv3" as const;
+  "recommender_daily_picks_2x2_sessionv1_poolv1" as const;
 
 export type DailyPicksRecommendationSession = {
   local_date: string;
@@ -27,6 +27,7 @@ export type DailyPicksRecommendationSession = {
 
 export type DailyPicksSessionResponse = DailyPicksFutureResponse & {
   condition_model_version?: string;
+  selection_model_version?: string;
   generated_at: string;
   cache_expires_at: string;
   recommendation_session: DailyPicksRecommendationSession;
@@ -407,6 +408,7 @@ export async function resolveDailyPicksSession(args: {
       ((variant, options) =>
         runDailyPicksSurface(args.req, {
           seed: `${args.seed}|${variant}|${options.attempt}`,
+          poolSeed: args.seed,
           variant,
           avoidLureIds: options.avoidLureIds,
           avoidFlyIds: options.avoidFlyIds,
@@ -418,6 +420,7 @@ export async function resolveDailyPicksSession(args: {
   ) => ({
     ...await generateRaw(variant, options),
     condition_model_version: CONDITION_MODEL_VERSION,
+    selection_model_version: DAILY_PICKS_SESSION_ENGINE_VERSION,
   });
 
   if (existing) {

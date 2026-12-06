@@ -1,3 +1,4 @@
+import { seasonalBracket } from "../../../howFishingEngine/config/seasonalInterpolation.ts";
 import { assert, assertEquals } from "jsr:@std/assert";
 import type { SharedConditionAnalysis } from "../../../howFishingEngine/analyzeSharedConditions.ts";
 import type { RecommenderRequest } from "../../contracts/input.ts";
@@ -185,30 +186,16 @@ function hasPaceFit(
       rowPaces.includes(profile.secondary_pace));
 }
 
-function hasSurfaceException(response: DailyPicksFutureResponse): boolean {
-  return response.scenario_summary.surface_daily_reason_codes.some((reason) =>
-    reason.endsWith("_surface_exception")
-  );
-}
-
 function assertPickRespectsRowEnvelope(args: {
   pick: DailyPicksResponsePick;
-  response: DailyPicksFutureResponse;
-  row: ReturnType<typeof resolveDailyPicksSeasonalRow>;
+  rows: ReturnType<typeof resolveDailyPicksSeasonalRow>[];
 }): void {
-  const { pick, response, row } = args;
-  const profile = profileFor(pick.id);
-  const rowIds = pick.gear_mode === "lure"
-    ? row.primary_lure_ids as readonly string[]
-    : row.primary_fly_ids as readonly string[];
-  if (rowIds.includes(pick.id)) return;
-
-  assert(
-    response.species === "largemouth_bass" ||
-      response.species === "smallmouth_bass",
-  );
-  assert(row.column_range.includes(profile.column));
-  assert(hasPaceFit(profile, row.pace_range));
+  const profile = profileFor(args.pick.id);
+  assert(args.rows.some((row) =>
+    row.column_range.includes(profile.column) &&
+    hasPaceFit(profile, row.pace_range) &&
+    (!profile.is_surface || row.surface_seasonally_possible)
+  ));
 }
 
 function assertPreviewInvariants(response: DailyPicksFutureResponse): void {
@@ -232,20 +219,18 @@ function assertPreviewInvariants(response: DailyPicksFutureResponse): void {
     assert(source.water_types_allowed.includes(response.water_type));
   }
 
-  const row = resolveDailyPicksSeasonalRow({
-    species: response.species,
-    region_key: response.region_key,
-    month: response.month,
-    water_type: response.water_type,
-  });
+  const { from, to, fraction } = seasonalBracket(response.local_date);
+  const rows = (fraction === 0 ? [from] : [from, to]).map((month) =>
+    resolveDailyPicksSeasonalRow({
+      species: response.species,
+      region_key: response.region_key,
+      month,
+      water_type: response.water_type,
+    })
+  );
   for (const pick of picks) {
-    assertPickRespectsRowEnvelope({ pick, response, row });
+    assertPickRespectsRowEnvelope({ pick, rows });
     if (pick.is_surface) {
-      assert(
-        (row.surface_seasonally_possible &&
-          row.column_range.includes("surface")) ||
-          (hasSurfaceException(response) && row.column_range.includes("upper")),
-      );
       assert(response.scenario_summary.surface_daily_gate !== "closed");
     }
   }
@@ -567,7 +552,14 @@ Deno.test("Preview quality: trout cold-clear river stays subtle and removed surf
   assertEquals(response.species, "trout");
   assert(response.scenario_summary.scenario_tags.includes("cold_slow"));
   assert(response.scenario_summary.scenario_tags.includes("clear_subtle"));
-  assert(hasReasonPrefix(response, "daily_lane:trout_classic_fly"));
+  assert(
+    [response.picks.fly_of_the_day, response.picks.honorable_fly].every((
+      pick,
+    ) =>
+      pick.column !== "upper" && !pick.is_surface &&
+      (pick.primary_pace !== "fast" || pick.secondary_pace === "slow")
+    ),
+  );
   assertAbsent(response, [
     "popper_fly",
     "deer_hair_slider",
@@ -623,43 +615,47 @@ Deno.test("Preview quality: trout elevated runoff emits streamer/current signals
 });
 
 Deno.test("Preview quality: pike cold river suppressive fixture uses pike inventory and excludes removed padding", () => {
-  const response = runDailyPicksSurface(
-    baseReq({
-      location: {
-        latitude: 46.55,
-        longitude: -90.89,
-        state_code: "WI",
-        region_key: "great_lakes_upper_midwest",
-        local_date: "2026-03-28",
-        local_timezone: "America/Chicago",
-        month: 3,
-      },
-      species: "pike_musky",
-      context: "freshwater_river",
-      water_clarity: "stained",
-      env_data: {
-        target_date: "2026-03-28",
-        timezone: "America/Chicago",
-        wind_speed_mph: 5,
-        weather: { wind_speed_unit: "mph" },
-        hourly_wind_speed: hourlyWind({
-          date: "2026-03-28",
-          utcOffsetHours: -5,
-          mph: 5,
-        }),
-      },
-    }),
-    {
-      seed: "pass7a-pike-river-cold",
-      variant: "A",
-      analysis: analysis({
-        score: 31,
-        lightLabel: "mixed",
-        temperatureBand: "very_cold",
-        runoffLabel: "stable",
+  const req = baseReq({
+    location: {
+      latitude: 46.55,
+      longitude: -90.89,
+      state_code: "WI",
+      region_key: "great_lakes_upper_midwest",
+      local_date: "2026-03-28",
+      local_timezone: "America/Chicago",
+      month: 3,
+    },
+    species: "pike_musky",
+    context: "freshwater_river",
+    water_clarity: "stained",
+    env_data: {
+      target_date: "2026-03-28",
+      timezone: "America/Chicago",
+      wind_speed_mph: 5,
+      daily_mean_air_temp_f: 34,
+      daily_low_air_temp_f: 26,
+      daily_high_air_temp_f: 40,
+      prior_day_mean_air_temp_f: 33,
+      day_minus_2_mean_air_temp_f: 33,
+      weather: { wind_speed_unit: "mph" },
+      hourly_wind_speed: hourlyWind({
+        date: "2026-03-28",
+        utcOffsetHours: -5,
+        mph: 5,
       }),
     },
-  );
+  });
+  const shared = analysis({
+    score: 31,
+    lightLabel: "mixed",
+    temperatureBand: "very_cold",
+    runoffLabel: "stable",
+  });
+  const response = runDailyPicksSurface(req, {
+    seed: "pass7a-pike-river-cold",
+    variant: "A",
+    analysis: shared,
+  });
 
   assertPreviewInvariants(response);
   assertEquals(response.species, "northern_pike");
@@ -669,21 +665,46 @@ Deno.test("Preview quality: pike cold river suppressive fixture uses pike invent
     [response.picks.fly_of_the_day.id, response.picks.honorable_fly.id].some((
       id,
     ) =>
-      ["pike_bunny_streamer", "large_articulated_pike_streamer"].includes(id)
-    ),
-  );
-  assert(
-    allPickIds(response).some((id) =>
       [
-        "large_pike_tube",
-        "pike_jig_and_plastic",
-        "pike_jerkbait",
-        "large_profile_pike_swimbait",
         "pike_bunny_streamer",
         "large_articulated_pike_streamer",
+        "articulated_baitfish_streamer",
+        "rabbit_strip_leech",
         "pike_flash_fly",
       ].includes(id)
     ),
+  );
+  const pikeTactics = new Set([
+    "large_pike_tube",
+    "pike_jig_and_plastic",
+    "pike_jerkbait",
+    "large_profile_pike_swimbait",
+    "pike_bunny_streamer",
+    "large_articulated_pike_streamer",
+    "pike_flash_fly",
+  ]);
+  const drawings = Array.from(
+    { length: 24 },
+    (_, day) =>
+      runDailyPicksSurface(req, {
+        seed: `cold-river-pike-${day}`,
+        variant: "A",
+        analysis: shared,
+      }),
+  );
+  for (const plan of drawings) {
+    assertPreviewInvariants(plan);
+    assertAbsent(plan, ["tube_jig", "woolly_bugger"]);
+    assert(allPicks(plan).every((pick) => !pick.is_surface));
+  }
+  assert(
+    drawings.flatMap(allPicks).filter((pick) => pick.column === "upper")
+      .length <= 6,
+  );
+  assert(
+    drawings.filter((plan) =>
+      allPickIds(plan).some((id) => pikeTactics.has(id))
+    ).length >= 18,
   );
 });
 

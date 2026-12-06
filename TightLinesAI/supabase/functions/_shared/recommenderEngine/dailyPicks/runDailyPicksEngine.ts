@@ -1,23 +1,23 @@
 import type { SharedConditionAnalysis } from "../../howFishingEngine/analyzeSharedConditions.ts";
 import type { RecommenderRequest } from "../contracts/input.ts";
 import type { SeasonalRowV4 } from "../v4/contracts.ts";
-import {
-  buildCandidatePool,
-  type DailyPickCandidatePool,
-} from "./buildCandidatePool.ts";
+import type { DailyPickCandidatePool } from "./buildCandidatePool.ts";
 import {
   buildDailyScenario,
   type DailyScenario,
 } from "./buildDailyScenario.ts";
-import { type CandidateScore, scoreCandidate } from "./scoreCandidate.ts";
+import { assertScenarioMatchesSeasonalRow } from "./assertScenarioMatchesSeasonalRow.ts";
 import {
-  buildDailyPicksFamilyDiversityDiagnostics,
-  buildDailyPicksFinalistPoolDiagnostics,
-  type DailyPicksFamilyDiversityDiagnostics,
-  type DailyPicksFinalistPoolDiagnostics,
-  type DailyPicksSelection,
-  type DailyPicksVariant,
-  selectDailyPicks,
+  dailyPoolWeather,
+  drawDailySide,
+  type SeasonAnchor,
+} from "./drawDailyPicks.ts";
+import type { CandidateScore } from "./scoreCandidate.ts";
+import type {
+  DailyPicksFamilyDiversityDiagnostics,
+  DailyPicksFinalistPoolDiagnostics,
+  DailyPicksSelection,
+  DailyPicksVariant,
 } from "./selectDailyPicks.ts";
 
 export type DailyPicksEngineDiagnostics = {
@@ -52,7 +52,9 @@ export function runDailyPicksEngine(args: {
   req: RecommenderRequest;
   analysis: SharedConditionAnalysis;
   seasonalRow: SeasonalRowV4;
+  seasonAnchors?: readonly SeasonAnchor[];
   seed: string;
+  poolSeed?: string;
   variant: DailyPicksVariant;
   avoidLureIds?: readonly string[];
   avoidFlyIds?: readonly string[];
@@ -62,42 +64,71 @@ export function runDailyPicksEngine(args: {
     analysis: args.analysis,
     seasonalRow: args.seasonalRow,
   });
-  const candidatePool = buildCandidatePool({
-    row: args.seasonalRow,
-    scenario,
-  });
-  const lureScores = candidatePool.lures.map((candidate) =>
-    scoreCandidate({
-      profile: candidate.profile,
-      side: "lure",
-      row: args.seasonalRow,
-      scenario,
-    })
+  const row = args.seasonalRow;
+  assertScenarioMatchesSeasonalRow({ row, scenario });
+  const anchors = args.seasonAnchors ?? [{ row, share: 1 }];
+  const weather = dailyPoolWeather(args.req, scenario);
+  const surfaceShare = anchors.reduce(
+    (total, anchor) =>
+      total + (anchor.row.surface_seasonally_possible ? anchor.share : 0),
+    0,
   );
-  const flyScores = candidatePool.flies.map((candidate) =>
-    scoreCandidate({
-      profile: candidate.profile,
-      side: "fly",
-      row: args.seasonalRow,
-      scenario,
-    })
+  const surfaceSupport = Math.min(surfaceShare, weather.surface);
+  scenario.surface_daily_gate = surfaceSupport <= 0
+    ? "closed"
+    : surfaceSupport >= 0.60
+    ? "open"
+    : "caution";
+  scenario.surface_daily_reason_codes = [
+    surfaceShare === 0 ? "seasonal_surface_closed" : "seasonal_surface_blend",
+    surfaceSupport === 0
+      ? "weather_or_season_surface_closed"
+      : "weather_window_surface_fit",
+  ];
+  scenario.scenario_tags = scenario.scenario_tags.filter((tag) =>
+    tag !== "calm_surface" && tag !== "low_light_surface" &&
+    tag !== "wind_reaction"
   );
-  const selection = selectDailyPicks({
-    lureScores,
-    flyScores,
+  if (surfaceSupport > 0 && weather.wind != null && weather.wind < 8) {
+    scenario.scenario_tags.push("calm_surface");
+  }
+  if (surfaceSupport > 0 && scenario.light_mode === "low_light") {
+    scenario.scenario_tags.push("low_light_surface");
+  }
+  if (weather.windSearch >= 0.40) scenario.scenario_tags.push("wind_reaction");
+  const draw = {
+    row,
+    anchors,
     scenario,
+    weather,
     seed: args.seed,
+    poolSeed: args.poolSeed ?? args.seed,
     variant: args.variant,
-    avoidLureIds: args.avoidLureIds,
-    avoidFlyIds: args.avoidFlyIds,
+  };
+  const lures = drawDailySide({
+    ...draw,
+    side: "lure",
+    avoidIds: args.avoidLureIds,
   });
+  const flies = drawDailySide({
+    ...draw,
+    side: "fly",
+    avoidIds: args.avoidFlyIds,
+  });
+  const candidatePool = { lures: lures.candidates, flies: flies.candidates };
+  const selection = {
+    lure_of_the_day: lures.top,
+    honorable_lure: lures.backup,
+    fly_of_the_day: flies.top,
+    honorable_fly: flies.backup,
+  };
 
   return {
     row: args.seasonalRow,
     scenario,
     candidate_pool: candidatePool,
-    lure_scores: lureScores,
-    fly_scores: flyScores,
+    lure_scores: lures.wireCandidates,
+    fly_scores: flies.wireCandidates,
     selection,
     diagnostics: {
       row_authored_lure_count: args.seasonalRow.primary_lure_ids.length,
@@ -119,20 +150,8 @@ export function runDailyPicksEngine(args: {
       surface_daily_gate: scenario.surface_daily_gate,
       missing_inputs: scenario.missing_inputs,
       confidence: scenario.confidence,
-      family_diversity: buildDailyPicksFamilyDiversityDiagnostics({
-        selection,
-        lureScores,
-        flyScores,
-      }),
-      finalist_pools: buildDailyPicksFinalistPoolDiagnostics({
-        selection,
-        lureScores,
-        flyScores,
-        scenario,
-        variant: args.variant,
-        avoidLureIds: args.avoidLureIds,
-        avoidFlyIds: args.avoidFlyIds,
-      }),
+      family_diversity: { lures: lures.family, flies: flies.family },
+      finalist_pools: [...lures.diagnostics, ...flies.diagnostics],
     },
   };
 }

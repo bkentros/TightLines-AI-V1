@@ -25,63 +25,42 @@ The directory name `recommenderEngine/v4` is historical. It is still active beca
 - LMB, SMB, and pike support freshwater lake/pond and freshwater river where state/species gating allows them.
 - Water clarity: clear, stained, dirty/murky.
 - Goals: All Purpose and Big Fish.
-- Weather and context shape the daily scenario before candidate scoring.
+- Regional seasonal anchors and today’s weather determine the candidate pool. The selection draws within that pool with a stable seed.
 - Set A and Set B should differ when credible alternatives exist.
 
 ## Core Invariants
 
 - Species truth comes first. Do not make fake catalog tags to force usage.
-- Seasonal row eligibility controls what can enter a pool.
-- Daily conditions must materially influence score reasons and selected picks.
-- Surface-closed windows must not select surface picks or leave surface finalists.
-- Top pick and honorable mention on the same side must not share `family_group`.
-- Set B exact-ID repeats are failures unless scarcity proves unavoidable.
-- Same-side surface/surface should be avoided when a close non-surface alternative is credible.
-- Actual user-facing slot share must stay at or below 20% for any one lure/fly.
-- Big Fish should favor upside without becoming reckless.
-- All Purpose should favor reliable, versatile, condition-fit picks.
-
-## Daily Condition Inputs
-
-Daily scenarios are built in `buildDailyScenario.ts`.
-
-- Wind uses local daylight mean wind, 5am through 9pm local, when hourly wind is available.
-- Light uses normalized cloud/light mode from the shared weather normalization pipeline.
-- Temperature uses normalized thermal band, shock, trend, and activity context.
-- River/current behavior uses water movement/runoff mode where applicable.
-- Pressure is used through normalized fishing context/activity/confidence rather than as a direct bait-family tag.
+- Blend adjacent regional month anchors around the 15th. Check species, water type, depth, pace, and explicit exclusions for every entrant.
+- Use air-temperature history, wind, light, and the rainfall-based runoff proxy independently of the overall Today’s Bite rating. Wind and light use the usable daylight hours when there is an hourly forecast.
+- Use the same eligibility seed for Set A and Changeup. Keep the draw reproducible for a stored session. Do not shuffle the full list when its membership changes.
+- Preserve the lead and backup distinction with a different presentation and, where possible, a different family.
+- Changeup must use fresh exact IDs whenever two fresh picks per gear are qualified. Present different tactics where the pool allows them.
+- Track lead and backup frequency separately. Treat high shares and narrow pools as review findings, with weather and calendar context.
+- Prefer widely applicable options on ordinary trips and credible trophy options for Big Fish. Keep specialist presentations tied to their conditions.
 
 ## Main Tuning Files
 
-- Scenario gates: `dailyPicks/buildDailyScenario.ts`
-- Pool construction: `dailyPicks/buildCandidatePool.ts`
-- Scoring: `dailyPicks/scoreCandidate.ts`
-- Selection, family/column/Set B repair: `dailyPicks/selectDailyPicks.ts`
-- Response copy and shape: `dailyPicks/shapeDailyPicksResponse.ts`
-- Seasonal row resolution: `dailyPicks/resolveDailyPicksSeasonalRow.ts`
+- Seasonal interpolation: `dailyPicks/runDailyPicksSurface.ts`
+- Weather, eligibility, and seeded draws: `dailyPicks/drawDailyPicks.ts`
+- Condition and response copy: `dailyPicks/buildDailyScenario.ts`, `dailyPicks/whyThisCopy.ts`, and `dailyPicks/shapeDailyPicksResponse.ts`
 - Catalog profiles: `v4/candidates/lures.ts` and `v4/candidates/flies.ts`
 - Seasonal source CSVs: `data/seasonal-matrix/*.csv`
-- Generated seasonal rows: `v4/seasonal/generated/*.ts`
+- Artwork mappings and fit audit: `lib/lureImages.ts`, `lib/flyImages.ts`, and `scripts/recommender-artwork-qa.cjs`
+
+The earlier score-based selector and its archive reports are historical references. The current response retains its numeric pick-score field for older app clients. The draw does not use that field.
 
 ## Audit Commands
 
-Run fast checks before behavior changes:
-
 ```sh
-deno check scripts/audit/run-daily-picks-archive-audit.ts
-deno test -A supabase/functions/_shared/recommenderEngine/dailyPicks/__tests__ supabase/functions/recommender/dailyPicksSession.test.ts
+deno test --no-lock --allow-read --allow-env=OPEN_METEO_API_KEY,OPEN_METEO_BASE_URL supabase/functions/_shared/recommenderEngine supabase/functions/recommender
+node scripts/recommender-artwork-qa.cjs
+deno run --no-lock --allow-read scripts/audit/replay-daily-picks-pools.ts \
+  /absolute/path/to/baseline/supabase/functions/_shared \
+  docs/audits/todays-bite-weather-refinement/weather-2025.json.gz 6 > /tmp/daily-picks-pools.json
 ```
 
-Run full species audits after any selector, scoring, catalog, seasonal, or weather-normalization change:
-
-```sh
-deno run --allow-net --allow-read --allow-write scripts/audit/run-daily-picks-archive-audit.ts --species=largemouth_bass
-deno run --allow-net --allow-read --allow-write scripts/audit/run-daily-picks-archive-audit.ts --species=smallmouth_bass
-deno run --allow-net --allow-read --allow-write scripts/audit/run-daily-picks-archive-audit.ts --species=northern_pike
-deno run --allow-net --allow-read --allow-write scripts/audit/run-daily-picks-archive-audit.ts --species=trout
-```
-
-Generated audit reports are intentionally not committed. Regenerate them when auditing, then review hard fails, likely misses, same-family counts, Set B exact-ID counts, surface finalist safety, actual slot share, condition diagnostics, zero/low-use profiles, and overdominance watches.
+The comparison runs every supported species, region, month, and water type with all clarity and goal combinations. It reports the lead and backup distributions, Changeup repeats, weather and calendar sensitivity, and the size of the qualified pools. The frozen archive is public weather reanalysis. Regional proxy cases test full matrix coverage, while routed cases only use the coordinate-derived region.
 
 ## Seasonal Row Workflow
 

@@ -191,7 +191,8 @@ function isValidRecommendationResponse(result: unknown): result is RecommenderRe
 
 function isCachedResultValid(result: unknown): result is RecommenderResponse {
   return isValidRecommendationResponse(result) &&
-    result.condition_model_version === CONDITION_MODEL_VERSION;
+    result.condition_model_version === CONDITION_MODEL_VERSION &&
+    result.selection_model_version === DAILY_PICKS_SESSION_ENGINE_VERSION;
 }
 
 // ─── Read cache ───────────────────────────────────────────────────────────────
