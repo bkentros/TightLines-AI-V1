@@ -287,8 +287,8 @@ Deno.test("DailyPicks how_to_fish comes from selected profile variants", () => {
   const source = profile(response.picks.lure_of_the_day.id);
 
   assert(
-    source.how_to_fish_variants.includes(
-      response.picks.lure_of_the_day.how_to_fish,
+    source.how_to_fish_variants.some((instruction) =>
+      response.picks.lure_of_the_day.how_to_fish.endsWith(instruction)
     ),
   );
 });

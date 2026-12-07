@@ -75,6 +75,10 @@ export type DailyScenario = {
   hows_score: number;
   activity_level: DailyActivityLevel;
   surface_daily_gate: DailySurfaceGate;
+  surface_windows?: {
+    lead?: { start: number; end: number };
+    backup?: { start: number; end: number };
+  };
   surface_daily_reason_codes: string[];
   light_mode: DailyLightMode;
   wind_mode: DailyWindMode;

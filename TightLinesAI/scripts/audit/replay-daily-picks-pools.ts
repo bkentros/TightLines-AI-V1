@@ -204,6 +204,24 @@ const profiles = new Map(
     profile,
   ) => [String(profile.id), profile]),
 );
+const [baselineLures, baselineFlies] = await Promise.all(
+  ["lures", "flies"].map((side) =>
+    import(
+      new URL(
+        `file://${baselinePath}/recommenderEngine/v4/candidates/${side}.ts`,
+      ).href
+    )
+  ),
+);
+const baselineProfiles = new Map<string, (typeof LURE_ARCHETYPES_V4)[number]>(
+  [...baselineLures.LURE_ARCHETYPES_V4, ...baselineFlies.FLY_ARCHETYPES_V4]
+    .map((profile) => [profile.id, profile]),
+);
+const murkyTroutMovingLures = new Set([
+  "inline_spinner",
+  "casting_spoon",
+  "blade_bait",
+]);
 const claritySettings = ["clear", "stained", "dirty"] as const;
 const goalSettings = ["all_purpose", "big_fish"] as const;
 type Version = "before" | "after";
@@ -240,6 +258,10 @@ function newStats() {
     leads: 0,
     pbLeads: 0,
     pbGoalFits: 0,
+    pbSizeGuided: 0,
+    murkyTroutLureLeads: 0,
+    murkyTroutLureFits: 0,
+    murkyTroutMovingLures: 0,
     actionLeads: 0,
     actionGoalFits: 0,
     actionUpside: 0,
@@ -323,9 +345,9 @@ function prepare(row: SeasonalRowV4, weather: WeatherEntry, overrides?: {
   };
   const engineData = {
     ...environment,
-    hourly_wind_speed: wind == null
+    hourly_wind_speed: wind == null || !Array.isArray(env.hourly_wind_speed)
       ? env.hourly_wind_speed
-      : env.hourly_wind_speed?.map((point) => ({
+      : env.hourly_wind_speed.map((point) => ({
         ...point,
         value: wind,
       })),
@@ -383,6 +405,7 @@ function record(
   context: ReturnType<typeof prepare>,
   version: Version,
 ) {
+  const catalog = version === "before" ? baselineProfiles : profiles;
   stats.pairs++;
   let duplicates = 0;
   for (const gear of gears) {
@@ -423,7 +446,7 @@ function record(
       stats.sameFamilyPairs += Number(
         lead.family_group === backup.family_group,
       );
-      const profile = profiles.get(lead.id)!;
+      const profile = catalog.get(lead.id)!;
       const pb = plan.recommendation_goal === "big_fish";
       const upside = profile.goal_tags.includes("big_fish_upside");
       const action = profile.goal_tags.includes("reliable_action") ||
@@ -435,14 +458,27 @@ function record(
       if (pb) {
         stats.pbLeads++;
         stats.pbGoalFits += Number(upside);
+        stats.pbSizeGuided += Number(
+          lead.score_reasons.includes("goal:big_fish:size_up") && !upside,
+        );
       } else {
         stats.actionLeads++;
         stats.actionGoalFits += Number(action);
         stats.actionClarityFits += Number(clarityFit);
         stats.actionUpside += Number(upside);
       }
+      if (
+        plan.species === "trout" && plan.water_clarity === "dirty" &&
+        gear === "lure"
+      ) {
+        stats.murkyTroutLureLeads++;
+        stats.murkyTroutLureFits += Number(clarityFit);
+        stats.murkyTroutMovingLures += Number(
+          murkyTroutMovingLures.has(lead.id),
+        );
+      }
       for (const pick of [lead, backup]) {
-        const profile = profiles.get(pick.id)!;
+        const profile = catalog.get(pick.id)!;
         stats.compatibilityErrors += Number(
           !profile.species_allowed.includes(plan.species) ||
             !profile.water_types_allowed.includes(plan.water_type) ||
@@ -590,12 +626,139 @@ function compareProbe(
   }
 }
 
+const surfaceCases = [
+  "calm_low_light",
+  "calm_bright",
+  "calm_and_low_light_separate",
+  "windy_low_light",
+  "gusty_low_light",
+  "storm_low_light",
+  "cold_front",
+  "daily_only",
+] as const;
+type SurfaceCase = typeof surfaceCases[number];
+type SurfaceTally = {
+  plans: number;
+  leads: number;
+  backups: number;
+  any: number;
+  sameGear: number;
+  missingLeadWindow: number;
+};
+const surfaceMatrix: Record<Version, Record<string, SurfaceTally>> = {
+  before: {},
+  after: {},
+};
+
+function replaySurfaceWindows(row: SeasonalRowV4, weather: WeatherEntry) {
+  for (const testCase of surfaceCases) {
+    const coldFront = testCase === "cold_front";
+    const air = coldFront ? 37 : 68;
+    const context = prepare(row, weather, { temperature: [air, 67, 66] });
+    const hourly = Array.from({ length: 24 }, (_, hour) => {
+      const brightMiddle = hour >= 10 && hour <= 15;
+      const separated = testCase === "calm_and_low_light_separate";
+      const storm = testCase === "storm_low_light" && !brightMiddle;
+      const windMph = testCase === "windy_low_light"
+        ? 17
+        : testCase === "calm_bright" && !brightMiddle
+        ? 14
+        : separated && !brightMiddle
+        ? 14
+        : 4;
+      const bright = testCase === "calm_bright" ||
+        ((separated || testCase === "storm_low_light") && brightMiddle);
+      return {
+        minute: hour * 60,
+        windMph,
+        storm,
+        cloudPct: bright ? 0 : 84,
+        gustMph: testCase === "gusty_low_light" ? 27 : windMph + 2,
+        airTempF: air,
+      };
+    });
+    const environment = {
+      ...context.environment,
+      sunrise_local: "06:00",
+      sunset_local: "20:00",
+      cloud_cover_pct: testCase === "calm_bright" ? 0 : 84,
+      wind_speed_mph: 4,
+      freshwater_timing_hours: testCase === "daily_only" ? undefined : hourly,
+      storm_risk_later_today: testCase === "storm_low_light",
+    };
+    const trip = {
+      ...context,
+      request: {
+        ...context.request,
+        env_data: { ...context.request.env_data, ...environment },
+      },
+      analysis: analyzeSharedConditions({
+        ...weather.req,
+        region_key: row.region_key,
+        environment,
+      }),
+    };
+    for (const recommendation_goal of goalSettings) {
+      for (const version of versionKeys) {
+        const plans = pair(versions[version], {
+          ...trip,
+          request: { ...trip.request, recommendation_goal },
+        }, "surface-window");
+        for (const plan of plans) {
+          const all = Object.values(plan.picks);
+          const leads = all.filter((pick) =>
+            pick.is_surface && !pick.slot.startsWith("honorable")
+          );
+          const backups = all.filter((pick) =>
+            pick.is_surface && pick.slot.startsWith("honorable")
+          );
+          const latestKey = rowKey(
+            row.species,
+            row.region_key,
+            row.month,
+            row.water_type,
+          );
+          for (
+            const key of [
+              testCase,
+              `${testCase}|${row.species}`,
+              `${testCase}|${latestKey}`,
+            ]
+          ) {
+            const counts = surfaceMatrix[version][key] ??= {
+              plans: 0,
+              leads: 0,
+              backups: 0,
+              any: 0,
+              sameGear: 0,
+              missingLeadWindow: 0,
+            };
+            counts.plans++;
+            counts.leads += leads.length;
+            counts.backups += backups.length;
+            counts.any += Number(leads.length + backups.length > 0);
+            counts.sameGear += Number(
+              gears.some((gear) =>
+                pickSide(plan, gear).every((pick) => pick.is_surface)
+              ),
+            );
+            counts.missingLeadWindow += leads.filter((pick) =>
+              !/^Try the .+ window\./.test(pick.how_to_fish)
+            ).length;
+          }
+        }
+      }
+    }
+  }
+}
+
 for (const row of rows) {
   const month = String(row.month).padStart(2, "0");
   const weather = monthly.get(
     [referenceSite[row.region_key], `${month}-15`, row.water_type].join("|"),
   )!;
   const context = prepare(row, weather);
+  replaySurfaceWindows(row, weather);
   for (const water_clarity of claritySettings) {
     for (const recommendation_goal of goalSettings) {
       const trip = {
@@ -742,6 +905,7 @@ console.log(JSON.stringify(
     stress,
     dailyRotation,
     probes,
+    surfaceMatrix,
     examples,
     selectedBySlot: Object.fromEntries(versionKeys.map((version) => [
       version,
@@ -762,4 +926,18 @@ if (
   ) || Object.values(probes.after).some((probe) => probe.errors > 0)
 ) {
   Deno.exitCode = 1;
+}
+
+for (const name of surfaceCases) {
+  const stats = surfaceMatrix.after[name];
+  const unsafe = name === "windy_low_light" || name === "gusty_low_light" ||
+    name === "cold_front";
+  if (
+    !stats || stats.missingLeadWindow || stats.sameGear ||
+    (name !== "calm_low_light" && stats.leads > 0) ||
+    (unsafe && stats.any > 0)
+  ) {
+    console.error(`Unexpected topwater result for ${name}`, stats);
+    Deno.exitCode = 1;
+  }
 }

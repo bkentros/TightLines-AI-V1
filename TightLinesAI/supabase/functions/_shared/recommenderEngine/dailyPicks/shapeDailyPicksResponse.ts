@@ -6,7 +6,10 @@ import type {
   DailyPicksEngineResult,
 } from "./runDailyPicksEngine.ts";
 import type { DailyPicksVariant } from "./selectDailyPicks.ts";
-import { resolveColorPaletteTheme, type DailyColorPaletteTheme } from "./resolveColorPaletteTheme.ts";
+import {
+  type DailyColorPaletteTheme,
+  resolveColorPaletteTheme,
+} from "./resolveColorPaletteTheme.ts";
 import { whyThisCopy } from "./whyThisCopy.ts";
 
 export const DAILY_PICKS_RESPONSE_FEATURE =
@@ -89,6 +92,14 @@ function howToFishVariant(args: {
   return args.profile.how_to_fish_variants[index]!;
 }
 
+function localTimeLabel(minute: number): string {
+  const hour = Math.floor(minute / 60) % 24;
+  const minutes = minute % 60;
+  return `${hour % 12 || 12}${
+    minutes ? `:${String(minutes).padStart(2, "0")}` : ""
+  } ${hour < 12 ? "AM" : "PM"}`;
+}
+
 function shapePick(args: {
   slot: DailyPickSlot;
   score: CandidateScore;
@@ -97,6 +108,28 @@ function shapePick(args: {
   variant: DailyPicksVariant;
 }): DailyPicksResponsePick {
   const { profile } = args.score;
+  const how = howToFishVariant({
+    profile,
+    scenario: args.scenario,
+    slot: args.slot,
+    seed: args.seed,
+    variant: args.variant,
+  });
+  const surfaceWindow = profile.is_surface && args.scenario.surface_windows
+    ? args.slot.startsWith("honorable")
+      ? args.scenario.surface_windows.backup
+      : args.scenario.surface_windows.lead
+    : undefined;
+  const windowTip = surfaceWindow
+    ? `Try the ${localTimeLabel(surfaceWindow.start)}–${
+      localTimeLabel(surfaceWindow.end)
+    } window. `
+    : profile.is_surface
+    ? "Try it if the surface settles. "
+    : "";
+  const sizing = args.score.reasons.includes("goal:big_fish:size_up")
+    ? "For a bigger trout, try a fuller baitfish profile that still tracks at this depth. "
+    : "";
   return {
     slot: args.slot,
     id: profile.id,
@@ -111,19 +144,20 @@ function shapePick(args: {
     score: args.score.score,
     score_reasons: args.score.reasons,
     why_chosen: whyThisCopy({
-      score: args.score,
+      score: profile.is_surface && args.scenario.surface_windows != null
+        ? {
+          ...args.score,
+          reasons: args.score.reasons.filter((reason) =>
+            !reason.startsWith("condition_tag:wind_reaction")
+          ),
+        }
+        : args.score,
       scenario: args.scenario,
       slot: args.slot,
       seed: args.seed,
       variant: args.variant,
     }),
-    how_to_fish: howToFishVariant({
-      profile,
-      scenario: args.scenario,
-      slot: args.slot,
-      seed: args.seed,
-      variant: args.variant,
-    }),
+    how_to_fish: windowTip + sizing + how,
   };
 }
 

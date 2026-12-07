@@ -61,3 +61,60 @@ Trout lures and pike flies remain the most concentrated categories in the revise
 - All 48 lure IDs and 32 fly IDs resolve to distinct, bundled artwork. The QA command validated 85 asset hashes and 850 fit cases across card sizes. Both sets use the same top and backup card components. Artwork was also reviewed visually at large and compact card proportions. Native simulator verification was unavailable.
 - The 336 recommender and edge tests passed. The app TypeScript check and seasonal CSV consistency check passed.
 - Run the [replay command](../recommender-daily-picks-maintenance.md#audit-commands) to regenerate the full comparison. The archive is the [frozen 2025 weather capture](todays-bite-weather-refinement/README.md).
+
+## Follow-up on clarity and fishing goals
+
+The follow-up replay compares commit `81b31467` with the tuned pools using the same 99,840 plans per version. This time clarity tags were read from each version's own catalog. The rates include Set A and Changeup.
+
+| Measure | First pool release | Follow-up |
+|---|---:|---:|
+| Murky trout lead lure has a murky-water suitability tag | 42.5% | 100.0% |
+| Murky trout lead uses an inline spinner, casting spoon, or blade bait | 33.1% | 46.4% |
+| Pike Catch Fish lead uses a trophy-tagged profile | 67.3% | 45.2% |
+| Pike Catch Fish lead uses a reliable or versatile profile | 70.4% | 77.1% |
+| Pike Personal Best lead uses a trophy-tagged profile | 97.2% | 97.0% |
+| Pike lead matches the selected clarity tag | 81.8% | 84.5% |
+| Largemouth Personal Best lead uses a trophy-tagged profile | 66.3% | 80.5% |
+| Trout Personal Best lead uses a trophy-tagged profile or includes explicit size guidance | 44.4% | 82.2% |
+
+Trophy-tagged trout picks alone decreased from 44.4% to 37.7%. The other 44.4% of leads give instructions for fishing a larger profile with eligible tackle already in the catalog. This combined metric measures the plan shown to the angler.
+
+All 49,920 tested Changeups retained four fresh IDs. There were zero generation errors or eligibility violations. Across all cold-air scenarios, slow or medium presentations in the bottom or mid-water column stayed above 99.6% in both versions. The cold-front probe still changed a lead presentation in 69.0% of cases, down from 73.5%. The 0.2 mph wind probe changed no lead presentations in either version. The highest single trout lure share moved from 22.2% to 23.0%.
+
+## Topwater and wind follow-up
+
+The follow-up compared the same current pools before and after tightening wind eligibility. The full replay used 99,840 plans per version. A separate controlled wind replay used matched trips from Appalachia, Florida, the Great Lakes and Upper Midwest, and the Northeast. Both goals and sets were included. Wind values were held steady through the modeled fishing hours.
+
+| Test | Before | After |
+|---|---:|---:|
+| Plans with a surface pick at 4 mph | 651 / 2,208 | 661 / 2,208 |
+| Plans with a surface pick at 13 mph | 437 / 2,208 | 155 / 2,208 |
+| Plans with a surface pick at 16 mph | 382 / 2,208 | 0 / 2,208 |
+| Plans with a surface pick at 18 mph | 97 / 2,208 | 0 / 2,208 |
+| Florida March and April plans with a surface pick at 4 mph | 23 / 64 | 24 / 64 |
+| Archived-weather plans with two surface picks on the same gear side in the controlled sample | 83 / 2,208 | 0 / 2,208 |
+
+In the full seasonal matrix the share of **all pick slots** occupied by surface tackle was 9.5% for largemouth, 5.6% for smallmouth, 2.0% for pike, and 0.6% for river trout after tuning. Northern February had zero true surface selections across 7,776 tested pick slots in the northern region slice. River trout's surface options were occasional floating plugs and mouse patterns. The same plan can still contain one surface lure and one surface fly when conditions support both.
+
+All 49,920 Changeups again offered four fresh IDs. The full replay recorded zero generation errors or eligibility violations. The 340 recommender and edge tests passed.
+
+## Topwater lead and backup windows
+
+The hourly follow-up adds 35,328 controlled plans per version to the 99,840-plan matrix, history, and stress replay. The eight controlled cases cover all 1,104 species, region, month, and water-type rows, both goals, and both recommendation sets.
+
+A surface lead requires a qualifying hour with low light, suitable wind and gusts, and thermal support at the same time. A suitable calm hour with weaker light can qualify for the backup slot. Daily-only weather can support a conditional backup. The app shows the local hour when hourly evidence supports a pick. The season remains a prerequisite for both slots.
+
+| Controlled case | Before lead picks | Revised lead picks | Revised backup picks |
+|---|---:|---:|---:|
+| Calm and low light in the same hour | 954 | 947 | 648 |
+| Calm bright midday | 162 | 0 | 578 |
+| Calm and low light occur at different hours | 170 | 0 | 578 |
+| Sustained 17 mph wind | 0 | 0 | 0 |
+| Gusts of 27 mph with lighter sustained wind | 954 | 0 | 0 |
+| Storms span the low-light hours | 653 | 0 | 763 |
+| Sharp cold front | 0 | 0 | 0 |
+| Daily weather without usable hourly evidence | 954 | 0 | 763 |
+
+The storm scenario deliberately leaves a separate calm midday outside the storm hours. That window can still support a backup. Every revised surface lead included a local time window, and no controlled plan paired two surface picks on the same gear side. In the seasonal matrix, surface tackle occupied 11.2% of largemouth slots, 7.0% of smallmouth slots, 2.5% of pike slots, and 0.9% of river trout slots. The northern February slice again had zero surface picks.
+
+All 49,920 Changeups in the matrix, historical, and stress replay retained four fresh IDs. The replay recorded zero generation errors or eligibility violations. All 609 Daily Picks, shared weather engine, and recommender edge tests passed.

@@ -14,7 +14,7 @@ type SupabaseLike = {
 };
 
 export const DAILY_PICKS_SESSION_ENGINE_VERSION =
-  "recommender_daily_picks_2x2_sessionv1_poolv1" as const;
+  "recommender_daily_picks_2x2_sessionv1_poolv3" as const;
 
 export type DailyPicksRecommendationSession = {
   local_date: string;

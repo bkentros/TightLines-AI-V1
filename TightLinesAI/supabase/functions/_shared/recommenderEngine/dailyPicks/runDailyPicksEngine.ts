@@ -74,16 +74,20 @@ export function runDailyPicksEngine(args: {
     0,
   );
   const surfaceSupport = Math.min(surfaceShare, weather.surface);
+  const surfaceLeadSupport = surfaceShare * weather.surfaceLead;
+  if (surfaceSupport > 0) scenario.surface_windows = weather.surfaceWindows;
   scenario.surface_daily_gate = surfaceSupport <= 0
     ? "closed"
-    : surfaceSupport >= 0.60
+    : surfaceLeadSupport >= 0.55
     ? "open"
     : "caution";
   scenario.surface_daily_reason_codes = [
     surfaceShare === 0 ? "seasonal_surface_closed" : "seasonal_surface_blend",
     surfaceSupport === 0
       ? "weather_or_season_surface_closed"
-      : "weather_window_surface_fit",
+      : surfaceLeadSupport > 0
+      ? "weather_window_surface_fit"
+      : "surface_backup_only",
   ];
   scenario.scenario_tags = scenario.scenario_tags.filter((tag) =>
     tag !== "calm_surface" && tag !== "low_light_surface" &&

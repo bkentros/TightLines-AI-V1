@@ -44,7 +44,7 @@ export function isThunderstormCode(code: number | null): boolean {
   return code === 95 || code === 96 || code === 99;
 }
 
-function solarMinute(value: string | null | undefined): number | null {
+export function solarMinute(value: string | null | undefined): number | null {
   const time = value?.match(/(?:^|T)(\d{2}):(\d{2})/);
   if (!time || Number(time[1]) > 23 || Number(time[2]) > 59) return null;
   return Number(time[1]) * 60 + Number(time[2]);

@@ -2,6 +2,7 @@ import type { SharedEngineRequest } from "../../howFishingEngine/contracts/input
 import { smoothWeatherTransition } from "../../howFishingEngine/score/engineScoreMath.ts";
 import { freshwaterWeatherRegime } from "../../howFishingEngine/timing/freshwaterWeatherRegime.ts";
 import { buildFreshwaterTimingPlan } from "../../howFishingEngine/timing/freshwaterWindows.ts";
+import { surfaceOpportunity } from "./surfaceOpportunity.ts";
 import type { RecommenderRequest } from "../contracts/input.ts";
 import { FLY_ARCHETYPES_V4 } from "../v4/candidates/flies.ts";
 import { LURE_ARCHETYPES_V4 } from "../v4/candidates/lures.ts";
@@ -121,6 +122,24 @@ const favorsAction = (pick: ArchetypeProfileV4) =>
   pick.goal_tags.includes("versatile_search");
 const favorsSize = (pick: ArchetypeProfileV4) =>
   pick.goal_tags.includes("big_fish_upside");
+const troutSizeGuidance = new Set<string>([
+  "casting_spoon",
+  "suspending_jerkbait",
+  "sculpin_streamer",
+  "muddler_sculpin",
+]);
+const pikeEverydayFit = (pick: ArchetypeProfileV4) =>
+  favorsAction(pick) && !favorsSize(pick);
+
+function goalFit(pick: ArchetypeProfileV4, scenario: DailyScenario): boolean {
+  if (scenario.recommendation_goal === "big_fish") {
+    return favorsSize(pick) ||
+      (scenario.species === "trout" && troutSizeGuidance.has(pick.id));
+  }
+  return favorsAction(pick) &&
+    !pick.goal_tags.includes("high_risk_high_reward");
+}
+
 const controlled = (pick: ArchetypeProfileV4) =>
   (pick.column === "bottom" || pick.column === "mid") &&
   (pick.primary_pace === "slow" || pick.secondary_pace === "slow");
@@ -244,7 +263,6 @@ export function dailyPoolWeather(
     : 0;
   const hold = Math.max(cold, cooling, 0.65 * regime.heat, pikeHeat, troutHeat);
   const breeze = wind == null ? 0 : ramp(5, 14, wind);
-  const rough = wind == null ? 0 : ramp(12, 20, wind);
   const windSearch = breeze * (1 - 0.86 * Math.max(cold, cooling));
   const warmth = Math.max(
     ramp(1, 8, delta) * (1 - 0.75 * cold) * (1 - regime.heat),
@@ -258,19 +276,35 @@ export function dailyPoolWeather(
     ? 0.72 * ramp(0.35, 1.75, env.precip_24h_in ?? 0) +
       0.28 * ramp(0.8, 3.2, env.precip_72h_in ?? 0)
     : 0;
-  const surface =
-    wind == null || (timing.daylight_available && hours.length > 0 &&
-        timing.slots.length === 0 && (timing.storm || timing.strong_wind))
-      ? 0
-      : Math.min(
-        1 - rough,
-        1 - ramp(0.32, 0.82, cold),
-        1 - ramp(0.56, 0.98, Math.max(pikeHeat, troutHeat)),
-        0.70 + 0.30 * ramp(35, 82, cloud) * (1 - cold),
-        1 - 0.65 * cooling,
-        1 - 0.75 * runoff,
-      );
-  return { wind, cold, cooling, hold, surface, windSearch, warmth, runoff };
+  const thermalSurfaceFit = Math.min(
+    1 - ramp(0.32, 0.82, cold),
+    1 - ramp(0.56, 0.98, Math.max(pikeHeat, troutHeat)),
+    1 - ramp(0.32, 0.81, cooling),
+    1 - 0.75 * runoff,
+  );
+  const topwater = surfaceOpportunity({
+    env,
+    timing,
+    species: scenario.species,
+    fallbackWind: wind,
+    fallbackCloud: cloud,
+    today,
+    coldExposure: regime.cold,
+    heatExposure: Math.max(regime.heat, pikeHeat, troutHeat),
+    thermalFit: thermalSurfaceFit,
+  });
+  return {
+    wind,
+    cold,
+    cooling,
+    hold,
+    surface: topwater.backup,
+    surfaceLead: topwater.lead,
+    surfaceWindows: topwater.windows,
+    windSearch,
+    warmth,
+    runoff,
+  };
 }
 
 type PoolWeather = ReturnType<typeof dailyPoolWeather>;
@@ -367,8 +401,14 @@ function preference(args: {
     scenario.recommendation_goal === "all_purpose";
 
   const weatherRoll = unit(`${key}|weather`);
+  const conditionalSurface = backup && weather.surface > 0 &&
+      unit(`${key}|surface-window`) < 0.16 * weather.surface
+    ? pool.filter(({ profile }) => profile.is_surface)
+    : [];
   let suited = pool;
-  if (weatherRoll < weather.hold) {
+  if (conditionalSurface.length > 0) {
+    suited = conditionalSurface;
+  } else if (weatherRoll < weather.hold) {
     suited = narrow(suited, ({ profile }) =>
       controlled(profile) ||
       (profile.column === "mid" && pausable(profile)));
@@ -386,7 +426,9 @@ function preference(args: {
         has(profile, "wind_reaction", "open_water_search") ||
         (dirty && has(profile, "dirty_vibration")),
     );
-  } else if (weatherRoll < weather.surface * 0.32) {
+  } else if (
+    weatherRoll < (backup ? weather.surface : weather.surfaceLead) * 0.32
+  ) {
     suited = narrow(suited, ({ profile }) =>
       profile.is_surface ||
       has(profile, "calm_surface", "low_light_surface"));
@@ -408,11 +450,8 @@ function preference(args: {
 
   const clarityFit = ({ profile }: DailyPickCandidate) =>
     profile.clarity_strengths.includes(scenario.water_clarity);
-  const goalFit = ({ profile }: DailyPickCandidate) =>
-    scenario.recommendation_goal === "big_fish"
-      ? favorsSize(profile)
-      : favorsAction(profile) &&
-        !profile.goal_tags.includes("high_risk_high_reward");
+  const matchesGoal = ({ profile }: DailyPickCandidate) =>
+    goalFit(profile, scenario);
   const bigFish = scenario.recommendation_goal === "big_fish";
 
   // Weather has already set the lane. Give the common approaches and trip
@@ -430,13 +469,50 @@ function preference(args: {
       ? matches
       : choices;
   };
+  const favorSlow = unit(`${key}|slow-tradeoff`) <
+    ramp(0.43, 0.80, weather.hold);
+  const favorSubsurface = unit(`${key}|runoff-tradeoff`) <
+    ramp(0.38, 0.75, weather.runoff);
+  const isTrout = scenario.species === "trout";
+  const murkyTroutLure = isTrout && scenario.water_clarity === "dirty" &&
+    pool[0]?.side === "lure";
+  if (!bigFish && scenario.species === "northern_pike" && !backup) {
+    const everydayFit = (candidate: DailyPickCandidate) =>
+      pikeEverydayFit(candidate.profile) &&
+      (!favorSlow || pausable(candidate.profile)) &&
+      (scenario.water_clarity === "stained" || clarityFit(candidate));
+    if (unit(`${key}|pike-action`) < 0.84) {
+      const insideLane = suited.filter(everydayFit);
+      const eligible = insideLane.length
+        ? insideLane
+        : pool.filter(everydayFit);
+      if (eligible.length) suited = eligible;
+    }
+  }
+  if (
+    bigFish && !backup &&
+    (isTrout || scenario.species === "largemouth_bass")
+  ) {
+    const sizeFit = (candidate: DailyPickCandidate) =>
+      matchesGoal(candidate) && (!murkyTroutLure || clarityFit(candidate)) &&
+      (!favorSlow || pausable(candidate.profile)) &&
+      (!favorSubsurface || (!candidate.profile.is_surface &&
+        candidate.profile.column !== "upper"));
+    if (unit(`${key}|pb-profile`) < 0.88) {
+      const insideLane = suited.filter(sizeFit);
+      const eligible = insideLane.length ? insideLane : pool.filter(sizeFit);
+      if (eligible.length) suited = eligible;
+    }
+  }
   if (unit(`${key}|goal`) < (backup ? 0.70 : 0.90)) {
-    suited = prefer(suited, goalFit, bigFish ? 0.60 : 0.55, "goal");
+    suited = prefer(suited, matchesGoal, bigFish ? 0.60 : 0.55, "goal");
     if (
-      !suited.some(goalFit) && (weather.hold < 0.65 || !bigFish) &&
+      !suited.some(matchesGoal) && (weather.hold < 0.65 || !bigFish) &&
       weather.runoff < 0.48
     ) {
-      const fromPool = pool.filter(goalFit);
+      const fromPool = pool.filter((candidate) =>
+        matchesGoal(candidate) && (!murkyTroutLure || clarityFit(candidate))
+      );
       if (
         fromPool.length >= 2 &&
         unit(`${key}|goal-alternate`) < (bigFish ? 0.72 : 0.65)
@@ -497,10 +573,16 @@ function toWireCandidate(
   const reasons = scenario.scenario_tags.filter((tag) =>
     candidate.profile.condition_tags.includes(tag)
   ).map((tag) => `condition_tag:${tag}`);
-  const goalFit = scenario.recommendation_goal === "big_fish"
-    ? favorsSize(candidate.profile)
-    : favorsAction(candidate.profile);
-  if (goalFit) reasons.push(`goal:${scenario.recommendation_goal}:pool_fit`);
+  if (goalFit(candidate.profile, scenario)) {
+    const sizedTroutPattern = scenario.species === "trout" &&
+      scenario.recommendation_goal === "big_fish" &&
+      troutSizeGuidance.has(candidate.profile.id);
+    reasons.push(
+      `goal:${scenario.recommendation_goal}:${
+        sizedTroutPattern ? "size_up" : "pool_fit"
+      }`,
+    );
+  }
   return { ...candidate, score: 0, reasons };
 }
 
@@ -544,8 +626,36 @@ export function drawDailySide(args: {
       prior.presentation_group !== profile.presentation_group
     );
 
+  // A fresh, trackable lure is a better murky-trout alternative than a
+  // different presentation the fish may struggle to find. ID avoidance
+  // still runs first, so a small pool can use another plausible tactic.
+  const readable = (choices: DailyPickCandidate[]) =>
+    side === "lure" && scenario.species === "trout" &&
+      scenario.water_clarity === "dirty"
+      ? narrow(
+        choices,
+        ({ profile }) => profile.clarity_strengths.includes("dirty"),
+      )
+      : choices;
+  const surfaceSeason = seasonShare(
+    anchors,
+    (anchor) => anchor.surface_seasonally_possible,
+  );
+  const canLead = ({ profile }: DailyPickCandidate) =>
+    !profile.is_surface ||
+    unit(`${args.poolSeed}|${profile.id}`) <
+      weather.surfaceLead * surfaceSeason;
+  const availableLeads = candidates.filter(canLead);
+  const freshLeads = fresh.filter(canLead);
+  const leadChoices = freshLeads.length > 0 ? freshLeads : availableLeads;
+  if (leadChoices.length === 0) {
+    throw new Error(`daily picks insufficient lead candidates for ${side}`);
+  }
   const topPool = preference({
-    pool: narrow(fresh.length > 0 ? fresh : candidates, unusedPresentation),
+    pool: narrow(
+      readable(leadChoices),
+      unusedPresentation,
+    ),
     weather,
     scenario,
     anchors,
@@ -556,17 +666,23 @@ export function drawDailySide(args: {
   const remaining = candidates.filter(({ profile }) =>
     profile.id !== top.profile.id
   );
-  const exactOptions = narrow(
+  const exactOptions = readable(narrow(
     remaining,
     ({ profile }) => !avoid.has(profile.id),
-  );
+  ));
   const differentPresentation = (candidate: DailyPickCandidate) =>
     candidate.profile.presentation_group !== top.profile.presentation_group;
   const differentFamily = (candidate: DailyPickCandidate) =>
     candidate.profile.family_group !== top.profile.family_group;
+  const complementaryOptions = top.profile.is_surface
+    ? narrow(exactOptions, ({ profile }) => !profile.is_surface)
+    : exactOptions;
   const backupPool = preference({
     pool: narrow(
-      narrow(narrow(exactOptions, differentFamily), differentPresentation),
+      narrow(
+        narrow(complementaryOptions, differentFamily),
+        differentPresentation,
+      ),
       unusedPresentation,
     ),
     weather,
@@ -581,7 +697,9 @@ export function drawDailySide(args: {
     top_family_group: top.profile.family_group,
     honorable_family_group: backup.profile.family_group,
     different_family_selected: differentFamily(backup),
-    different_family_available_in_band: exactOptions.some(differentFamily),
+    different_family_available_in_band: complementaryOptions.some(
+      differentFamily,
+    ),
   };
   function diagnostic(
     slot: "top" | "honorable",
@@ -597,7 +715,9 @@ export function drawDailySide(args: {
       pool_size: pool.length,
       finalist_ids: pool.map(({ profile }) => profile.id),
       ...(args.variant === "B" && {
-        set_b_after_exact_id_avoidance_pool_size: fresh.length,
+        set_b_after_exact_id_avoidance_pool_size: freshLeads.length > 0
+          ? fresh.length
+          : Math.min(fresh.length, 1),
         set_b_different_presentation_pool_size:
           fresh.filter(unusedPresentation).length,
         set_b_final_expanded_pool_size: pool.length,

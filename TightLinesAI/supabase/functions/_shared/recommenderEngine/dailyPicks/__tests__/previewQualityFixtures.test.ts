@@ -893,3 +893,303 @@ Deno.test("Preview quality: variant B avoids Set A IDs in a rich Florida bass po
     assert(!setAIds.has(id), `Set B reused ${id} despite rich alternatives`);
   }
 });
+
+Deno.test("Murky river trout get season-fit lures and a larger-profile option for Big Fish", () => {
+  const request = baseReq({
+    location: {
+      latitude: 44.66,
+      longitude: -84.15,
+      state_code: "MI",
+      region_key: "great_lakes_upper_midwest",
+      local_date: "2026-05-15",
+      local_timezone: "America/Detroit",
+      month: 5,
+    },
+    context: "freshwater_river",
+    species: "river_trout",
+    water_clarity: "dirty",
+    env_data: {
+      wind_speed_mph: 7,
+      daily_mean_air_temp_f: 58,
+      prior_day_mean_air_temp_f: 56,
+      day_minus_2_mean_air_temp_f: 55,
+      precip_24h_in: 0.55,
+      precip_72h_in: 1.2,
+    },
+  });
+  const shared = analysis({
+    temperatureBand: "optimal",
+    runoffLabel: "elevated",
+  });
+  let sized = 0;
+  let murkyChangeups = 0;
+  for (let seed = 0; seed < 24; seed++) {
+    const opts = {
+      seed: `murky-trout-${seed}`,
+      variant: "A",
+      analysis: shared,
+    } as const;
+    const action = runDailyPicksSurface(request, opts);
+    const trophy = runDailyPicksSurface({
+      ...request,
+      recommendation_goal: "big_fish",
+    }, opts);
+    for (const response of [action, trophy]) {
+      assertPreviewInvariants(response);
+      const lure = response.picks.lure_of_the_day;
+      assert(profileFor(lure.id).clarity_strengths.includes("dirty"));
+    }
+    const changeup = runDailyPicksSurface(request, {
+      ...opts,
+      variant: "B",
+      poolSeed: opts.seed,
+      avoidLureIds: action.diagnostics.selected_lure_ids,
+      avoidFlyIds: action.diagnostics.selected_fly_ids,
+    });
+    assert(
+      allPickIds(changeup).every((id) => !allPickIds(action).includes(id)),
+    );
+    murkyChangeups += Number(
+      profileFor(changeup.picks.lure_of_the_day.id).clarity_strengths.includes(
+        "dirty",
+      ),
+    );
+    for (const pick of allPicks(trophy)) {
+      if (pick.score_reasons.includes("goal:big_fish:size_up")) {
+        assert(pick.how_to_fish.includes("fuller baitfish profile"));
+        assert(!pick.is_surface);
+        sized++;
+      }
+    }
+    assert(
+      allPicks(action).every((pick) =>
+        !pick.score_reasons.includes("goal:big_fish:size_up")
+      ),
+    );
+  }
+  assert(sized >= 24);
+  assert(murkyChangeups >= 20);
+});
+
+Deno.test("Pike Catch Fish favors an everyday lead when the weather leaves room", () => {
+  const request = baseReq({
+    location: {
+      latitude: 46.55,
+      longitude: -90.89,
+      state_code: "WI",
+      region_key: "great_lakes_upper_midwest",
+      local_date: "2026-06-15",
+      local_timezone: "America/Chicago",
+      month: 6,
+    },
+    species: "pike_musky",
+    water_clarity: "stained",
+    env_data: {
+      wind_speed_mph: 8,
+      daily_mean_air_temp_f: 65,
+      prior_day_mean_air_temp_f: 64,
+      day_minus_2_mean_air_temp_f: 64,
+    },
+  });
+  const shared = analysis({ temperatureBand: "optimal", lightLabel: "mixed" });
+  const countUpside = (recommendation_goal: "all_purpose" | "big_fish") =>
+    Array.from(
+      { length: 32 },
+      (_, seed) =>
+        runDailyPicksSurface({ ...request, recommendation_goal }, {
+          seed: `everyday-pike-${seed}`,
+          variant: "A",
+          analysis: shared,
+        }),
+    ).flatMap((
+      result,
+    ) => [result.picks.lure_of_the_day, result.picks.fly_of_the_day])
+      .filter((pick) =>
+        profileFor(pick.id).goal_tags.includes("big_fish_upside")
+      ).length;
+  const actionUpside = countUpside("all_purpose");
+  const trophyUpside = countUpside("big_fish");
+  assert(actionUpside <= 24);
+  assert(trophyUpside >= 48);
+});
+
+Deno.test("Florida spring surface picks survive calm weather and taper out in sustained wind", () => {
+  const shared = analysis({
+    temperatureBand: "optimal",
+    lightLabel: "low_light",
+  });
+  for (const month of [3, 4]) {
+    let calmSurface = 0;
+    for (let seed = 0; seed < 24; seed++) {
+      const request = baseReq({
+        location: {
+          latitude: 28.04,
+          longitude: -81.95,
+          state_code: "FL",
+          region_key: "florida",
+          local_date: `2026-0${month}-15`,
+          local_timezone: "America/New_York",
+          month,
+        },
+        env_data: {
+          wind_speed_mph: 4,
+          cloud_cover_pct: 80,
+          daily_mean_air_temp_f: 69,
+          prior_day_mean_air_temp_f: 68,
+          day_minus_2_mean_air_temp_f: 67,
+        },
+      });
+      const opts = {
+        seed: `spring-surface-${seed}`,
+        variant: "A",
+        analysis: shared,
+      } as const;
+      const calm = runDailyPicksSurface(request, opts);
+      const windy = runDailyPicksSurface({
+        ...request,
+        env_data: { ...request.env_data, wind_speed_mph: 16 },
+      }, opts);
+      calmSurface += allPicks(calm).filter((pick) => pick.is_surface).length;
+      assert(allPicks(windy).every((pick) => !pick.is_surface));
+      const { lure_of_the_day, honorable_lure, fly_of_the_day, honorable_fly } =
+        calm.picks;
+      assert(!(lure_of_the_day.is_surface && honorable_lure.is_surface));
+      assert(!(fly_of_the_day.is_surface && honorable_fly.is_surface));
+    }
+    assert(calmSurface > 0);
+  }
+});
+
+Deno.test("River trout surface tackle stays out of a breezy summer plan", () => {
+  const request = baseReq({
+    location: {
+      latitude: 44.66,
+      longitude: -84.15,
+      state_code: "MI",
+      region_key: "great_lakes_upper_midwest",
+      local_date: "2026-07-15",
+      local_timezone: "America/Detroit",
+      month: 7,
+    },
+    context: "freshwater_river",
+    species: "river_trout",
+    recommendation_goal: "big_fish",
+    env_data: {
+      wind_speed_mph: 11,
+      cloud_cover_pct: 90,
+      daily_mean_air_temp_f: 66,
+      prior_day_mean_air_temp_f: 65,
+      day_minus_2_mean_air_temp_f: 64,
+    },
+  });
+  for (let seed = 0; seed < 12; seed++) {
+    const response = runDailyPicksSurface(request, {
+      seed: `trout-surface-breeze-${seed}`,
+      variant: "A",
+      analysis: analysis({
+        temperatureBand: "optimal",
+        lightLabel: "low_light",
+      }),
+    });
+    assertEquals(response.scenario_summary.surface_daily_gate, "closed");
+    assert(allPicks(response).every((pick) => !pick.is_surface));
+  }
+});
+
+Deno.test("Topwater leads require calm and low light in the same usable hour", () => {
+  const request = baseReq({
+    location: {
+      latitude: 28.04,
+      longitude: -81.95,
+      state_code: "FL",
+      region_key: "florida",
+      local_date: "2026-04-15",
+      local_timezone: "America/New_York",
+      month: 4,
+    },
+    env_data: {
+      sunrise_local: "06:00",
+      sunset_local: "20:00",
+      daily_mean_air_temp_f: 69,
+      prior_day_mean_air_temp_f: 68,
+      day_minus_2_mean_air_temp_f: 67,
+    },
+  });
+  const profiles = {
+    overlap: (hour: number) => ({
+      windMph: 4,
+      gustMph: 6,
+      cloudPct: 84,
+      storm: false,
+    }),
+    clear_twilight: () => ({
+      windMph: 4,
+      gustMph: 6,
+      cloudPct: 0,
+      storm: false,
+    }),
+    separated: (hour: number) => {
+      const bright = hour >= 10 && hour <= 15;
+      return {
+        windMph: bright ? 4 : 19,
+        gustMph: bright ? 6 : 22,
+        cloudPct: bright ? 0 : 84,
+        storm: false,
+      };
+    },
+    storm: (hour: number) => {
+      const dark = hour < 10 || hour > 15;
+      return { windMph: 4, gustMph: 6, cloudPct: dark ? 84 : 0, storm: dark };
+    },
+  };
+  let calmLeads = 0;
+  let clearTwilightLeads = 0;
+  let conditionalBackups = 0;
+  for (const [name, conditions] of Object.entries(profiles)) {
+    const freshwater_timing_hours = Array.from(
+      { length: 24 },
+      (_, hour) => ({ minute: hour * 60, airTempF: 69, ...conditions(hour) }),
+    );
+    for (let seed = 0; seed < 24; seed++) {
+      const response = runDailyPicksSurface({
+        ...request,
+        env_data: { ...request.env_data, freshwater_timing_hours },
+      }, {
+        seed: `same-hour-${seed}`,
+        variant: "A",
+        analysis: analysis({ temperatureBand: "optimal", lightLabel: "mixed" }),
+      });
+      const leads = [
+        response.picks.lure_of_the_day,
+        response.picks.fly_of_the_day,
+      ]
+        .filter((pick) => pick.is_surface);
+      const backups = [
+        response.picks.honorable_lure,
+        response.picks.honorable_fly,
+      ]
+        .filter((pick) => pick.is_surface);
+      if (name === "overlap") {
+        calmLeads += leads.length;
+        assert(
+          leads.every((pick) => /Try the .+ window/.test(pick.how_to_fish)),
+        );
+      } else if (name === "clear_twilight") {
+        clearTwilightLeads += leads.length;
+        assert(
+          leads.every((pick) =>
+            /Try the (?:5:30 AM|6 AM|7 AM|6 PM|7 PM|8 PM)/.test(
+              pick.how_to_fish,
+            )
+          ),
+        );
+      } else {
+        assertEquals(leads.length, 0);
+        if (name === "separated") conditionalBackups += backups.length;
+      }
+    }
+  }
+  assert(calmLeads > 0);
+  assert(clearTwilightLeads > 0);
+  assert(conditionalBackups > 0);
+});
