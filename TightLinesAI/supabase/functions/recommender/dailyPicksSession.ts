@@ -15,6 +15,8 @@ type SupabaseLike = {
 
 export const DAILY_PICKS_SESSION_ENGINE_VERSION =
   "recommender_daily_picks_2x2_sessionv1_poolv3" as const;
+const PREVIOUS_PRODUCTION_SESSION_ENGINE_VERSION =
+  "recommender_daily_picks_2x2_sessionv1_goalv3";
 
 export type DailyPicksRecommendationSession = {
   local_date: string;
@@ -204,6 +206,17 @@ async function readSession(
 ): Promise<SessionRow | null> {
   const exact = await readExactSession(args);
   if (exact) return exact;
+  const previousKey = {
+    ...args.key,
+    engine_version: PREVIOUS_PRODUCTION_SESSION_ENGINE_VERSION,
+  };
+  return await readSessionAcrossRouting(args) ??
+    await readSessionAcrossRouting({ ...args, key: previousKey });
+}
+
+async function readSessionAcrossRouting(
+  args: { supabase: SupabaseLike; key: SessionKey },
+): Promise<SessionRow | null> {
   let query = args.supabase.from(TABLE).select("*");
   for (const [column, value] of Object.entries(args.key)) {
     if (column !== "state_code" && column !== "region_key") {
@@ -258,13 +271,13 @@ async function upgradeSession(args: {
   >;
 }): Promise<SessionRow> {
   let row = args.row;
+  const isCurrent = (response: DailyPicksSessionResponse) =>
+    response.condition_model_version === CONDITION_MODEL_VERSION &&
+    response.selection_model_version === DAILY_PICKS_SESSION_ENGINE_VERSION;
   for (let attempt = 0; attempt < 3; attempt++) {
     if (
-      row.variant_a_response.condition_model_version ===
-        CONDITION_MODEL_VERSION &&
-      (!row.variant_b_response ||
-        row.variant_b_response.condition_model_version ===
-          CONDITION_MODEL_VERSION)
+      isCurrent(row.variant_a_response) &&
+      (!row.variant_b_response || isCurrent(row.variant_b_response))
     ) return row;
     const a = await args.generate("A", { attempt: 0 });
     const upgradedA = withSessionMetadata({
@@ -307,6 +320,10 @@ async function upgradeSession(args: {
     query = revision == null
       ? query.is("variant_a_response->>condition_model_version", null)
       : query.eq("variant_a_response->>condition_model_version", revision);
+    const selection = row.variant_a_response.selection_model_version;
+    query = selection == null
+      ? query.is("variant_a_response->>selection_model_version", null)
+      : query.eq("variant_a_response->>selection_model_version", selection);
     const { data, error } = await query.select("*").maybeSingle();
     if (error) {
       throw new Error(`daily picks session upgrade failed: ${error.message}`);

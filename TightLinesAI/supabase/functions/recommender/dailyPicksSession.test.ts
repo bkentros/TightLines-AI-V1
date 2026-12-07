@@ -9,6 +9,7 @@ import {
 import {
   DAILY_PICKS_SESSION_ENGINE_VERSION,
   dailyPicksLocationLocalMidnightIso,
+  dailyPicksSessionExists,
   type GenerateDailyPicksVariantOptions,
   resolveDailyPicksSession,
 } from "./dailyPicksSession.ts";
@@ -886,4 +887,70 @@ Deno.test("Pass 3: concurrent upgrades preserve a single session and refresh all
       CONDITION_MODEL_VERSION,
     );
   }
+});
+
+Deno.test("Former production Daily Picks sessions reopen with the current selector and keep the spent Changeup", async () => {
+  const rows = new Map<string, Record<string, unknown>>();
+  const supabase = mockClient({ dailySessions: rows });
+  const spy = generatorSpy();
+  const args = {
+    supabase,
+    userId: "selector-upgrade",
+    req: baseReq(),
+    refreshRequested: false,
+    seed: "selector-upgrade",
+    now: NOW,
+    generateVariant: spy.generate,
+  };
+  await resolveDailyPicksSession(args);
+  const spent = await resolveDailyPicksSession({
+    ...args,
+    refreshRequested: true,
+  });
+  const [currentKey, row] = [...rows.entries()][0];
+  const previousVersion = "recommender_daily_picks_2x2_sessionv1_goalv3";
+  rows.delete(currentKey);
+  rows.set(
+    currentKey.replace(DAILY_PICKS_SESSION_ENGINE_VERSION, previousVersion),
+    {
+      ...row,
+      engine_version: previousVersion,
+      variant_a_response: {
+        ...(row.variant_a_response as object),
+        selection_model_version: null,
+      },
+      variant_b_response: {
+        ...(row.variant_b_response as object),
+        selection_model_version: null,
+      },
+    },
+  );
+
+  assert(await dailyPicksSessionExists(args));
+  assertEquals(
+    await dailyPicksSessionExists({
+      ...args,
+      req: { ...args.req, recommendation_goal: "big_fish" },
+    }),
+    false,
+  );
+  spy.calls.length = 0;
+  const saved = await resolveDailyPicksSession({ ...args, viewVariant: "A" });
+  assertEquals(saved.result.recommendation_session.variant, "A");
+  assertEquals(saved.result.recommendation_session.refreshes_remaining, 0);
+  assertEquals(
+    saved.result.selection_model_version,
+    DAILY_PICKS_SESSION_ENGINE_VERSION,
+  );
+  assertEquals(saved.result.cache_expires_at, spent.result.cache_expires_at);
+  assertEquals(spy.calls.map((call) => call.variant), ["A", "B"]);
+  assertEquals(rows.size, 1);
+  spy.calls.length = 0;
+  const active = await resolveDailyPicksSession({
+    ...args,
+    refreshRequested: true,
+  });
+  assertEquals(active.result.recommendation_session.variant, "B");
+  assertEquals(active.result.recommendation_session.refreshes_remaining, 0);
+  assertEquals(spy.calls.length, 0);
 });
