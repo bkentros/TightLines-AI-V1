@@ -756,6 +756,7 @@ export async function handleRiverRunRequest(
       pushModel: run.push?.model === "direct_event_state"
         ? "direct_event_state"
         : undefined,
+      monitorThroughRunEnd: run.push?.monitorThroughRunEnd,
     });
     if (tier === "free" && freeTrialUnused) {
       const claimed = await claimFreeRiverRunTrial(
@@ -1005,6 +1006,7 @@ async function handleOwnerReviewSnapshot(
       pushModel: run.push?.model === "direct_event_state"
         ? "direct_event_state"
         : undefined,
+      monitorThroughRunEnd: run.push?.monitorThroughRunEnd,
     });
     return jsonResponse(shapeSnapshotResponse({
       ...result,
@@ -1072,11 +1074,12 @@ async function resolvePushHistoryContext(input: {
   condition: StoredConditionRefresh;
   rulesVersion: string;
   pushModel?: "direct_event_state";
+  monitorThroughRunEnd?: boolean;
 }): Promise<PushHistoryContext> {
   const window = input.dailySnapshot.runStage.window;
   const trackingStartDate = window.startDate;
   const directEventModel = input.pushModel === "direct_event_state";
-  const trackingEndDate = directEventModel
+  const trackingEndDate = directEventModel && !input.monitorThroughRunEnd
     ? window.taperingEndDate
     : window.endDate;
   const currentDate = input.dailySnapshot.localDate;

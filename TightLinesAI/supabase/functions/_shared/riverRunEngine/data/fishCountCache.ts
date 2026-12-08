@@ -17,6 +17,7 @@ import type { RiverRunFetch } from "./usgs.ts";
 import {
   fetchRiverRunFishCount,
   fetchRiverRunFishCountReport,
+  FISH_COUNT_DATA_VERSION,
   fishCountReadFromReport,
 } from "./fishCounts.ts";
 
@@ -86,6 +87,7 @@ export async function readOrRefreshFishCountSource(input: {
   }
   if (
     cached.data && !input.forceRefresh &&
+    cached.data.report.dataVersion === FISH_COUNT_DATA_VERSION &&
     isCurrentCheck(cached.data.checkedAt, now)
   ) {
     return cached.data.report;
@@ -103,6 +105,7 @@ export async function readOrRefreshFishCountSource(input: {
       fetchedAt: fetched.fetchedAt,
       fetchStatus: "failed" as const,
       failureReason: fetched.failureReason,
+      dataVersion: fetched.dataVersion,
     }
     : fetched;
   const next: StoredFishCountSourceCache = {

@@ -357,6 +357,9 @@ export type RiverRunFishCounts = {
   };
   observedThrough?: string;
   reportDate?: string;
+  reportFinal?: boolean;
+  sourceCheckedAt?: string;
+  sourceCheckFailed?: boolean;
   freshness: "fresh" | "stale" | "missing";
   preliminary: boolean;
   categoriesIncluded: string[];

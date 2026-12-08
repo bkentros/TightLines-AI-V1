@@ -229,10 +229,11 @@ const ROOT_UPSTREAM_PROXY_TREND = {
 
 function rootProxyPush(input: {
   version: string;
+  monitorThroughRunEnd?: boolean;
   profile: ActivityRules["profile"];
   temperature: Omit<PushRules["temperature"], "suitabilityLabel">;
 }): PushRules {
-  return buildDirectEventPushRules({
+  const rules = buildDirectEventPushRules({
     version: input.version,
     fishability: ROOT_UPSTREAM_PROXY_BOUNDS,
     hydraulicTrend: ROOT_UPSTREAM_PROXY_TREND,
@@ -248,6 +249,9 @@ function rootProxyPush(input: {
     sourceNotes:
       "USGS 04087240 approved daily discharge. The station is 350 feet below Horlick Dam, about 5.2 miles above the mouth, and upstream of the product endpoint below the operated Steelhead Facility. It is an upstream hydraulic proxy, not a lower-river or harbor measurement.",
   });
+  return input.monitorThroughRunEnd
+    ? { ...rules, monitorThroughRunEnd: true }
+    : rules;
 }
 
 const primitiveCapabilities: AuditedRiverRunProfile["primitiveCapabilities"] = {
@@ -535,7 +539,8 @@ export const ROOT_FALL_STEELHEAD_RUN_PROFILE: AuditedRiverRunProfile = {
       "Hidden Steelhead response candidate for a living fish already present in the Root product corridor. It scores effective light and restrained same-block precipitation, applies the 0.80 Limited-evidence scale, and has no salmon mortality ramp, taper penalty, or ending cap. It cannot infer temperature-led feeding, river response, passage, movement, abundance, catch probability, access, or safety.",
   }),
   push: rootProxyPush({
-    version: "root-fall-steelhead-upstream-proxy-direct-push-v3",
+    version: "root-fall-steelhead-upstream-proxy-direct-push-v4",
+    monitorThroughRunEnd: true,
     profile: "steelhead_feeding",
     temperature: {
       coldHoldingF: 39,
@@ -636,8 +641,7 @@ export const ROOT_FALL_BROWN_TROUT_RUN_PROFILE: AuditedRiverRunProfile = {
 
 export const ROOT_CONFIGURATION_DOCUMENT: RiverRunConfigurationDocument = {
   schemaVersion: "river-run-config-v1",
-  configVersion:
-    "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3",
+  configVersion: "2026-12-08-root-december-steelhead-push+seasonal-zone-v3",
   movementEngineVersion: [
     getMovementEngineDefinition("fall_cooling").version,
     getMovementEngineDefinition("fall_entry_cooling").version,

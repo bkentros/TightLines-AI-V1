@@ -1295,6 +1295,60 @@ Deno.test("NOAA rollout keeps authentication, release, and trial gates ahead of 
   );
 });
 
+Deno.test("Root Steelhead Push Watch spans December and hands off to winter on January 1", async () => {
+  for (
+    const [season, date, expectedEnd, expected] of [
+      ["fall", "2026-12-08", "2026-12-31", "Possible"],
+      ["fall", "2026-12-31", "2026-12-31", "Possible"],
+      ["fall", "2027-01-01", "2026-12-31", "Complete"],
+      ["winter", "2027-01-01", "2027-02-28", "Fresh flow rise"],
+    ]
+  ) {
+    const now = new Date(date + "T18:00:00Z");
+    const response = await handleRiverRunRequestBase(
+      request(
+        `/review/snapshot?riverId=root&runId=root_${season}_steelhead&presentationState=WI`,
+        { clientCapabilities: "river-run-noaa-v1" },
+      ),
+      {
+        createAdminClient: () =>
+          new MockClient({ email: "brandonkentros@icloud.com" }),
+        now,
+        weatherSnapshot: {},
+        gaugeObservations: [],
+        fetchFn: (input) => {
+          const url = new URL(String(input));
+          if (url.pathname.startsWith("/nwps/")) {
+            const reachId = url.pathname.split("/").at(-2)!;
+            return Promise.resolve(
+              noaaAnalysisResponse(
+                reachId,
+                now,
+                (hoursAgo) => hoursAgo < 8 ? 2_000 : 100,
+              ),
+            );
+          }
+          return Promise.resolve(new Response(null, { status: 503 }));
+        },
+      },
+    );
+    assertEquals(response.status, 200);
+    const body = await json(response);
+    assertEquals(body.modeledConditions.push.label, expected);
+    assertEquals(
+      body.modeledConditions.pushHistory.trackingEndDate,
+      expectedEnd,
+    );
+    if (season === "fall") {
+      assertEquals(body.pushHistory.trackingEndDate, expectedEnd);
+      assertEquals(
+        body.push.reasonCodes.includes("push_tracking_complete"),
+        expected === "Complete",
+      );
+    }
+  }
+});
+
 Deno.test("owner-review catalog retains publicly released Midwest rivers for older clients", async () => {
   const response = await handleRiverRunRequestBase(
     request("/review/rivers"),

@@ -405,7 +405,27 @@ assert.match(
 );
 assert.match(
   riverRunScreen,
-  /OFFICIAL FACILITY REPORT[\s\S]*?PRELIMINARY · SOURCE MAY REVISE[\s\S]*?No\s+value is inferred[\s\S]*?OPEN OFFICIAL SOURCE/,
+  /const returnToRiverSelection = useCallback\(\(\) => \{\s*hapticSelection\(\);\s*clearReport\(\);\s*setWizardStep\(4\);/,
+  "Leaving a report returns to its river list with the current selection",
+);
+assert.match(
+  riverRunScreen,
+  /const returnHome[\s\S]*?setWizardStep\(1\);\s*setSelectedState\(null\);\s*setSelectedSeason\(null\);\s*setSelectedSpecies\(null\);\s*setSelectedRiverId\(null\);[\s\S]*?router\.dismissTo\("\/\(tabs\)"\);/,
+  "Home discards the report and resets the wizard to State",
+);
+assert.match(
+  riverRunScreen,
+  /const handleBack[\s\S]*?screenState === "result"[\s\S]*?returnToRiverSelection\(\)[\s\S]*?setWizardStep\(\(current\) => \(current - 1\) as WizardStep\)/,
+  "Back moves from report to river, then species, season, and state",
+);
+assert.match(
+  riverRunScreen,
+  /onBack=\{handleBack\}[\s\S]*?backLabel=\{screenState === "result" \? "RIVERS" : "BACK"\}[\s\S]*?<HeaderHomeButton onPress=\{returnHome\}/,
+  "The report header exposes separate Rivers and Home actions",
+);
+assert.match(
+  riverRunScreen,
+  /OFFICIAL FACILITY REPORT[\s\S]*?PRELIMINARY · SOURCE MAY REVISE[\s\S]*?no current numerical count for this species[\s\S]*?Source checked[\s\S]*?OPEN OFFICIAL SOURCE/,
   "Fish Counts must preserve facility provenance, revision status, fail-closed copy, and an official-source link",
 );
 assert.match(

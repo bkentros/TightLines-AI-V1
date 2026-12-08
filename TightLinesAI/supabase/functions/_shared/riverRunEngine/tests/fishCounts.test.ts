@@ -89,7 +89,8 @@ Deno.test("WDFW parser aggregates facility origin rows without dispositions", ()
     reportUrl: "https://wdfw.wa.gov/example.pdf",
     pageTexts: [
       "Adult Total Fall Chinook Jack Total Surplus On Hand Jacks " +
-      "SOOS CREEK HATCHERY Big Soos Creek- H - - - - - - 09/04/26 820 75 - 800 70 " +
+      "SOOS CREEK HATCHERY Big Soos Creek- H - - - - - - 09/04/26 820 75 - 800 70 Thursday, September 10, 2026",
+      "Adult Total Fall Chinook Jack Total Surplus On Hand Jacks " +
       "SOOS CREEK HATCHERY Big Soos Creek- W - - - - - - 09/05/26 205 50 - 190 40 " +
       "VOIGHTS CR HATCHERY Puyallup River- H - - - - - - 09/05/26 350 25 - 300 20 Thursday, September 10, 2026",
     ],
@@ -157,6 +158,8 @@ Deno.test("ODFW Winchester parser uses the current-season through-total and neve
     text: `
       WINCHESTER DAM COUNTING STATION - NORTH UMPQUA RIVER
       Fish Counts through Sept. 26, 2026
+      CUTTHROAT
+      2026-27 July 20 - Sept. 26, 2026 3 116 Strata Estimate
       COHO Jack count = 42
       2026-27 July 20 - Sept. 26, 2026 185 820 6,000 13.7%
     `,
@@ -251,6 +254,28 @@ Deno.test("Tacoma Power parser counts recoveries but ignores transported/recycle
   assertEquals(chinook.reportDate, "2026-08-24");
   assertEquals(coho.adultTotal, 0);
   assertEquals(coho.jackTotal, 1);
+});
+
+Deno.test("Tacoma Power reads the newest report accordion and undivided Steelhead totals", () => {
+  const source = COWLITZ_RIVER_PROFILE.fishCountSources![0];
+  const html = `<h2>Weekly Fish Report</h2><dl>
+    <dt><button>November 30, 2026</button></dt>
+    <dd><p>Last week, Tacoma Power employees recovered four Coho adults over five days of operations.</p></dd>
+    <dt><button>December 7, 2026</button></dt>
+    <dd><p>Last week, Tacoma Power employees recovered 29 Coho adults,
+    4 Coho jacks, 47 Summer-run Steelhead and two Fall Chinook adults over five days of operations at the Cowlitz Salmon Hatchery separator.</p></dd>
+  </dl>`;
+  const coho = parseTacomaPowerCount({ source, species: "coho_salmon", html });
+  assertEquals(coho.reportDate, "2026-12-07");
+  assertEquals(coho.observedTotal, 33);
+  const steelhead = parseTacomaPowerCount({
+    source,
+    species: "steelhead",
+    html,
+  });
+  assertEquals(steelhead.observedTotal, 47);
+  assertEquals(steelhead.adultTotal, null);
+  assertEquals(steelhead.jackTotal, null);
 });
 
 Deno.test("one source fetch produces the complete multi-species report", async () => {

@@ -156,11 +156,14 @@ export function buildConditionRefresh(input: {
   const trackingStartDate = input.dailySnapshot.runStage.window.startDate;
   const trackingEndDate = input.dailySnapshot.runStage.window.endDate;
   const directEventTracking = input.pushRules?.model === "direct_event_state";
+  const monitorEnding = input.pushRules?.monitorThroughRunEnd === true &&
+    input.dailySnapshot.runStage.stage === "ending" &&
+    compareLocalDates(input.localDate, trackingEndDate) <= 0;
   const trackingState = directEventTracking
     ? input.dailySnapshot.runStage.stage === "beginning" ||
         input.dailySnapshot.runStage.stage === "building" ||
         input.dailySnapshot.runStage.stage === "peak" ||
-        input.dailySnapshot.runStage.stage === "tapering"
+        input.dailySnapshot.runStage.stage === "tapering" || monitorEnding
       ? "active"
       : input.dailySnapshot.runStage.stage === "ending" ||
           input.dailySnapshot.runStage.stage === "post_run"

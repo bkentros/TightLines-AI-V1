@@ -58,7 +58,9 @@ export async function readNoaaModeledConditions(input: {
   const { run, now, localDate, fetchFn = fetch } = input;
   const window = resolveActiveRunWindow(run, localDate);
   const holding = run.runType === "holding";
-  const endDate = holding ? window.endDate : window.taperingEndDate;
+  const endDate = holding || run.push?.monitorThroughRunEnd
+    ? window.endDate
+    : window.taperingEndDate;
   const monitoring = localDate >= window.startDate && localDate <= endDate;
   const localParts = new Intl.DateTimeFormat("en-CA", {
     timeZone: input.timezone,

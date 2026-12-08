@@ -9,6 +9,7 @@ import {
   Alert,
   Animated,
   AppState,
+  BackHandler,
   Easing,
   Image,
   Linking,
@@ -420,7 +421,7 @@ export default function RiverRunScreen() {
           setSnapshot(null);
           setSnapshotError(null);
           setScreenState("setup");
-          setWizardStep(1);
+          setWizardStep(4);
           setShowSubscribePrompt(true);
           if (user?.id) void fetchProfile(user.id);
           return;
@@ -495,26 +496,55 @@ export default function RiverRunScreen() {
     }, [loadSnapshot, refreshNoaaInForeground, screenState]),
   );
 
-  const returnToSetup = useCallback(() => {
-    hapticSelection();
+  const clearReport = useCallback(() => {
     snapshotRequestRef.current++;
+    setSnapshot(null);
     setSnapshotError(null);
+    setLoadingSnapshot(false);
     setScreenState("setup");
-    setWizardStep(1);
   }, []);
+
+  const returnToRiverSelection = useCallback(() => {
+    hapticSelection();
+    clearReport();
+    setWizardStep(4);
+  }, [clearReport]);
+
+  const returnHome = useCallback(() => {
+    hapticSelection();
+    clearReport();
+    setWizardStep(1);
+    setSelectedState(null);
+    setSelectedSeason(null);
+    setSelectedSpecies(null);
+    setSelectedRiverId(null);
+    setShowSubscribePrompt(false);
+    router.dismissTo("/(tabs)");
+  }, [clearReport, router]);
 
   const handleBack = useCallback(() => {
     if (screenState === "result") {
-      returnToSetup();
+      returnToRiverSelection();
       return;
     }
     if (wizardStep === 1) {
-      router.back();
+      if (router.canGoBack()) router.back();
+      else returnHome();
       return;
     }
     hapticSelection();
     setWizardStep((current) => (current - 1) as WizardStep);
-  }, [returnToSetup, router, screenState, wizardStep]);
+  }, [returnHome, returnToRiverSelection, router, screenState, wizardStep]);
+
+  useFocusEffect(
+    useCallback(() => {
+      const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+        handleBack();
+        return true;
+      });
+      return () => subscription.remove();
+    }, [handleBack]),
+  );
 
   const currentChoices = wizardStep === 1
     ? stateChoices
@@ -701,9 +731,9 @@ export default function RiverRunScreen() {
           : "FINFINDR"}
         title={navTitle}
         onBack={handleBack}
-        backLabel={screenState === "result" ? "SETUP" : "BACK"}
+        backLabel={screenState === "result" ? "RIVERS" : "BACK"}
         right={screenState === "result"
-          ? <HeaderEditButton onPress={returnToSetup} />
+          ? <HeaderHomeButton onPress={returnHome} />
           : undefined}
       />
 
@@ -854,8 +884,8 @@ export default function RiverRunScreen() {
                     icon="water-outline"
                     title="No current read"
                     body="FinFindr could not find a completed River Migration snapshot for this selection."
-                    actionLabel="BACK TO SETUP"
-                    onAction={returnToSetup}
+                    actionLabel="BACK TO RIVERS"
+                    onAction={returnToRiverSelection}
                   />
                 )}
             </ScrollView>
@@ -881,8 +911,20 @@ function FishCountsCard({
   const [open, setOpen] = useState(false);
   const available = counts.status === "available";
   const stale = counts.status === "stale";
+  const hasCount = counts.observedTotal != null && (available || stale);
+  const statusLabel = counts.sourceCheckFailed
+    ? "UPDATE DELAYED"
+    : !hasCount
+    ? "NO COUNT"
+    : counts.reportFinal
+    ? "FINAL REPORT"
+    : stale
+    ? "LAST PUBLISHED"
+    : "LATEST";
   const periodLabel = counts.period === "weekly"
     ? "LAST REPORTED WEEK"
+    : counts.reportFinal
+    ? "SEASON TOTAL"
     : "SEASON TO DATE";
   const dateLabel = counts.observedThrough
     ? new Date(`${counts.observedThrough}T12:00:00`).toLocaleDateString(
@@ -896,11 +938,19 @@ function FishCountsCard({
       { month: "short", day: "numeric", year: "numeric" },
     )
     : null;
-  const collapsedSummary = available || stale
-    ? `${(counts.observedTotal ?? 0).toLocaleString()} reported${
+  const collapsedSummary = hasCount
+    ? `${counts.observedTotal?.toLocaleString()} reported${
       dateLabel ? ` · observed through ${dateLabel}` : ""
     }`
+    : counts.sourceCheckFailed
+    ? "The latest agency report could not be verified"
     : "No current numerical report for this species";
+  const checkedLabel = counts.sourceCheckedAt
+    ? new Date(counts.sourceCheckedAt).toLocaleString(
+      undefined,
+      { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" },
+    )
+    : null;
   return (
     <View
       style={styles.fishCountsCard}
@@ -942,7 +992,7 @@ function FishCountsCard({
           ]}
         >
           <Text style={styles.fishCountsStatusText}>
-            {available ? "CURRENT" : stale ? "STALE" : "NO COUNT"}
+            {statusLabel}
           </Text>
         </View>
         <Ionicons
@@ -958,14 +1008,14 @@ function FishCountsCard({
             <Text style={styles.fishCountsEyebrow}>
               OFFICIAL FACILITY REPORT
             </Text>
-            {available || stale
+            {hasCount
               ? (
                 <View style={styles.fishCountsBody}>
                   <View style={styles.fishCountsTotalRow}>
                     <View>
                       <Text style={styles.fishCountsPeriod}>{periodLabel}</Text>
                       <Text style={styles.fishCountsTotal}>
-                        {(counts.observedTotal ?? 0).toLocaleString()}
+                        {counts.observedTotal?.toLocaleString()}
                       </Text>
                       <Text style={styles.fishCountsDate}>
                         {reportDateLabel
@@ -981,22 +1031,30 @@ function FishCountsCard({
                     {counts.adultTotal != null || counts.jackTotal != null
                       ? (
                         <View style={styles.fishCountsBreakdown}>
-                          <View style={styles.fishCountsBreakdownItem}>
-                            <Text style={styles.fishCountsBreakdownValue}>
-                              {(counts.adultTotal ?? 0).toLocaleString()}
-                            </Text>
-                            <Text style={styles.fishCountsBreakdownLabel}>
-                              ADULTS
-                            </Text>
-                          </View>
-                          <View style={styles.fishCountsBreakdownItem}>
-                            <Text style={styles.fishCountsBreakdownValue}>
-                              {(counts.jackTotal ?? 0).toLocaleString()}
-                            </Text>
-                            <Text style={styles.fishCountsBreakdownLabel}>
-                              JACKS
-                            </Text>
-                          </View>
+                          {counts.adultTotal != null
+                            ? (
+                              <View style={styles.fishCountsBreakdownItem}>
+                                <Text style={styles.fishCountsBreakdownValue}>
+                                  {counts.adultTotal.toLocaleString()}
+                                </Text>
+                                <Text style={styles.fishCountsBreakdownLabel}>
+                                  ADULTS
+                                </Text>
+                              </View>
+                            )
+                            : null}
+                          {counts.jackTotal != null
+                            ? (
+                              <View style={styles.fishCountsBreakdownItem}>
+                                <Text style={styles.fishCountsBreakdownValue}>
+                                  {counts.jackTotal.toLocaleString()}
+                                </Text>
+                                <Text style={styles.fishCountsBreakdownLabel}>
+                                  JACKS
+                                </Text>
+                              </View>
+                            )
+                            : null}
                         </View>
                       )
                       : null}
@@ -1041,13 +1099,20 @@ function FishCountsCard({
                     color={paper.dashboardMuted}
                   />
                   <Text style={styles.fishCountsUnavailableText}>
-                    The official source has no current numerical row for this
-                    species, or the latest report could not be verified. No
-                    value is inferred.
+                    {counts.sourceCheckFailed
+                      ? "The latest agency report could not be verified."
+                      : "The agency has no current numerical count for this species."}
                   </Text>
                 </View>
               )}
 
+            {checkedLabel
+              ? (
+                <Text style={styles.fishCountsDate}>
+                  Source checked {checkedLabel}
+                </Text>
+              )
+              : null}
             <Text style={styles.fishCountsLimitation}>{counts.limitation}</Text>
             <Pressable
               style={(
@@ -1072,20 +1137,20 @@ function FishCountsCard({
   );
 }
 
-function HeaderEditButton({ onPress }: { onPress: () => void }) {
+function HeaderHomeButton({ onPress }: { onPress: () => void }) {
   return (
     <Pressable
       style={({ pressed }) => [
-        styles.headerEdit,
+        styles.headerHome,
         pressed && { opacity: 0.72 },
       ]}
       onPress={onPress}
       hitSlop={10}
       accessibilityRole="button"
-      accessibilityLabel="Edit River Migration selection"
+      accessibilityLabel="Return to FinFindr home"
     >
-      <Ionicons name="options-outline" size={13} color="#FFFFFF" />
-      <Text style={styles.headerEditText}>EDIT</Text>
+      <Ionicons name="home-outline" size={13} color="#FFFFFF" />
+      <Text style={styles.headerHomeText}>HOME</Text>
     </Pressable>
   );
 }
@@ -4265,7 +4330,7 @@ const styles = StyleSheet.create({
     paddingBottom: 72,
     gap: 16,
   },
-  headerEdit: {
+  headerHome: {
     minHeight: 30,
     flexDirection: "row",
     alignItems: "center",
@@ -4276,7 +4341,7 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.16)",
     backgroundColor: "rgba(255,255,255,0.08)",
   },
-  headerEditText: {
+  headerHomeText: {
     fontFamily: paperFonts.bodyBold,
     fontSize: 9,
     letterSpacing: 1.6,

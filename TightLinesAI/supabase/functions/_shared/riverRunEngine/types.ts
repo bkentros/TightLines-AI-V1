@@ -468,6 +468,9 @@ export type RiverRunFishCountRead = {
   };
   observedThrough?: string;
   reportDate?: string;
+  reportFinal?: boolean;
+  sourceCheckedAt?: string;
+  sourceCheckFailed?: boolean;
   freshness: "fresh" | "stale" | "missing";
   preliminary: boolean;
   categoriesIncluded: string[];
@@ -909,6 +912,8 @@ export type SpeciesBiologyProfile = {
 
 export type PushRules = {
   version: string;
+  /** Monitor the ending phase when the fall report hands off directly to winter holding. */
+  monitorThroughRunEnd?: boolean;
   /** Legacy runs retain the weighted rain/flow/temperature model by default. */
   model?: "legacy_weighted" | "direct_event_state";
   /**

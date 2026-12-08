@@ -8,7 +8,7 @@ import type {
 } from "../types.ts";
 import type { RiverRunFetch } from "./usgs.ts";
 
-const DATA_VERSION = "river-run-fish-counts-v2";
+export const FISH_COUNT_DATA_VERSION = "river-run-fish-counts-v3";
 const WDFW_REPORTS_URL =
   "https://wdfw.wa.gov/fishing/management/hatcheries/escapement";
 const TABLEAU_REFRESH_QUERY = "?:showVizHome=no&:refresh=yes";
@@ -96,7 +96,7 @@ export async function fetchRiverRunFishCountReport(input: {
         : "parser_changed"
       : undefined,
     reads,
-    dataVersion: DATA_VERSION,
+    dataVersion: FISH_COUNT_DATA_VERSION,
   };
 }
 
@@ -109,9 +109,16 @@ export function fishCountReadFromReport(
   const read = report.reads[species] ??
     unavailable(source, species, "not_reported");
   const resolved = resolveFishCountFreshness(read, source, now);
-  return report.fetchStatus === "failed" && resolved.status === "available"
-    ? { ...resolved, status: "stale", freshness: "stale" }
-    : resolved;
+  const sourceCheckFailed = report.fetchStatus === "failed" ||
+    resolved.unavailableReason === "provider_failed" ||
+    resolved.unavailableReason === "parser_changed";
+  return {
+    ...(sourceCheckFailed && resolved.status === "available"
+      ? { ...resolved, status: "stale" as const, freshness: "stale" as const }
+      : resolved),
+    sourceCheckedAt: report.fetchedAt,
+    sourceCheckFailed,
+  };
 }
 
 async function fetchCountFromSource(
@@ -190,6 +197,7 @@ async function reportIdentity(
         read?.preliminary,
         read?.categoriesIncluded,
         read?.sourceUrl,
+        ...(read?.reportFinal ? [true] : []),
       ],
     ),
   );
@@ -417,7 +425,8 @@ export function parseOdfwWinchesterCohoCount(input: {
       input.reportUrl,
     );
   }
-  if (!/\bCOHO\b/i.test(normalized)) {
+  const cohoHeader = normalized.match(/\bCOHO\s+Jack count\s*=\s*([\d,]+)/i);
+  if (cohoHeader?.index == null) {
     return unavailable(
       input.source,
       "coho_salmon",
@@ -425,16 +434,20 @@ export function parseOdfwWinchesterCohoCount(input: {
       input.reportUrl,
     );
   }
+  const cohoRows = normalized.slice(cohoHeader.index + cohoHeader[0].length)
+    .split(
+      /\b(?:WINTER STEELHEAD|SUMMER STEELHEAD|SPRING CHINOOK|FALL CHINOOK|CUTTHROAT|Please note)\b/i,
+      1,
+    )[0];
   const seasonPattern = escapeRegex(input.season).replace("-", "[-–]");
-  const row = normalized.match(
+  const row = cohoRows.match(
     new RegExp(
       `${seasonPattern}\\s+[A-Z][a-z]{2,8}\\.?\\s+\\d{1,2}\\s*[-–]\\s*[A-Z][a-z]{2,8}\\.?\\s+\\d{1,2},?\\s+\\d{4}\\*?\\s+([\\d,]+)\\s+([\\d,]+)(?:\\s+(Final))?`,
       "i",
     ),
   );
-  const jackToken = normalized.match(/COHO\s+Jack count\s*=\s*([\d,]+)/i)?.[1];
   const total = countToken(row?.[2]);
-  const jacks = countToken(jackToken);
+  const jacks = countToken(cohoHeader[1]);
   if (total == null || jacks == null) {
     return unavailable(
       input.source,
@@ -461,6 +474,7 @@ export function parseOdfwWinchesterCohoCount(input: {
     reportDate: observedThrough,
     freshness: "fresh",
     preliminary: !row?.[3],
+    reportFinal: !!row?.[3],
     categoriesIncluded: [
       "classified coho ladder passage through the report date",
       "jacks reported separately but already included in the ODFW total",
@@ -506,6 +520,7 @@ export function parseOdfwWinchesterHistoricalCohoCount(input: {
     reportDate: observedThrough,
     freshness: "fresh",
     preliminary: false,
+    reportFinal: true,
     categoriesIncluded: [
       "final classified coho ladder passage",
       "wild and hatchery-origin totals exactly as published by ODFW",
@@ -556,13 +571,13 @@ export function parseWdfwFacilityCount(input: {
   reportUrl: string;
 }): RiverRunFishCountRead {
   const heading = input.species === "chinook_salmon" ? "Fall Chinook" : "Coho";
-  const page = input.pageTexts.find((text) =>
+  const pages = input.pageTexts.filter((text) =>
     new RegExp(
       `Adult Total\\s+${heading.replace(" ", "\\s+")}\\s+Jack Total`,
       "i",
     ).test(text)
   );
-  if (!page) {
+  if (!pages.length) {
     return unavailable(
       input.source,
       input.species,
@@ -574,13 +589,13 @@ export function parseWdfwFacilityCount(input: {
     input.source.reportFacilityName ?? input.source.facilityName.toUpperCase(),
   );
   const facilityBoundary =
-    "(?=[A-Z][A-Z0-9 .&'/-]{2,}(?:HATCHERY|WEIR|TRAP|PONDS|FACILITY)\\s|(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),|$)";
-  const rows = [...page.matchAll(
+    "(?=[A-Z][A-Z.&'/-]*(?: [A-Z][A-Z.&'/-]*)* (?:HATCHERY|WEIR|TRAP|PONDS|FACILITY)\\s|(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),|$)";
+  const rows = pages.flatMap((page) => [...page.matchAll(
     new RegExp(
-      `${facility}\\s+(.+?)\\s+(\\d{2}\\/\\d{2}\\/\\d{2})\\s+(.+?)${facilityBoundary}`,
-      "gi",
+      `${facility}\\s+(?:(?!${facilityBoundary}).)+?\\s+(\\d{2}\\/\\d{2}\\/\\d{2})\\s+(.+?)${facilityBoundary}`,
+      "g",
     ),
-  )];
+  )]);
   if (!rows.length) {
     return unavailable(
       input.source,
@@ -594,14 +609,14 @@ export function parseWdfwFacilityCount(input: {
   let numericRows = 0;
   const dates: string[] = [];
   for (const row of rows) {
-    const values = row[3].trim().split(/\s+/);
+    const values = row[2].trim().split(/\s+/);
     const adult = countToken(values[0]);
     const jack = countToken(values[1]);
     if (adult == null && jack == null) continue;
     adults += adult ?? 0;
     jacks += jack ?? 0;
     numericRows++;
-    const date = shortDate(row[2]);
+    const date = shortDate(row[1]);
     if (date) dates.push(date);
   }
   if (!numericRows) {
@@ -634,7 +649,10 @@ async function fetchTacomaPowerCount(
   fetchFn: RiverRunFetch,
 ): Promise<RiverRunFishCountRead> {
   const response = await fetchFn(source.sourceUrl, PROVIDER_REQUEST_INIT);
-  const html = response.ok && response.text ? await response.text() : "";
+  if (!response.ok || !response.text) {
+    return unavailable(source, species, "provider_failed");
+  }
+  const html = await response.text();
   return parseTacomaPowerCount({ source, species, html });
 }
 
@@ -646,12 +664,22 @@ export function parseTacomaPowerCount(input: {
   const reportDateFromMarkup = input.html.match(
     /<p>\s*(?:<strong>)?Cowlitz Fish Report(?:<\/strong>)?\s*<\/p>\s*<p>\s*([A-Z][a-z]+ \d{1,2}, \d{4})\s*<\/p>/i,
   )?.[1];
-  const text = decodeHtml(input.html).replace(/<[^>]+>/g, " ").replace(
-    /\s+/g,
-    " ",
+  const weeklyReport = input.html.match(
+    /<h2[^>]*>\s*Weekly Fish Report\s*<\/h2>\s*<dl[^>]*>([\s\S]*?)<\/dl>/i,
+  )?.[1];
+  const panels = [...(weeklyReport ?? "").matchAll(
+    /<button[^>]*>([\s\S]*?)<\/button>\s*<\/dt>\s*<dd[^>]*>([\s\S]*?)<\/dd>/gi,
+  )].flatMap((panel) => {
+    const date = longDate(htmlText(panel[1]));
+    return date ? [{ date, text: htmlText(panel[2]) }] : [];
+  });
+  const latest = panels.toSorted((a, b) => b.date.localeCompare(a.date))[0];
+  const text = latest?.text ?? htmlText(input.html);
+  const reportDate = latest?.date ?? longDate(
+    reportDateFromMarkup ??
+      text.match(/Cowlitz Fish Report\s+([A-Z][a-z]+ \d{1,2}, \d{4})/)?.[1] ??
+      "",
   );
-  const reportDate = reportDateFromMarkup ??
-    text.match(/Cowlitz Fish Report\s+([A-Z][a-z]+ \d{1,2}, \d{4})/)?.[1];
   const sentence = text.match(
     /Last week, Tacoma Power employees recovered (.+?) over (\w+|\d+) days? of operations/i,
   )?.[0] ?? "";
@@ -663,32 +691,34 @@ export function parseTacomaPowerCount(input: {
     : input.species === "coho_salmon"
     ? "Coho"
     : "(?:Summer-run|Winter-run) Steelhead";
-  const values = { adult: 0, jack: 0 };
+  const values = { adult: 0, jack: 0, unclassified: 0 };
   let found = false;
   const pattern = new RegExp(
-    `([\\d,]+|${NUMBER_WORDS})\\s+${label}\\s+(adults?|jacks?)`,
+    `([\\d,]+|${NUMBER_WORDS})\\s+${label}(?:\\s+(adults?|jacks?))?(?=\\s*(?:,|and\\b|over\\b|$))`,
     "gi",
   );
   for (const match of sentence.matchAll(pattern)) {
     const value = numberValue(match[1]);
     if (value == null) continue;
-    found = true;
-    if (/jack/i.test(match[2])) values.jack += value;
+    if (match[2] == null) {
+      if (input.species !== "steelhead") continue;
+      values.unclassified += value;
+    } else if (/jack/i.test(match[2])) values.jack += value;
     else values.adult += value;
+    found = true;
   }
   if (!found) return unavailable(input.source, input.species, "not_reported");
-  const date = longDate(reportDate);
   const daysMatch = sentence.match(/over (\w+|\d+) days? of operations/i)?.[1];
   return baseRead(input.source, input.species, {
     status: "available",
     period: "weekly",
-    adultTotal: values.adult,
-    jackTotal: values.jack,
-    observedTotal: values.adult + values.jack,
-    observedThrough: date ?? undefined,
-    reportDate: date ?? undefined,
+    adultTotal: values.unclassified ? null : values.adult,
+    jackTotal: values.unclassified ? null : values.jack,
+    observedTotal: values.adult + values.jack + values.unclassified,
+    observedThrough: reportDate,
+    reportDate,
     freshness: "fresh",
-    categoriesIncluded: ["weekly adults and jacks recovered at the separator"],
+    categoriesIncluded: ["weekly recoveries reported at the separator"],
     operatingDays: daysMatch ? numberValue(daysMatch) ?? undefined : undefined,
     sourceUrl: input.source.sourceUrl,
   });
@@ -828,6 +858,9 @@ export function parseWisconsinRootCount(input: {
     observedTotal: total,
     observedThrough: reportDate,
     reportDate,
+    reportFinal:
+      /final fish processing day was|was our final processing day for the fall season/i
+        .test(htmlText(input.html)),
     freshness: "fresh",
     categoriesIncluded: [
       "total fish captured at the operated Steelhead Facility",
@@ -887,7 +920,11 @@ export function parseWisconsinBesadnyCount(input: {
     adultTotal: null,
     jackTotal: null,
     observedTotal: total,
-    observedThrough: reportDate,
+    observedThrough: longDate(
+      htmlText(table).match(
+        /Totals as of\s+([A-Z][a-z]{2,8}\.?\s+\d{1,2},?\s+\d{4})/i,
+      )?.[1] ?? "",
+    ) ?? reportDate,
     reportDate,
     freshness: "fresh",
     categoriesIncluded: [
@@ -975,6 +1012,7 @@ export function parseWisconsinBruleCount(input: {
     observedTotal: values[index]!,
     observedThrough: `${input.seasonYear}-11-30`,
     reportDate,
+    reportFinal: true,
     freshness: "fresh",
     categoriesIncluded: [
       "fall fishway video observations identified to species",
@@ -1043,7 +1081,7 @@ function baseRead(
     attribution: source.attribution,
     representedReach: source.representedReach,
     limitation: source.limitation,
-    dataVersion: DATA_VERSION,
+    dataVersion: FISH_COUNT_DATA_VERSION,
     ...values,
   };
 }
