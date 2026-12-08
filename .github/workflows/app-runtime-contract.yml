@@ -4,18 +4,34 @@ on:
   pull_request:
     paths:
       - "TightLinesAI/app/(tabs)/index.tsx"
+      - "TightLinesAI/app/recommender.tsx"
       - "TightLinesAI/lib/forecastScores.ts"
       - "TightLinesAI/lib/forecastSnapshot.ts"
+      - "TightLinesAI/lib/recommender*.ts"
+      - "TightLinesAI/supabase/functions/forecast-scores/**"
+      - "TightLinesAI/supabase/functions/recommender/**"
+      - "TightLinesAI/supabase/functions/_shared/conditionModelVersion.ts"
       - "TightLinesAI/supabase/functions/_shared/forecastHorizon.ts"
+      - "TightLinesAI/supabase/functions/_shared/forecastHorizon.test.ts"
+      - "TightLinesAI/supabase/functions/_shared/howFishingEngine/**"
+      - "TightLinesAI/supabase/functions/_shared/recommenderEngine/**"
       - "TightLinesAI/scripts/forecast-horizon-runtime-export.test.mjs"
       - ".github/workflows/app-runtime-contract.yml"
   push:
-    branches: [main]
+    branches: [main, maintenance/finfindr-sdk57-security]
     paths:
       - "TightLinesAI/app/(tabs)/index.tsx"
+      - "TightLinesAI/app/recommender.tsx"
       - "TightLinesAI/lib/forecastScores.ts"
       - "TightLinesAI/lib/forecastSnapshot.ts"
+      - "TightLinesAI/lib/recommender*.ts"
+      - "TightLinesAI/supabase/functions/forecast-scores/**"
+      - "TightLinesAI/supabase/functions/recommender/**"
+      - "TightLinesAI/supabase/functions/_shared/conditionModelVersion.ts"
       - "TightLinesAI/supabase/functions/_shared/forecastHorizon.ts"
+      - "TightLinesAI/supabase/functions/_shared/forecastHorizon.test.ts"
+      - "TightLinesAI/supabase/functions/_shared/howFishingEngine/**"
+      - "TightLinesAI/supabase/functions/_shared/recommenderEngine/**"
       - "TightLinesAI/scripts/forecast-horizon-runtime-export.test.mjs"
       - ".github/workflows/app-runtime-contract.yml"
 
@@ -34,3 +50,19 @@ jobs:
       - name: Verify Home forecast runtime export
         working-directory: TightLinesAI
         run: node --test scripts/forecast-horizon-runtime-export.test.mjs
+
+  daily-picks-compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Verify installed app and current Daily Picks contracts
+        working-directory: TightLinesAI
+        run: >-
+          deno test --no-lock --no-check --allow-read --allow-env
+          supabase/functions/recommender/index.test.ts
+          supabase/functions/recommender/dailyPicksSession.test.ts
+          supabase/functions/_shared/forecastHorizon.test.ts
