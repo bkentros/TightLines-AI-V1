@@ -1193,3 +1193,74 @@ Deno.test("Topwater leads require calm and low light in the same usable hour", (
   assert(clearTwilightLeads > 0);
   assert(conditionalBackups > 0);
 });
+
+Deno.test("Clear and murky largemouth plans respond to visibility for both goals", () => {
+  const request = baseReq({
+    location: {
+      latitude: 43.705,
+      longitude: -85.49,
+      state_code: "MI",
+      region_key: "great_lakes_upper_midwest",
+      local_date: "2026-12-08",
+      local_timezone: "America/Detroit",
+      month: 12,
+    },
+    env_data: {
+      wind_speed_mph: 7,
+      daily_mean_air_temp_f: 40,
+      daily_low_air_temp_f: 34,
+      daily_high_air_temp_f: 47,
+      prior_day_mean_air_temp_f: 41,
+      day_minus_2_mean_air_temp_f: 40,
+    },
+  });
+  const shared = analysis({
+    temperatureBand: "very_cold",
+    lightLabel: "mixed",
+  });
+  for (const recommendation_goal of ["all_purpose", "big_fish"] as const) {
+    let matchingLineups = 0;
+    for (let sample = 0; sample < 24; sample++) {
+      const poolSeed = `winter-largemouth-visibility-${sample}`;
+      const clearAndMurky = (["clear", "dirty"] as const).map(
+        (water_clarity) => {
+          const configured = { ...request, water_clarity, recommendation_goal };
+          const first = runDailyPicksSurface(configured, {
+            seed: `${poolSeed}|A`,
+            poolSeed,
+            variant: "A",
+            analysis: shared,
+          });
+          const changeup = runDailyPicksSurface(configured, {
+            seed: `${poolSeed}|B`,
+            poolSeed,
+            variant: "B",
+            analysis: shared,
+            avoidLureIds: first.diagnostics.selected_lure_ids,
+            avoidFlyIds: first.diagnostics.selected_fly_ids,
+          });
+          assertEquals(first.water_clarity, water_clarity);
+          assert(
+            allPickIds(changeup).every((id) => !allPickIds(first).includes(id)),
+          );
+          assert(
+            [...allPicks(first), ...allPicks(changeup)].every((pick) =>
+              !pick.is_surface
+            ),
+          );
+          assert(
+            profileFor(first.picks.lure_of_the_day.id).clarity_strengths
+              .includes(water_clarity),
+          );
+          return [
+            ...first.diagnostics.selected_lure_ids,
+            ...changeup.diagnostics.selected_lure_ids,
+          ]
+            .sort().join("|");
+        },
+      );
+      matchingLineups += Number(clearAndMurky[0] === clearAndMurky[1]);
+    }
+    assert(matchingLineups <= 1);
+  }
+});

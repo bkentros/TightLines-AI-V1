@@ -521,7 +521,28 @@ function preference(args: {
       }
     }
   }
-  if (unit(`${key}|clarity`) < (dirty ? 0.82 : 0.64)) {
+  if (
+    scenario.species === "largemouth_bass" &&
+    scenario.water_clarity !== "stained"
+  ) {
+    // The available tactics have already been narrowed by season, weather and
+    // goal. Within that set, give visibility a direct effect before drawing.
+    suited = narrow(suited, clarityFit);
+    const presentation = scenario.water_clarity === "dirty"
+      ? "dirty_vibration"
+      : "clear_subtle";
+    if (
+      (scenario.water_clarity === "dirty" || weather.windSearch < 0.55) &&
+      unit(`${key}|clarity-presentation`) < (backup ? 0.46 : 0.72)
+    ) {
+      suited = prefer(
+        suited,
+        ({ profile }) => profile.condition_tags.includes(presentation),
+        0.55,
+        "visibility",
+      );
+    }
+  } else if (unit(`${key}|clarity`) < (dirty ? 0.82 : 0.64)) {
     suited = prefer(suited, clarityFit, 0.38, "clarity");
   }
   if (
@@ -600,6 +621,11 @@ export function drawDailySide(args: {
   const { side, row, scenario, weather, anchors } = args;
   const key =
     `${args.seed}|${args.variant}|${row.species}|${row.region_key}|${row.water_type}|${side}`;
+  // Keep the weather and seasonal comparisons on the same seed. Give the
+  // final draw its own deterministic sequence for each largemouth setup.
+  const drawKey = row.species === "largemouth_bass"
+    ? `${key}|${scenario.water_clarity}|${scenario.recommendation_goal}`
+    : key;
   const candidates = catalog[side].flatMap((pick) => {
     const entry = seasonalCandidate({
       pick,
@@ -662,7 +688,7 @@ export function drawDailySide(args: {
     key: `${key}|lead`,
     backup: false,
   });
-  const top = winner(topPool, `${key}|lead`);
+  const top = winner(topPool, `${drawKey}|lead`);
   const remaining = candidates.filter(({ profile }) =>
     profile.id !== top.profile.id
   );
@@ -691,7 +717,7 @@ export function drawDailySide(args: {
     key: `${key}|backup`,
     backup: true,
   });
-  const backup = winner(backupPool, `${key}|backup`);
+  const backup = winner(backupPool, `${drawKey}|backup`);
 
   const family: DailyPicksFamilyDiversitySideDiagnostics = {
     top_family_group: top.profile.family_group,

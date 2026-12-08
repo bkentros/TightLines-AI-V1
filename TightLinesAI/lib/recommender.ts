@@ -1,3 +1,4 @@
+import { DAILY_PICKS_SELECTION_MODEL_VERSION } from "../supabase/functions/_shared/dailyPicksSelectionVersion";
 import { CONDITION_MODEL_VERSION } from "../supabase/functions/_shared/conditionModelVersion";
 /**
  * Recommender client — AsyncStorage + in-memory cache layer.
@@ -21,7 +22,6 @@ import type {
   WaterClarity,
 } from './recommenderContracts';
 import {
-  DAILY_PICKS_SESSION_ENGINE_VERSION,
   isDailyPicksResponse,
 } from './recommenderContracts';
 
@@ -86,8 +86,8 @@ function cacheKey(
   const dayKey = extractRequestDay(params);
   return [
     // Prefix must change when the edge response contract or selection rules change.
-    DAILY_PICKS_SESSION_ENGINE_VERSION,
-    CONDITION_MODEL_VERSION,
+    DAILY_PICKS_SELECTION_MODEL_VERSION,
+      CONDITION_MODEL_VERSION,
     `user_${ownerId}`,
     params.latitude.toFixed(3),
     params.longitude.toFixed(3),
@@ -192,7 +192,7 @@ function isValidRecommendationResponse(result: unknown): result is RecommenderRe
 function isCachedResultValid(result: unknown): result is RecommenderResponse {
   return isValidRecommendationResponse(result) &&
     result.condition_model_version === CONDITION_MODEL_VERSION &&
-    result.selection_model_version === DAILY_PICKS_SESSION_ENGINE_VERSION;
+    result.selection_model_version === DAILY_PICKS_SELECTION_MODEL_VERSION;
 }
 
 // ─── Read cache ───────────────────────────────────────────────────────────────
@@ -217,6 +217,8 @@ async function getCachedResult(
       }
       if (
         mem.user_id !== ownerId ||
+        mem.clarity !== params.water_clarity ||
+        mem.result.water_clarity !== params.water_clarity ||
         mem.recommendation_goal !== goal ||
         mem.result.recommendation_goal !== goal ||
         mem.variant !== variant ||
@@ -238,6 +240,8 @@ async function getCachedResult(
     if (!coordsMatch(entry.lat, entry.lon, latitude, longitude)) return null;
     if (
       entry.user_id !== ownerId ||
+      entry.clarity !== params.water_clarity ||
+      entry.result.water_clarity !== params.water_clarity ||
       entry.recommendation_goal !== goal ||
       entry.result.recommendation_goal !== goal ||
       entry.variant !== variant ||
@@ -328,7 +332,11 @@ export async function fetchRecommendation(
         : requestParams,
   });
 
-  if (!isValidRecommendationResponse(result) || result.recommendation_goal !== requestParams.recommendation_goal) {
+  if (
+    !isValidRecommendationResponse(result) ||
+    result.recommendation_goal !== requestParams.recommendation_goal ||
+    result.water_clarity !== requestParams.water_clarity
+  ) {
     throw new Error('Unexpected recommender response shape. Please update and try again.');
   }
 

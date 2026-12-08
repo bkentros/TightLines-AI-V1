@@ -1,3 +1,4 @@
+import { DAILY_PICKS_SELECTION_MODEL_VERSION } from "../_shared/dailyPicksSelectionVersion.ts";
 import { CONDITION_MODEL_VERSION } from "../_shared/conditionModelVersion.ts";
 import { assert, assertEquals } from "jsr:@std/assert";
 import type { RecommenderRequest } from "../_shared/recommenderEngine/contracts/input.ts";
@@ -940,7 +941,7 @@ Deno.test("Former production Daily Picks sessions reopen with the current select
   assertEquals(saved.result.recommendation_session.refreshes_remaining, 0);
   assertEquals(
     saved.result.selection_model_version,
-    DAILY_PICKS_SESSION_ENGINE_VERSION,
+    DAILY_PICKS_SELECTION_MODEL_VERSION,
   );
   assertEquals(saved.result.cache_expires_at, spent.result.cache_expires_at);
   assertEquals(spy.calls.map((call) => call.variant), ["A", "B"]);

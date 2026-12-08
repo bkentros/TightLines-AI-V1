@@ -1,3 +1,4 @@
+import { DAILY_PICKS_SELECTION_MODEL_VERSION } from "../_shared/dailyPicksSelectionVersion.ts";
 import { CONDITION_MODEL_VERSION } from "../_shared/conditionModelVersion.ts";
 import { nextMidnightInTimeZoneMs } from "../../../lib/forecastSnapshot.ts";
 import type { RecommenderRequest } from "../_shared/recommenderEngine/contracts/input.ts";
@@ -273,7 +274,7 @@ async function upgradeSession(args: {
   let row = args.row;
   const isCurrent = (response: DailyPicksSessionResponse) =>
     response.condition_model_version === CONDITION_MODEL_VERSION &&
-    response.selection_model_version === DAILY_PICKS_SESSION_ENGINE_VERSION;
+    response.selection_model_version === DAILY_PICKS_SELECTION_MODEL_VERSION;
   for (let attempt = 0; attempt < 3; attempt++) {
     if (
       isCurrent(row.variant_a_response) &&
@@ -437,7 +438,7 @@ export async function resolveDailyPicksSession(args: {
   ) => ({
     ...await generateRaw(variant, options),
     condition_model_version: CONDITION_MODEL_VERSION,
-    selection_model_version: DAILY_PICKS_SESSION_ENGINE_VERSION,
+    selection_model_version: DAILY_PICKS_SELECTION_MODEL_VERSION,
   });
 
   if (existing) {

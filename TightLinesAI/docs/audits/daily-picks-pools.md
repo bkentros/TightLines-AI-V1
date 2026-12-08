@@ -118,3 +118,18 @@ A surface lead requires a qualifying hour with low light, suitable wind and gust
 The storm scenario deliberately leaves a separate calm midday outside the storm hours. That window can still support a backup. Every revised surface lead included a local time window, and no controlled plan paired two surface picks on the same gear side. In the seasonal matrix, surface tackle occupied 11.2% of largemouth slots, 7.0% of smallmouth slots, 2.5% of pike slots, and 0.9% of river trout slots. The northern February slice again had zero surface picks.
 
 All 49,920 Changeups in the matrix, historical, and stress replay retained four fresh IDs. The replay recorded zero generation errors or eligibility violations. All 609 Daily Picks, shared weather engine, and recommender edge tests passed.
+
+## Largemouth clear and murky lineup follow-up
+
+The comparison held forecast, location, date, goal, and user seed fixed across 4,608 clear-versus-murky largemouth trips. It covered all 384 largemouth seasonal rows, both goals, six seeds, and the lead and backup lures from both sets. Separate database sessions already retained each clarity setting. Reusing the same final draw across both settings could still repeat the lineup when eligible presentations overlapped.
+
+| Measure | Before | Revised |
+|---|---:|---:|
+| Both lure pairs matched across clarity, regardless of order within each pair | 120 / 4,608 | 2 / 4,608 |
+| All four lure IDs matched across clarity, regardless of set or order | 140 / 4,608 | 3 / 4,608 |
+| December Catch Fish trips with all four IDs matching | 15 / 192 | 0 / 192 |
+| December Personal Best trips with all four IDs matching | 13 / 192 | 2 / 192 |
+| Murky lead lure carries the vibration tag | 48.3% | 62.2% |
+| Murky lead lure carries the murky-water suitability tag | 94.8% | 99.9% |
+
+Cold-weather depth and pace held for all 4,032 sampled cold lead-lure slots. No sampled Changeup repeated a lure from its first set, and no sampled plan paired two surface options on one gear side. The selection version can now refresh a saved plan without changing its session key or restoring a spent Changeup.
