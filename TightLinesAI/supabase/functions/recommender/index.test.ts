@@ -4,6 +4,10 @@ import {
   handleRecommenderRequest,
 } from "./index.ts";
 import { DAILY_PICKS_SESSION_ENGINE_VERSION } from "./dailyPicksSession.ts";
+import {
+  CONDITION_MODEL_VERSION,
+  RECOMMENDER_CONDITION_MODEL_HEADER,
+} from "../_shared/conditionModelVersion.ts";
 
 function makeRequest(
   body: Record<string, unknown>,
@@ -565,6 +569,35 @@ Deno.test("recommender preview gate returns future daily-picks 2x2 response", as
   assertEquals(json.recommendation_session.variant, "A");
   assertEquals(json.recommendation_session.available_variants, ["A"]);
   assertEquals(json.recommendation_session.refreshes_remaining, 1);
+});
+
+Deno.test("legacy and current clients read the same Daily Picks session with compatible tags", async () => {
+  const dailySessions = new Map<string, Record<string, unknown>>();
+  const client = mockClient({
+    userId: "user-compatibility",
+    subscriptionTier: "angler",
+    dailySessions,
+  });
+  const deps = { createAdminClient: () => client as never };
+  const legacy = await handleRecommenderRequest(
+    makeRequest(validBody(), previewHeaders()),
+    deps,
+  );
+  const current = await handleRecommenderRequest(
+    makeRequest(validBody(), {
+      [RECOMMENDER_CONDITION_MODEL_HEADER]: CONDITION_MODEL_VERSION,
+    }),
+    deps,
+  );
+  assertEquals(legacy.status, 200);
+  assertEquals(current.status, 200);
+  const legacyPlan = await legacy.json();
+  const currentPlan = await current.json();
+  assertEquals(legacyPlan.condition_model_version, "bite_conditions_2026_09_v1");
+  assertEquals(currentPlan.condition_model_version, CONDITION_MODEL_VERSION);
+  assertEquals(legacyPlan.picks, currentPlan.picks);
+  assertEquals(legacyPlan.recommendation_session, currentPlan.recommendation_session);
+  assertEquals(dailySessions.size, 1);
 });
 
 Deno.test("recommender preview daily-picks session: repeat request returns same stored A", async () => {

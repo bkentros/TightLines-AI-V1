@@ -340,6 +340,7 @@ export async function getForecastScores(
           apikey: SUPABASE_ANON_KEY,
           Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
           "x-user-token": accessToken,
+          "x-finfindr-forecast-horizon": "tier-limited",
         },
         body: JSON.stringify({
           latitude: lat,

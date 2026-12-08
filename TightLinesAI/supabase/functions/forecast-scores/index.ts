@@ -49,6 +49,7 @@ const FORECAST_SCORES_RATE_LIMITS = [
   { windowSeconds: 86400, maxRequests: 500 },
 ];
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const FORECAST_HORIZON_HEADER = "x-finfindr-forecast-horizon";
 const TIDE_STATION_MAX_MILES = 10;
 const WATERLEVEL_STATIONS_TTL_MS = 6 * 60 * 60 * 1000;
 const MAX_TIDE_STATION_CANDIDATES = 8;
@@ -131,7 +132,7 @@ function corsHeaders() {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers":
-      "Content-Type, Authorization, apikey, x-user-token",
+      `Content-Type, Authorization, apikey, x-user-token, ${FORECAST_HORIZON_HEADER}`,
   };
 }
 
@@ -1497,9 +1498,31 @@ Deno.serve(async (req: Request) => {
     );
   }
 
+  // The old Daily Picks screen asks for a full calendar to read today's
+  // snapshot. Its validator counts dates, so include dates for locked days
+  // while keeping weather and numerical scores within the account's tier.
+  const legacySnapshotRequest = maxDayOffset < requestedMaxDayOffset &&
+    body.max_day_offset === 6 && body.include_snapshot_env === true &&
+    !req.headers.has(FORECAST_HORIZON_HEADER);
+  const responseForecast: Array<Partial<(typeof forecast)[number]> & { locked?: true }> =
+    [...forecast];
+  if (legacySnapshotRequest) {
+    const start = Date.parse(`${forecast[0]!.date}T00:00:00Z`);
+    for (let offset = maxDayOffset + 1; offset <= requestedMaxDayOffset; offset++) {
+      const date = new Date(start + offset * 86_400_000);
+      responseForecast.push({
+        date: date.toISOString().slice(0, 10),
+        day_offset: offset,
+        day_label: DAY_NAMES[date.getUTCDay()]!,
+        month_day: `${date.getUTCMonth() + 1}/${date.getUTCDate()}`,
+        locked: true,
+      });
+    }
+  }
+
   const responseBody = includeSnapshotEnv
     ? {
-      forecast,
+      forecast: responseForecast,
       timezone,
       snapshot_source: snapshotSource,
       snapshot_env: trimSnapshotForMaxDayOffset(envRecord, maxDayOffset),

@@ -62,6 +62,11 @@ import {
 } from "../_shared/rateLimit.ts";
 import { resolveServerSubscriptionTier } from "../_shared/appAccess.ts";
 import {
+  CONDITION_MODEL_VERSION,
+  LEGACY_RECOMMENDER_CONDITION_MODEL_VERSION,
+  RECOMMENDER_CONDITION_MODEL_HEADER,
+} from "../_shared/conditionModelVersion.ts";
+import {
   FREE_TRIAL_PROFILE_SELECT,
   freeRecommenderTrialAvailable,
   type FreeTrialProfileRow,
@@ -86,7 +91,7 @@ function corsHeaders() {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers":
-      `Content-Type, Authorization, apikey, x-user-token, ${DAILY_PICKS_PREVIEW_HEADER}`,
+      `Content-Type, Authorization, apikey, x-user-token, ${DAILY_PICKS_PREVIEW_HEADER}, ${RECOMMENDER_CONDITION_MODEL_HEADER}`,
   };
 }
 
@@ -420,7 +425,6 @@ export async function handleRecommenderRequest(
   }
 
   // ── Run recommender ───────────────────────────────────────────────────────
-  let result;
   try {
     const v4Species = toRecommenderV4Species(engineReq.species);
     if (
@@ -442,7 +446,11 @@ export async function handleRecommenderRequest(
       viewVariant,
       seed: `${user.id}|daily-picks-default|${engineReq.location.local_date}`,
     });
-    result = session.result;
+    // Keep the stored session on the actual scoring revision. Older clients
+    // require their original revision tag to accept the response over HTTP.
+    const result = req.headers.get(RECOMMENDER_CONDITION_MODEL_HEADER) === CONDITION_MODEL_VERSION
+      ? session.result
+      : { ...session.result, condition_model_version: LEGACY_RECOMMENDER_CONDITION_MODEL_VERSION };
     if (tier === "free" && freeRecommenderTrialAvailable(profile)) {
       await markFreeRecommenderTrialUsed(supabase, user.id);
     }
@@ -470,10 +478,6 @@ export async function handleRecommenderRequest(
     return jsonError("Engine computation failed", "engine_error", 500);
   }
 
-  return new Response(JSON.stringify(result), {
-    status: 200,
-    headers: { "Content-Type": "application/json", ...corsHeaders() },
-  });
 }
 
 // ─── Handler ──────────────────────────────────────────────────────────────────

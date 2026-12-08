@@ -1,5 +1,8 @@
 import { DAILY_PICKS_SELECTION_MODEL_VERSION } from "../supabase/functions/_shared/dailyPicksSelectionVersion";
-import { CONDITION_MODEL_VERSION } from "../supabase/functions/_shared/conditionModelVersion";
+import {
+  CONDITION_MODEL_VERSION,
+  RECOMMENDER_CONDITION_MODEL_HEADER,
+} from "../supabase/functions/_shared/conditionModelVersion";
 /**
  * Recommender client — AsyncStorage + in-memory cache layer.
  *
@@ -324,6 +327,7 @@ export async function fetchRecommendation(
       // Redundant after backend default cutover, but harmless for app builds
       // that still talk to a preview-gated edge function.
       'x-recommender-preview': 'daily_picks_2x2',
+      [RECOMMENDER_CONDITION_MODEL_HEADER]: CONDITION_MODEL_VERSION,
     },
     body: opts.forceRefresh
       ? { ...requestParams, refresh_requested: true }
