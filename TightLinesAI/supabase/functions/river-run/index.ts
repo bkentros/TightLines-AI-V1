@@ -20,6 +20,7 @@ import {
   getPushConditionsForDate,
   getRecentDailyPushConditions,
   getRunTemperatureSources,
+  isPushWatchEndingDate,
   isRunSeasonallyActive,
   type LastSupportivePushConditions,
   listPublishedConfigurations,
@@ -50,6 +51,7 @@ import {
   resolveLatestRefreshSlot,
   resolveNextConditionRefresh,
   resolvePushReadWindow,
+  resolvePushWatchEndDate,
   resolveRunStage,
   resolveSeasonalZone,
   resolveWaterTemperatureRead,
@@ -756,7 +758,6 @@ export async function handleRiverRunRequest(
       pushModel: run.push?.model === "direct_event_state"
         ? "direct_event_state"
         : undefined,
-      monitorThroughRunEnd: run.push?.monitorThroughRunEnd,
     });
     if (tier === "free" && freeTrialUnused) {
       const claimed = await claimFreeRiverRunTrial(
@@ -1006,7 +1007,6 @@ async function handleOwnerReviewSnapshot(
       pushModel: run.push?.model === "direct_event_state"
         ? "direct_event_state"
         : undefined,
-      monitorThroughRunEnd: run.push?.monitorThroughRunEnd,
     });
     return jsonResponse(shapeSnapshotResponse({
       ...result,
@@ -1074,14 +1074,15 @@ async function resolvePushHistoryContext(input: {
   condition: StoredConditionRefresh;
   rulesVersion: string;
   pushModel?: "direct_event_state";
-  monitorThroughRunEnd?: boolean;
 }): Promise<PushHistoryContext> {
   const window = input.dailySnapshot.runStage.window;
   const trackingStartDate = window.startDate;
   const directEventModel = input.pushModel === "direct_event_state";
-  const trackingEndDate = directEventModel && !input.monitorThroughRunEnd
-    ? window.taperingEndDate
-    : window.endDate;
+  const trackingEndDate = resolvePushWatchEndDate(
+    input.dailySnapshot.runId,
+    window,
+    directEventModel,
+  );
   const currentDate = input.dailySnapshot.localDate;
   const afterTrackingStart =
     compareLocalDates(currentDate, trackingStartDate) >= 0;
@@ -1828,7 +1829,17 @@ async function readOrBuildConditionRefresh(input: {
     configVersion: input.configVersion,
   });
   throwOnStorageError("read condition refresh", cached.error);
-  if (cached.data) {
+  // Rows written before the handoff fix can still hold a completed watch.
+  // Rebuild in the same slot so its free-trial replay identity remains valid.
+  const needsPushRefresh =
+    cached.data?.push.reasonCodes.includes("push_tracking_complete") &&
+    input.run.push?.model === "direct_event_state" &&
+    isPushWatchEndingDate(
+      input.run.runId,
+      input.dailySnapshot.runStage.window,
+      input.localDate,
+    );
+  if (cached.data && !needsPushRefresh) {
     const timingObservation = await upsertTimingObservationFromConditionRefresh(
       input.client,
       cached.data,

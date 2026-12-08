@@ -1,8 +1,8 @@
 import type { RiverRunProfile } from "../types.ts";
-import { compareLocalDates } from "./dateWindow.ts";
+import { compareLocalDates, type DateWindow } from "./dateWindow.ts";
 import { resolveRunStage } from "../scoring/runStage.ts";
 
-const MICHIGAN_WINTER_STEELHEAD_RIVERS = new Set([
+const MICHIGAN_WINTER_STEELHEAD_RIVERS = [
   "pere_marquette",
   "big_manistee",
   "muskegon",
@@ -13,9 +13,12 @@ const MICHIGAN_WINTER_STEELHEAD_RIVERS = new Set([
   "rogue_mi",
   "platte",
   "white",
-]);
+];
 
-const WISCONSIN_FALL_TO_WINTER_RUN_IDS = new Set([
+const FALL_TO_WINTER_RUN_IDS = new Set([
+  ...MICHIGAN_WINTER_STEELHEAD_RIVERS.map((riverId) =>
+    `${riverId}_fall_steelhead`
+  ),
   "milwaukee_fall_steelhead",
   "milwaukee_fall_brown_trout",
   "sheboygan_fall_steelhead",
@@ -27,6 +30,26 @@ const WISCONSIN_FALL_TO_WINTER_RUN_IDS = new Set([
   "manitowoc_fall_steelhead",
   "manitowoc_fall_brown_trout",
 ]);
+
+export function resolvePushWatchEndDate(
+  runId: string,
+  window: Pick<DateWindow, "endDate" | "taperingEndDate">,
+  endAtTaper: boolean,
+): string {
+  return endAtTaper && !FALL_TO_WINTER_RUN_IDS.has(runId)
+    ? window.taperingEndDate
+    : window.endDate;
+}
+
+/** Only fall reports with a winter handoff can watch past tapering. */
+export function isPushWatchEndingDate(
+  runId: string,
+  window: Pick<DateWindow, "endDate" | "taperingEndDate">,
+  localDate: string,
+): boolean {
+  return localDate > window.taperingEndDate &&
+    localDate <= resolvePushWatchEndDate(runId, window, true);
+}
 
 /**
  * Winter holding profiles are intentionally absent outside their exact
@@ -41,16 +64,7 @@ export function isRunSeasonallyActive(
   if (run.season === "winter" && run.runType === "holding") {
     return stage.stage !== "pre_run" && stage.stage !== "post_run";
   }
-  if (
-    run.season === "fall" && run.runType === "fall_entry" &&
-    run.species === "steelhead" &&
-    MICHIGAN_WINTER_STEELHEAD_RIVERS.has(run.riverId)
-  ) {
-    return compareLocalDates(localDate, stage.window.endDate) <= 0;
-  }
-  if (
-    run.season === "fall" && WISCONSIN_FALL_TO_WINTER_RUN_IDS.has(run.runId)
-  ) {
+  if (run.season === "fall" && FALL_TO_WINTER_RUN_IDS.has(run.runId)) {
     return compareLocalDates(localDate, stage.window.endDate) <= 0;
   }
   return true;

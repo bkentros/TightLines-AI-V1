@@ -1,4 +1,5 @@
 import { resolveActiveRunWindow } from "../metrics/dateWindow.ts";
+import { resolvePushWatchEndDate } from "../metrics/seasonalAvailability.ts";
 import { buildDirectEventSeries } from "../metrics/directEvent.ts";
 import { resolveDirectEvent } from "../scoring/push.ts";
 import {
@@ -58,9 +59,7 @@ export async function readNoaaModeledConditions(input: {
   const { run, now, localDate, fetchFn = fetch } = input;
   const window = resolveActiveRunWindow(run, localDate);
   const holding = run.runType === "holding";
-  const endDate = holding || run.push?.monitorThroughRunEnd
-    ? window.endDate
-    : window.taperingEndDate;
+  const endDate = resolvePushWatchEndDate(run.runId, window, !holding);
   const monitoring = localDate >= window.startDate && localDate <= endDate;
   const localParts = new Intl.DateTimeFormat("en-CA", {
     timeZone: input.timezone,

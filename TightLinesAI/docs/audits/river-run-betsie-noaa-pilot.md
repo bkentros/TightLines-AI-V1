@@ -6,7 +6,7 @@ The owner-review report shows both Betsie stretches in the existing Gauge Read c
 | --- | --- | --- |
 | Fall Chinook | Aug 10–Oct 13 | Possible push |
 | Fall Coho | Aug 27–Nov 15 | Possible push |
-| Fall Steelhead | Sep 15–Dec 14 | Possible push |
+| Fall Steelhead | Sep 15–Dec 17 | Possible push |
 | Winter Steelhead | Dec 18–Feb 28 | Fresh flow rise during winter holding |
 
 | Fishing stretch | NOAA reach | Source placement |

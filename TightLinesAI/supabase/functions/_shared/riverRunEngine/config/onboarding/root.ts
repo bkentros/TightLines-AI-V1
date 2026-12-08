@@ -229,11 +229,10 @@ const ROOT_UPSTREAM_PROXY_TREND = {
 
 function rootProxyPush(input: {
   version: string;
-  monitorThroughRunEnd?: boolean;
   profile: ActivityRules["profile"];
   temperature: Omit<PushRules["temperature"], "suitabilityLabel">;
 }): PushRules {
-  const rules = buildDirectEventPushRules({
+  return buildDirectEventPushRules({
     version: input.version,
     fishability: ROOT_UPSTREAM_PROXY_BOUNDS,
     hydraulicTrend: ROOT_UPSTREAM_PROXY_TREND,
@@ -249,9 +248,6 @@ function rootProxyPush(input: {
     sourceNotes:
       "USGS 04087240 approved daily discharge. The station is 350 feet below Horlick Dam, about 5.2 miles above the mouth, and upstream of the product endpoint below the operated Steelhead Facility. It is an upstream hydraulic proxy, not a lower-river or harbor measurement.",
   });
-  return input.monitorThroughRunEnd
-    ? { ...rules, monitorThroughRunEnd: true }
-    : rules;
 }
 
 const primitiveCapabilities: AuditedRiverRunProfile["primitiveCapabilities"] = {
@@ -540,7 +536,6 @@ export const ROOT_FALL_STEELHEAD_RUN_PROFILE: AuditedRiverRunProfile = {
   }),
   push: rootProxyPush({
     version: "root-fall-steelhead-upstream-proxy-direct-push-v4",
-    monitorThroughRunEnd: true,
     profile: "steelhead_feeding",
     temperature: {
       coldHoldingF: 39,

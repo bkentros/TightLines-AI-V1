@@ -1353,6 +1353,119 @@ Deno.test("Root Steelhead Push Watch spans December and hands off to winter on J
   }
 });
 
+Deno.test("Every released fall report with a winter handoff keeps Push active through its last day", async () => {
+  const winterRuns = RIVER_RUN_RUN_PROFILES.filter((run) =>
+    run.season === "winter" && run.runType === "holding"
+  );
+  const handoffs = new Set<string>();
+  for (const winter of winterRuns) {
+    const fall = RIVER_RUN_RUN_PROFILES.find((run) =>
+      run.riverId === winter.riverId && run.species === winter.species &&
+      run.season === "fall"
+    );
+    assert(fall, winter.runId);
+    handoffs.add(fall.runId);
+    const river = RIVER_RUN_RIVER_PROFILES.find((r) =>
+      r.riverId === fall.riverId
+    );
+    assert(river, fall.runId);
+    const fallEnd = resolveActiveRunWindow(fall, "2026-11-01").endDate;
+    const winterStart = resolveActiveRunWindow(winter, "2027-01-17").startDate;
+    assertEquals(addDays(fallEnd, 1), winterStart, fall.runId);
+    const usesNoaa = Object.hasOwn(
+      RIVER_RUN_NOAA_MODELED_REACHES,
+      fall.riverId,
+    );
+    const usesMeasure = fall.push?.model === "direct_event_state";
+    assert(usesMeasure || usesNoaa, fall.runId);
+
+    for (
+      const [run, date, expectedStatus] of [
+        [fall, fallEnd, 200],
+        [fall, winterStart, 409],
+        [winter, winterStart, 200],
+      ] as const
+    ) {
+      const now = new Date(date + "T18:00:00Z");
+      const response = await handleRiverRunRequest(
+        request(
+          `/snapshot?riverId=${river.riverId}&runId=${run.runId}&presentationState=${river.state}`,
+          { clientCapabilities: "river-run-noaa-v1" },
+        ),
+        {
+          createAdminClient: () => new MockClient(),
+          now,
+          weatherSnapshot: {},
+          gaugeObservations: [],
+          fetchFn: (input) => {
+            const url = new URL(String(input));
+            if (
+              url.hostname === "api.water.noaa.gov" &&
+              url.pathname.startsWith("/nwps/")
+            ) {
+              const reachId = url.pathname.split("/").at(-2)!;
+              return Promise.resolve(
+                noaaAnalysisResponse(reachId, now, () => 100),
+              );
+            }
+            return Promise.resolve(new Response(null, { status: 503 }));
+          },
+        },
+      );
+      assertEquals(response.status, expectedStatus, `${run.runId} on ${date}`);
+      if (response.status !== 200) continue;
+      const body = await json(response);
+      if (usesNoaa) {
+        assertEquals(body.modeledConditions.push.label, "Neutral", run.runId);
+        assertEquals(
+          body.modeledConditions.pushHistory.trackingEndDate,
+          run === fall ? fallEnd : resolveActiveRunWindow(winter, date).endDate,
+          run.runId,
+        );
+      }
+      if (run === fall && usesMeasure) {
+        assertEquals(body.pushHistory.trackingEndDate, fallEnd, fall.runId);
+        assert(
+          !body.push.reasonCodes.includes("push_tracking_complete"),
+          fall.runId,
+        );
+      }
+    }
+  }
+  assertEquals(handoffs.size, winterRuns.length);
+  assertEquals(handoffs.size, 20);
+});
+
+Deno.test("A stale completed Push refresh rebuilds during the handoff without invalidating a free replay", async () => {
+  const client = new MockClient({ subscriptionTier: "free" });
+  const path =
+    "/snapshot?riverId=milwaukee&runId=milwaukee_fall_steelhead&presentationState=WI";
+  const deps = {
+    createAdminClient: () => client,
+    now: new Date("2026-12-08T18:00:00Z"),
+    weatherSnapshot: {},
+    gaugeObservations: [],
+    fetchFn: () => Promise.resolve(new Response(null, { status: 503 })),
+  };
+  const first = await handleRiverRunRequest(request(path), deps);
+  assertEquals(first.status, 200);
+  const firstBody = await json(first);
+  assertEquals(firstBody.accessTier, "free_trial");
+  const [cached] = client.rows.river_run_condition_refreshes;
+  cached.push = {
+    ...firstBody.push,
+    score: null,
+    label: "Monitoring complete",
+    reasonCodes: ["push_tracking_complete"],
+  };
+  const replay = await handleRiverRunRequest(request(path), deps);
+  assertEquals(replay.status, 200);
+  const body = await json(replay);
+  assertEquals(body.accessTier, "free_trial");
+  assertEquals(body.configVersion, firstBody.configVersion);
+  assertEquals(body.push, firstBody.push);
+});
+
 Deno.test("owner-review catalog retains publicly released Midwest rivers for older clients", async () => {
   const response = await handleRiverRunRequestBase(
     request("/review/rivers"),

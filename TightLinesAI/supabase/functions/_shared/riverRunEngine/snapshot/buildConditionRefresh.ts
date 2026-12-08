@@ -28,6 +28,10 @@ import { resolveDataQuality } from "./dataQuality.ts";
 import { resolveInterpretationNote } from "../copy/interpretation.ts";
 import { compareLocalDates } from "../metrics/dateWindow.ts";
 import {
+  isPushWatchEndingDate,
+  resolvePushWatchEndDate,
+} from "../metrics/seasonalAvailability.ts";
+import {
   unavailableActivity,
   unavailableFishability,
   unavailablePush,
@@ -153,17 +157,24 @@ export function buildConditionRefresh(input: {
   engineVersion: string;
   configVersion: string;
 }): RiverRunConditionRefresh {
-  const trackingStartDate = input.dailySnapshot.runStage.window.startDate;
-  const trackingEndDate = input.dailySnapshot.runStage.window.endDate;
+  const window = input.dailySnapshot.runStage.window;
+  const trackingStartDate = window.startDate;
   const directEventTracking = input.pushRules?.model === "direct_event_state";
-  const monitorEnding = input.pushRules?.monitorThroughRunEnd === true &&
-    input.dailySnapshot.runStage.stage === "ending" &&
-    compareLocalDates(input.localDate, trackingEndDate) <= 0;
+  const trackingEndDate = resolvePushWatchEndDate(
+    input.dailySnapshot.runId,
+    window,
+    directEventTracking,
+  );
   const trackingState = directEventTracking
     ? input.dailySnapshot.runStage.stage === "beginning" ||
         input.dailySnapshot.runStage.stage === "building" ||
         input.dailySnapshot.runStage.stage === "peak" ||
-        input.dailySnapshot.runStage.stage === "tapering" || monitorEnding
+        input.dailySnapshot.runStage.stage === "tapering" ||
+        isPushWatchEndingDate(
+          input.dailySnapshot.runId,
+          window,
+          input.localDate,
+        )
       ? "active"
       : input.dailySnapshot.runStage.stage === "ending" ||
           input.dailySnapshot.runStage.stage === "post_run"
