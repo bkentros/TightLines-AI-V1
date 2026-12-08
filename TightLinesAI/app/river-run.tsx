@@ -54,6 +54,7 @@ import type {
   RiverRunCatalogResponse,
   RiverRunLiveConditionMetric,
   RiverRunLiveConditions,
+  RiverRunModeledConditions,
   RiverRunPrimitiveDisplay,
   RiverRunPushHistory,
   RiverRunPushWindowRead,
@@ -146,7 +147,8 @@ const PRIMITIVE_TABS: PrimitiveTabDefinition[] = [
 function primitiveTabsForSnapshot(
   snapshot: RiverRunSnapshotResponse,
 ): PrimitiveTabDefinition[] {
-  return snapshot.push.model === "direct_event_state"
+  return snapshot.push.model === "direct_event_state" ||
+      snapshot.modeledConditions
     ? PRIMITIVE_TABS
     : PRIMITIVE_TABS.filter((tab) => tab.id !== "push");
 }
@@ -159,6 +161,9 @@ const MIGRATORY_BROWN_IMAGE = getRiverRunSpeciesImage(
   "lake_run_brown_trout",
 );
 const RIVER_RUN_TAB_BLUE = "#1B4B68";
+const NOAA_REPORT_REFRESH_MS = 15 * 60_000;
+const NOAA_REPORT_DELAY_MS = 3 * 60 * 60_000;
+const NOAA_REPORT_MAX_AGE_MS = 6 * 60 * 60_000;
 
 type ChoiceIconTheme = {
   background: string;
@@ -372,7 +377,14 @@ export default function RiverRunScreen() {
     ],
   );
 
-  const loadSnapshot = useCallback(async (showLoading = true) => {
+  const refreshNoaaInForeground =
+    snapshot?.runId === selectedTarget?.run.runId &&
+    !!snapshot?.modeledConditions && snapshot.accessTier !== "free_trial";
+
+  const loadSnapshot = useCallback(async (
+    showLoading = true,
+    keepOnTransientFailure = false,
+  ) => {
     if (screenState !== "result") {
       setLoadingSnapshot(false);
       return;
@@ -383,7 +395,7 @@ export default function RiverRunScreen() {
     }
     const requestId = ++snapshotRequestRef.current;
     if (showLoading) setLoadingSnapshot(true);
-    setSnapshotError(null);
+    if (!keepOnTransientFailure) setSnapshotError(null);
     try {
       const next = await (ownerReviewMode
         ? fetchRiverRunOwnerReviewSnapshot
@@ -394,17 +406,18 @@ export default function RiverRunScreen() {
         });
       if (requestId === snapshotRequestRef.current) {
         setSnapshot(next);
+        setSnapshotError(null);
         if (next.accessTier === "free_trial" && user?.id) {
           void fetchProfile(user.id);
         }
       }
     } catch (error) {
       if (requestId === snapshotRequestRef.current) {
-        setSnapshot(null);
         if (
           error instanceof RiverRunRequestError &&
           error.code === "subscription_required"
         ) {
+          setSnapshot(null);
           setSnapshotError(null);
           setScreenState("setup");
           setWizardStep(1);
@@ -412,6 +425,28 @@ export default function RiverRunScreen() {
           if (user?.id) void fetchProfile(user.id);
           return;
         }
+        const transientFailure = !(error instanceof RiverRunRequestError) ||
+          error.status >= 500 || error.status === 429 || error.status === 408;
+        const now = Date.now();
+        const oldestAllowed = now - NOAA_REPORT_MAX_AGE_MS;
+        setSnapshot((previous) => {
+          if (
+            !keepOnTransientFailure || !transientFailure ||
+            previous?.runId !== selectedTarget.run.runId ||
+            !previous.modeledConditions
+          ) return null;
+          const freshReport =
+            Date.parse(previous.conditionRefreshAt) >= oldestAllowed;
+          const freshEstimates = previous.modeledConditions.reaches.every((
+            reach,
+          ) => reach.asOf == null || Date.parse(reach.asOf) >= oldestAllowed);
+          const pushHistory = previous.modeledConditions.pushHistory;
+          const pushAt = pushHistory?.currentWindow?.conditionRefreshAt;
+          const freshPush = pushHistory?.status === "complete" ||
+            pushHistory?.status === "not_started" ||
+            !pushAt || Date.parse(pushAt) >= now - 8 * 60 * 60_000;
+          return freshReport && freshEstimates && freshPush ? previous : null;
+        });
         setSnapshotError(
           error instanceof Error
             ? error.message
@@ -433,15 +468,31 @@ export default function RiverRunScreen() {
         };
       }
       void loadSnapshot();
-      const subscription = AppState.addEventListener("change", (nextState) => {
-        if (nextState !== "active") return;
-        void loadSnapshot(false);
-      });
       return () => {
         snapshotRequestRef.current++;
-        subscription.remove();
       };
     }, [loadSnapshot, screenState]),
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      if (screenState !== "result") return;
+      const timer = refreshNoaaInForeground
+        ? setInterval(() => {
+          if (AppState.currentState === "active") {
+            void loadSnapshot(false, true);
+          }
+        }, NOAA_REPORT_REFRESH_MS)
+        : undefined;
+      const subscription = AppState.addEventListener("change", (nextState) => {
+        if (nextState !== "active") return;
+        void loadSnapshot(false, refreshNoaaInForeground);
+      });
+      return () => {
+        if (timer != null) clearInterval(timer);
+        subscription.remove();
+      };
+    }, [loadSnapshot, refreshNoaaInForeground, screenState]),
   );
 
   const returnToSetup = useCallback(() => {
@@ -711,6 +762,8 @@ export default function RiverRunScreen() {
                   <LiveRiverConditionsCard
                     conditions={resultRiverConditions}
                     fishingShape={resultSnapshot?.fishability}
+                    modeledConditions={resultSnapshot?.modeledConditions}
+                    gaugeBasis={resultSnapshot?.safety.gaugeBasis}
                   />
                 )
                 : null}
@@ -747,7 +800,7 @@ export default function RiverRunScreen() {
 
               {loadingSnapshot
                 ? <LoadingState label="Reading current river conditions" />
-                : snapshotError
+                : snapshotError && !resultSnapshot
                 ? (
                   <MessageState
                     icon="alert-circle-outline"
@@ -1497,9 +1550,10 @@ function ResultHero({
         Today&apos;s read of{" "}
         {season === "winter" ? "winter phase" : "migration stage"}, activity,
         seasonal presence
-        {snapshot?.push.model === "direct_event_state" ? ", Push Watch," : ","}
-        {" "}
-        and river conditions.
+        {snapshot &&
+            primitiveTabsForSnapshot(snapshot).some((tab) => tab.id === "push")
+          ? ", Push Watch,"
+          : ","} and river conditions.
       </Text>
       {speciesImage
         ? (
@@ -1607,30 +1661,72 @@ function FishingShapeMeter({ label }: { label: string }) {
   );
 }
 
-function LiveRiverConditionsCard({ conditions, fishingShape }: {
-  conditions: RiverRunLiveConditions;
-  fishingShape?: RiverRunSnapshotResponse["fishability"];
-}) {
+type RiverRunGaugeMetric = RiverRunLiveConditionMetric & {
+  modeledFlow?: RiverRunModeledConditions["reaches"][number];
+};
+
+function LiveRiverConditionsCard(
+  { conditions, fishingShape, modeledConditions, gaugeBasis }: {
+    conditions: RiverRunLiveConditions;
+    fishingShape?: RiverRunSnapshotResponse["fishability"];
+    modeledConditions?: RiverRunModeledConditions;
+    gaugeBasis?: string;
+  },
+) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const { width, fontScale } = useWindowDimensions();
-  const hasMeasurements = conditions.metrics.some((metric) =>
-    metric.value != null
-  );
-  const historicalOnlyMetrics = conditions.metrics.length > 0 &&
-    conditions.metrics.every(isHistoricalOnlyMetric);
-  const readableMetrics = conditions.metrics.filter((metric) =>
-    metric.value != null
-  );
-  const displayStatus = historicalOnlyMetrics
+  const modeledMetrics: RiverRunGaugeMetric[] = (modeledConditions?.reaches ?? [])
+    .map((reach) => ({
+      metric: "flow_cfs",
+      label: "Flow",
+      value: reach.estimatedCfs,
+      unit: "CFS",
+      observedAt: reach.asOf ?? undefined,
+      freshness: reach.asOf == null
+        ? "missing"
+        : Date.now() - Date.parse(reach.asOf) >= NOAA_REPORT_DELAY_MS
+        ? "delayed"
+        : "fresh",
+      sourceId: `noaa-nwm-${reach.modelReachId}`,
+      provider: "NOAA_NWM",
+      stationName: reach.name,
+      siteId: String(reach.modelReachId),
+      representedReach: reach.name,
+      attribution: `NOAA National Water Model · Reach ${reach.modelReachId}`,
+      trend24h: {
+        direction: "unknown",
+        delta: reach.changeCfs ?? null,
+        percentDelta: reach.percentChange ?? null,
+      },
+      modeledFlow: reach,
+    }));
+  const metrics = modeledConditions
+    ? [
+      ...modeledMetrics,
+      ...conditions.metrics.filter((metric) => metric.metric === "turbidity_fnu"),
+    ]
+    : conditions.metrics;
+  const readableMetrics = metrics.filter((metric) => metric.value != null);
+  const historicalOnlyMetrics = metrics.length > 0 &&
+    metrics.every(isHistoricalOnlyMetric);
+  const displayStatus = modeledConditions
+    ? modeledMetrics.every((metric) => metric.value == null)
+      ? "unreadable"
+      : modeledMetrics.some((metric) => metric.value == null)
+      ? "partial"
+      : modeledMetrics.some((metric) => metric.freshness === "delayed")
+      ? "delayed"
+      : "estimate"
+    : historicalOnlyMetrics
     ? "archive"
-    : conditions.metrics.length > 0 && !hasMeasurements
+    : metrics.length > 0 && readableMetrics.length === 0
     ? "unreadable"
     : conditions.status === "partial"
     ? "partial"
     : readableMetrics.some((metric) => metric.freshness !== "fresh")
     ? "delayed"
     : "current";
-  const orderedMetrics = [...conditions.metrics].sort((left, right) => {
+  const orderedMetrics = [...metrics].sort((left, right) => {
     const priority: Record<RiverRunLiveConditionMetric["metric"], number> = {
       flow_cfs: 0,
       water_temp_f: 1,
@@ -1639,9 +1735,12 @@ function LiveRiverConditionsCard({ conditions, fishingShape }: {
     };
     return priority[left.metric] - priority[right.metric];
   });
+  const detailMetrics = modeledConditions
+    ? [...modeledMetrics, ...conditions.metrics]
+    : orderedMetrics;
   const metricColumns = fontScale >= 1.25
     ? 1
-    : width >= 380
+    : width >= 380 && !modeledConditions
     ? orderedMetrics.length === 4 ? 2 : 3
     : 2;
   return (
@@ -1660,7 +1759,9 @@ function LiveRiverConditionsCard({ conditions, fishingShape }: {
         </View>
         <View style={styles.liveConditionsHeadingCopy}>
           <Text style={styles.liveConditionsEyebrow}>
-            {historicalOnlyMetrics
+            {modeledConditions
+              ? "MODELED RIVER CONDITIONS"
+              : historicalOnlyMetrics
               ? "HISTORICAL RIVER CONTEXT"
               : "LIVE RIVER CONDITIONS"}
           </Text>
@@ -1673,7 +1774,9 @@ function LiveRiverConditionsCard({ conditions, fishingShape }: {
             adjustsFontSizeToFit
             minimumFontScale={0.88}
           >
-            {historicalOnlyMetrics
+            {modeledConditions
+              ? "NOAA estimate · streamflow only."
+              : historicalOnlyMetrics
               ? "Official archive · no live sensor."
               : "Real provider readings · observation age shown."}
           </Text>
@@ -1684,7 +1787,7 @@ function LiveRiverConditionsCard({ conditions, fishingShape }: {
             displayStatus === "current"
               ? styles.liveConditionsStatusAvailable
               : displayStatus === "partial" || displayStatus === "delayed" ||
-                  displayStatus === "archive"
+                  displayStatus === "archive" || displayStatus === "estimate"
               ? styles.liveConditionsStatusPartial
               : styles.liveConditionsStatusUnavailable,
           ]}
@@ -1692,6 +1795,8 @@ function LiveRiverConditionsCard({ conditions, fishingShape }: {
           <Text style={styles.liveConditionsStatusText}>
             {displayStatus === "archive"
               ? "ARCHIVE"
+              : displayStatus === "estimate"
+              ? "ESTIMATE"
               : displayStatus === "current"
               ? "CURRENT"
               : displayStatus === "partial"
@@ -1703,7 +1808,7 @@ function LiveRiverConditionsCard({ conditions, fishingShape }: {
         </View>
       </View>
 
-      {hasMeasurements || conditions.metrics.length > 0
+      {metrics.length > 0
         ? (
           <View style={styles.liveMetricGrid}>
             {orderedMetrics.map((metric) => (
@@ -1767,7 +1872,9 @@ function LiveRiverConditionsCard({ conditions, fishingShape }: {
         }}
         accessibilityRole="button"
         accessibilityState={{ expanded: detailsOpen }}
-        accessibilityLabel={"Station and data details. " +
+        accessibilityLabel={(modeledConditions
+          ? "Model and data details. "
+          : "Station and data details. ") +
           (detailsOpen ? "Collapse." : "Expand.")}
       >
         <View style={styles.liveConditionsDetailsButtonCopy}>
@@ -1790,7 +1897,7 @@ function LiveRiverConditionsCard({ conditions, fishingShape }: {
       {detailsOpen
         ? (
           <View style={styles.liveConditionsDetails}>
-            {orderedMetrics.map((metric) => (
+            {detailMetrics.map((metric) => (
               <View
                 key={"details:" + metric.sourceId + ":" + metric.metric}
                 style={styles.liveConditionsDetailSection}
@@ -1838,6 +1945,15 @@ function LiveRiverConditionsCard({ conditions, fishingShape }: {
                 >
                   {metric.stationName}
                 </Text>
+                {modeledConditions && metric.provider !== "NOAA_NWM" &&
+                    metric.metric !== "turbidity_fnu" && metric.value != null
+                  ? (
+                    <Text style={styles.liveConditionsDetailMeta}>
+                      {formatLiveMetricValue(metric, metric.value)}
+                      {" · "}{metric.representedReach}
+                    </Text>
+                  )
+                  : null}
                 <View style={styles.liveConditionsDetailFacts}>
                   <View style={styles.liveConditionsDetailFact}>
                     <Ionicons
@@ -1867,16 +1983,29 @@ function LiveRiverConditionsCard({ conditions, fishingShape }: {
             ))}
             <View style={styles.liveConditionsLimitation}>
               <Text style={styles.liveConditionsDetailLabel}>
-                WHAT THIS GAUGE REPRESENTS
+                {modeledConditions
+                  ? "WHAT THIS MODEL REPRESENTS"
+                  : "WHAT THIS GAUGE REPRESENTS"}
               </Text>
               <Text style={styles.liveConditionsDetailBody}>
-                {publicRiverRunTerminology(conditions.limitation)}
+                {modeledConditions
+                  ? gaugeBasis
+                  : publicRiverRunTerminology(conditions.limitation)}
               </Text>
+              {modeledConditions && conditions.metrics.length > 0
+                ? (
+                  <Text style={styles.liveConditionsDetailBody}>
+                    {publicRiverRunTerminology(conditions.limitation)}
+                  </Text>
+                )
+                : null}
             </View>
             <Text style={styles.liveConditionsMethodNote}>
-              {orderedMetrics.some((metric) =>
-                  metric.metric === "turbidity_fnu"
-                )
+              {modeledConditions
+                ? "Typical ranges use NOAA model history for this stretch and month."
+                : orderedMetrics.some((metric) =>
+                    metric.metric === "turbidity_fnu"
+                  )
                 ? "Turbidity is a raw optical reading in FNU. It is not visibility depth or a clear/stained/muddy rating and does not affect River Run scores. Provider readings may be revised."
                 : orderedMetrics.some(isHistoricalOnlyMetric)
                 ? "Historical-only metrics show their labeled archival sample and qualifying-year count. They are not current conditions and never affect River Run scores. Provider records may be revised."
@@ -1888,6 +2017,14 @@ function LiveRiverConditionsCard({ conditions, fishingShape }: {
     </View>
   );
 }
+
+const MODELED_PUSH_LABEL = {
+  possible_push: "Possible push",
+  fresh_flow_rise: "Fresh flow rise",
+  no_fresh_rise: "No fresh rise",
+  unavailable: "Water data unavailable",
+  outside_window: "Outside the watch window",
+} as const;
 
 const RIVER_ACCESS_KIND_LABELS: Record<RiverAccessKind, string> = {
   shore_fishing: "SHORE",
@@ -2475,7 +2612,7 @@ function LiveMetricTile({
   metric,
   columns,
 }: {
-  metric: RiverRunLiveConditionMetric;
+  metric: RiverRunGaugeMetric;
   columns: 1 | 2 | 3;
 }) {
   const visual = liveMetricVisual(metric.metric);
@@ -2484,6 +2621,8 @@ function LiveMetricTile({
   }`;
   const trend = liveMetricTrendCopy(metric);
   const typicalRange = liveMetricTypicalRange(metric);
+  const comparisonLabel = metric.modeledFlow?.seasonalLabel ??
+    metric.seasonalContext?.comparisonLabel;
   const historicalAverage = metric.seasonalContext
     ? formatLiveMetricValue(metric, metric.seasonalContext.average)
     : null;
@@ -2491,6 +2630,7 @@ function LiveMetricTile({
   const turbidity = metric.metric === "turbidity_fnu";
   const accessibilityLabel = [
     metric.label,
+    metric.modeledFlow ? `${metric.stationName} · NOAA estimate` : null,
     metric.value == null
       ? "Current reading unavailable"
       : formatLiveMetricValue(metric, metric.value),
@@ -2500,7 +2640,7 @@ function LiveMetricTile({
       ? "Historical average " + historicalAverage
       : "Historical context unavailable",
     liveMetricDetailedTrendCopy(metric),
-    metric.seasonalContext?.comparisonLabel,
+    comparisonLabel,
     turbidity
       ? "Raw optical FNU; not visibility depth and not used in River Run scores"
       : null,
@@ -2534,6 +2674,13 @@ function LiveMetricTile({
           {liveMetricShortLabel(metric)}
         </Text>
       </View>
+      {metric.modeledFlow
+        ? (
+          <Text style={styles.liveMetricReach} numberOfLines={2}>
+            {metric.stationName}
+          </Text>
+        )
+        : null}
       {historicalOnly
         ? (
           <Text
@@ -2616,7 +2763,7 @@ function LiveMetricTile({
             </Text>
           </View>
         )
-        : metric.seasonalContext
+        : metric.seasonalContext || comparisonLabel
         ? (
           <View
             style={[
@@ -2630,9 +2777,7 @@ function LiveMetricTile({
               adjustsFontSizeToFit
               minimumFontScale={0.76}
             >
-              {liveMetricCompactComparison(
-                metric.seasonalContext.comparisonLabel,
-              )}
+              {liveMetricCompactComparison(comparisonLabel)}
             </Text>
           </View>
         )
@@ -2673,6 +2818,7 @@ function liveMetricProviderLabel(
   provider: RiverRunLiveConditionMetric["provider"],
 ): string {
   if (provider === "USGS") return "USGS";
+  if (provider === "NOAA_NWM") return "NOAA estimate";
   if (provider === "WA_ECOLOGY") return "Washington Ecology";
   return "Monitor My Watershed";
 }
@@ -2729,9 +2875,11 @@ function formatLiveMetricValue(
   return value.toFixed(1) + "°F";
 }
 
-function liveMetricTrendCopy(metric: RiverRunLiveConditionMetric): string {
+function liveMetricTrendCopy(metric: RiverRunGaugeMetric): string {
   const delta = metric.trend24h.delta;
-  if (delta == null) return "24-hour trend unavailable";
+  if (delta == null) {
+    return metric.modeledFlow?.trend ?? "24-hour trend unavailable";
+  }
   const sign = delta > 0 ? "+" : delta < 0 ? "−" : "";
   const absolute = Math.abs(delta);
   const formatted = metric.metric === "flow_cfs"
@@ -2741,13 +2889,13 @@ function liveMetricTrendCopy(metric: RiverRunLiveConditionMetric): string {
     : metric.metric === "turbidity_fnu"
     ? sign + absolute.toFixed(1) + " FNU"
     : sign + absolute.toFixed(1) + "°F";
-  const direction = metric.trend24h.direction;
+  const direction = metric.modeledFlow?.trend ?? metric.trend24h.direction;
   return formatted + " · " +
     direction.charAt(0).toUpperCase() + direction.slice(1);
 }
 
 function liveMetricDetailedTrendCopy(
-  metric: RiverRunLiveConditionMetric,
+  metric: RiverRunGaugeMetric,
 ): string {
   const trend = liveMetricTrendCopy(metric);
   const percent = metric.metric === "flow_cfs" &&
@@ -2781,7 +2929,8 @@ function liveMetricFreshnessColor(
   return paper.dashboardMuted;
 }
 
-function liveMetricBaselineCopy(metric: RiverRunLiveConditionMetric): string {
+function liveMetricBaselineCopy(metric: RiverRunGaugeMetric): string {
+  if (metric.modeledFlow) return "5-year NOAA model history · same month";
   const context = metric.seasonalContext;
   if (!context) return "Historical context unavailable";
   if (isHistoricalOnlyMetric(metric)) {
@@ -2804,8 +2953,14 @@ function liveMetricBaselineCopy(metric: RiverRunLiveConditionMetric): string {
 }
 
 function liveMetricTypicalRange(
-  metric: RiverRunLiveConditionMetric,
+  metric: RiverRunGaugeMetric,
 ): string | null {
+  const modeledRange = metric.modeledFlow?.typicalRangeCfs;
+  if (modeledRange) {
+    return `${Math.round(modeledRange[0]).toLocaleString("en-US")}–${
+      Math.round(modeledRange[1]).toLocaleString("en-US")
+    } CFS`;
+  }
   const context = metric.seasonalContext;
   if (!context || isHistoricalOnlyMetric(metric)) return null;
   if (metric.metric === "flow_cfs") {
@@ -2821,7 +2976,7 @@ function liveMetricTypicalRange(
 }
 
 function liveMetricFreshnessCopy(
-  metric: RiverRunLiveConditionMetric,
+  metric: RiverRunGaugeMetric,
 ): string {
   if (isHistoricalOnlyMetric(metric)) {
     return metric.seasonalContext?.source ===
@@ -2830,7 +2985,9 @@ function liveMetricFreshnessCopy(
       : "Current measured reading unavailable; historical date context only";
   }
   if (!metric.observedAt || metric.freshness === "missing") {
-    return "Provider reading currently unreadable";
+    return metric.modeledFlow
+      ? "NOAA estimate currently unreadable"
+      : "Provider reading currently unreadable";
   }
   const ageMinutes = Math.max(
     0,
@@ -2862,7 +3019,9 @@ function liveMetricFreshnessCopy(
     )
     ? " · Provisional"
     : "";
-  return withObservedTime + provisional;
+  return metric.modeledFlow
+    ? `Model estimate · ${withObservedTime}`
+    : withObservedTime + provisional;
 }
 
 function formatMonthDay(monthDay: string): string {
@@ -2913,10 +3072,8 @@ function PrimitiveTabBar({
         <View style={styles.primitiveTabRow}>
           {tabs.map((tab) => {
             const primitive = primitiveForTab(snapshot, tab.id);
-            const visual = resolveRiverRunVisualModel({
-              kind: tab.id,
-              primitive,
-            });
+            const accent =
+              resolveRiverRunVisualModel({ kind: tab.id, primitive }).accent;
             const active = tab.id === activeTab;
             const status = formatRiverRunTabStatus(tab.id, primitive);
             return (
@@ -2925,7 +3082,7 @@ function PrimitiveTabBar({
                 style={({ pressed }) => [
                   styles.primitiveTab,
                   active && styles.primitiveTabActive,
-                  active && { borderColor: visual.accent },
+                  active && { borderColor: accent },
                   pressed && styles.primitiveTabPressed,
                 ]}
                 onPress={() => {
@@ -2941,17 +3098,15 @@ function PrimitiveTabBar({
                   style={[
                     styles.primitiveTabIcon,
                     {
-                      borderColor: `${visual.accent}${active ? "88" : "55"}`,
-                      backgroundColor: `${visual.accent}${
-                        active ? "20" : "12"
-                      }`,
+                      borderColor: `${accent}${active ? "88" : "55"}`,
+                      backgroundColor: `${accent}${active ? "20" : "12"}`,
                     },
                   ]}
                 >
                   <Ionicons
                     name={tab.icon}
                     size={14}
-                    color={active ? visual.accent : "#DCE5EA"}
+                    color={active ? accent : "#DCE5EA"}
                   />
                 </View>
                 <Text
@@ -2969,13 +3124,13 @@ function PrimitiveTabBar({
                   <View
                     style={[
                       styles.primitiveTabDot,
-                      { backgroundColor: visual.accent },
+                      { backgroundColor: accent },
                     ]}
                   />
                   <Text
                     style={[
                       styles.primitiveTabStateText,
-                      active && { color: visual.accent },
+                      active && { color: accent },
                     ]}
                     numberOfLines={1}
                     adjustsFontSizeToFit
@@ -2986,7 +3141,7 @@ function PrimitiveTabBar({
                   <Ionicons
                     name={active ? "checkmark" : "chevron-down"}
                     size={8}
-                    color={active ? visual.accent : "rgba(255,255,255,0.68)"}
+                    color={active ? accent : "rgba(255,255,255,0.68)"}
                   />
                 </View>
                 {active
@@ -2994,7 +3149,7 @@ function PrimitiveTabBar({
                     <View
                       style={[
                         styles.primitiveTabIndicator,
-                        { backgroundColor: visual.accent },
+                        { backgroundColor: accent },
                       ]}
                     />
                   )
@@ -3022,6 +3177,9 @@ function SnapshotView({
   const tabs = primitiveTabsForSnapshot(snapshot);
   const tab = tabs.find((item) => item.id === activePrimitive) ?? tabs[0];
   const primitive = primitiveForTab(snapshot, tab.id);
+  const pushHistory = snapshot.modeledConditions
+    ? snapshot.modeledConditions.pushHistory
+    : snapshot.pushHistory;
   return (
     <View style={styles.snapshotStack}>
       <ActivePrimitivePanel key={tab.id}>
@@ -3034,10 +3192,18 @@ function SnapshotView({
           primitive={primitive}
           fishInRiver={snapshot.fishInRiver}
           winterHolding={season === "winter"}
+          modeledPush={tab.id === "push"
+            ? snapshot.modeledConditions
+            : undefined}
           contextContent={tab.id === "activity" && snapshot.activity
             ? <ActivityBreakdown activity={snapshot.activity} />
-            : tab.id === "push"
-            ? <PushHistoryStrip history={snapshot.pushHistory} />
+            : tab.id === "push" && pushHistory
+            ? (
+              <PushHistoryStrip
+                history={pushHistory}
+                modeled={!!snapshot.modeledConditions}
+              />
+            )
             : undefined}
         />
       </ActivePrimitivePanel>
@@ -3150,11 +3316,36 @@ function primitiveForTab(
     case "fish_in_river":
       return snapshot.fishInRiver;
     case "push":
+      if (snapshot.modeledConditions) {
+        if (snapshot.modeledConditions.push) {
+          return snapshot.modeledConditions.push;
+        }
+        const states = snapshot.modeledConditions.reaches.map((reach) =>
+          reach.pushState
+        );
+        return {
+          modeledFlow: true,
+          label: states.includes("possible_push")
+            ? "Possible"
+            : states.includes("fresh_flow_rise")
+            ? "Fresh flow rise"
+            : states.every((state) => state === "outside_window")
+            ? "Not monitoring yet"
+            : states.includes("unavailable")
+            ? "Unavailable"
+            : "Neutral",
+        };
+      }
       return snapshot.push;
   }
 }
 
-function PushHistoryStrip({ history }: { history: RiverRunPushHistory }) {
+function PushHistoryStrip(
+  { history, modeled = false }: {
+    history: RiverRunPushHistory;
+    modeled?: boolean;
+  },
+) {
   const reads = history.recentWindowReads ?? history.todayReads ?? [];
   const historyScrollRef = useRef<ScrollView>(null);
   if (history.status === "not_started" || history.status === "complete") {
@@ -3167,8 +3358,9 @@ function PushHistoryStrip({ history }: { history: RiverRunPushHistory }) {
         <Text style={styles.pushHistoryMeta}>OLDEST → MOST RECENT</Text>
       </View>
       <Text style={styles.pushHistoryDirection}>
-        24 four-hour periods spanning the last 4 days, in local river time.
-        Swipe to review earlier periods; the latest is on the right.
+        {modeled
+          ? "24 four-hour periods in local river time. NOAA coverage gaps show as No Read."
+          : "24 four-hour periods spanning the last 4 days, in local river time. Swipe to review earlier periods; the latest is on the right."}
       </Text>
       <ScrollView
         ref={historyScrollRef}
@@ -3310,7 +3502,7 @@ function pushHistoryColor(
   if (status === "missing") return "rgba(118,137,155,0.22)";
   if (label === "Strong") return "#3DA85F";
   if (label === "Elevated") return "#68A17B";
-  if (label === "Possible") return "#4F91BA";
+  if (label === "Possible" || label === "Fresh flow rise") return "#4F91BA";
   return "#76899B";
 }
 
@@ -3557,6 +3749,7 @@ function PrimitiveSection({
   headerMeta,
   contextLine,
   contextContent,
+  modeledPush,
   winterHolding = false,
 }: {
   index: string;
@@ -3567,6 +3760,7 @@ function PrimitiveSection({
   headerMeta?: string;
   contextLine?: string;
   contextContent?: ReactNode;
+  modeledPush?: RiverRunModeledConditions;
   winterHolding?: boolean;
 }) {
   const unavailable = primitive.score === null ||
@@ -3575,6 +3769,7 @@ function PrimitiveSection({
     kind: visualKind,
     primitive,
   });
+  const accent = visual.accent;
   const stageOnly = visualKind === "run_stage";
   const publicHeadline = stageOnly
     ? migrationStageDescription(
@@ -3592,7 +3787,9 @@ function PrimitiveSection({
     : visualKind === "activity"
     ? "Expected responsiveness if fish are present · not abundance or catch probability"
     : visualKind === "push"
-    ? "Recent direct water signal · not confirmed fish movement or abundance"
+    ? modeledPush
+      ? "NOAA flow estimate · Fish movement unverified"
+      : "Recent direct water signal · not confirmed fish movement or abundance"
     : "Seasonal presence estimate · not a live fish count or today’s river conditions";
   return (
     <View style={styles.primitiveFrame}>
@@ -3605,12 +3802,12 @@ function PrimitiveSection({
         <View
           style={[
             styles.primitiveAccent,
-            { backgroundColor: visual.accent },
+            { backgroundColor: accent },
           ]}
         />
         <View style={styles.primitiveHeader}>
           <View style={styles.primitiveIdentity}>
-            <Text style={[styles.primitiveIndex, { color: visual.accent }]}>
+            <Text style={[styles.primitiveIndex, { color: accent }]}>
               {index}
             </Text>
             <Text style={styles.primitiveTitle}>{title.toUpperCase()}</Text>
@@ -3619,7 +3816,7 @@ function PrimitiveSection({
               style={[
                 styles.primitiveHeaderState,
                 unavailable && styles.unavailable,
-                !unavailable && { color: visual.accent },
+                !unavailable && { color: accent },
               ]}
               numberOfLines={1}
               adjustsFontSizeToFit
@@ -3685,14 +3882,23 @@ function PrimitiveSection({
           ? (
             <View style={styles.pushMeaningNotice}>
               <Text style={styles.pushMeaningNoticeLabel}>
-                ESTIMATED FRESH-PUSH SIGNAL
+                {modeledPush ? "NOAA ESTIMATE" : "ESTIMATED FRESH-PUSH SIGNAL"}
               </Text>
               <Text style={styles.pushMeaningNoticeText}>
-                This estimates whether recent measured flow and/or water
-                temperature changes support a possible new movement of fish into
-                or through the river. It does not confirm fish arrived, how many
-                moved, or where they are.
+                {modeledPush
+                  ? winterHolding
+                    ? "Modeled rises use 12- and 24-hour comparisons during winter holding."
+                    : "Modeled rises use 12- and 24-hour comparisons during this species’ run window."
+                  : "This estimates whether recent measured flow and/or water temperature changes support a possible new movement of fish into or through the river. It does not confirm fish arrived, how many moved, or where they are."}
               </Text>
+              {modeledPush?.reaches.map((reach) => (
+                <Text
+                  key={reach.modelReachId}
+                  style={styles.pushMeaningNoticeText}
+                >
+                  {reach.name} · {MODELED_PUSH_LABEL[reach.pushState]}
+                </Text>
+              ))}
             </View>
           )
           : null}
@@ -3873,12 +4079,16 @@ function GaugeForecastDropdown({
     <ResultDropdown
       eyebrow="GAUGE & FORECAST CONTEXT"
       title="How this read uses river data"
-      summary="Open for gauge limits and forecast context."
+      summary={snapshot.modeledConditions
+        ? "Open for model limits and forecast context."
+        : "Open for gauge limits and forecast context."}
       icon="telescope-outline"
       accent={paper.dashboardBlue}
     >
       <View style={styles.resultDropdownSection}>
-        <Text style={styles.resultDropdownSectionLabel}>GAUGE BASIS</Text>
+        <Text style={styles.resultDropdownSectionLabel}>
+          {snapshot.modeledConditions ? "MODEL BASIS" : "GAUGE BASIS"}
+        </Text>
         <Text style={styles.resultDropdownBody}>
           {publicRiverRunTerminology(snapshot.safety.gaugeBasis)}
         </Text>
@@ -5228,6 +5438,12 @@ const styles = StyleSheet.create({
     fontFamily: paperFonts.metaMonoBold,
     fontSize: 7,
     letterSpacing: .85,
+    color: paper.dashboardMuted,
+  },
+  liveMetricReach: {
+    fontFamily: paperFonts.bodySemiBold,
+    fontSize: 10,
+    lineHeight: 13,
     color: paper.dashboardMuted,
   },
   liveMetricValue: {

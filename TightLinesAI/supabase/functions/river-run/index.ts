@@ -77,6 +77,12 @@ import {
   upsertTimingObservationFromConditionRefresh,
   validateConfigurationRevision,
 } from "../_shared/riverRunEngine/index.ts";
+import { RIVER_RUN_NOAA_MODELED_REACHES } from "../_shared/riverRunEngine/config/noaaModeledReaches.ts";
+import { readNoaaModeledConditions } from "../_shared/riverRunEngine/data/noaaModeledFlow.ts";
+import {
+  directEventWindowKeys,
+  PUSH_HISTORY_WINDOW_COUNT,
+} from "../_shared/riverRunEngine/snapshot/refreshSlots.ts";
 import {
   checkUserRateLimit,
   rateLimitExceededResponse,
@@ -100,7 +106,6 @@ const RIVER_RUN_SNAPSHOT_RATE_LIMITS = [
   { windowSeconds: 86400, maxRequests: 1000 },
 ];
 const PROVIDER_TIMEOUT_MS = 8_000;
-const PUSH_HISTORY_WINDOW_COUNT = 24;
 const PUSH_HISTORY_DATE_LOOKBACK_DAYS = 4;
 const INTERNAL_KEY_HEADER = "x-river-run-internal-key";
 const CLIENT_CAPABILITIES_HEADER = "x-finfindr-river-run-capabilities";
@@ -111,6 +116,8 @@ const MIDWEST_OWNER_REVIEW_RIVER_IDS = new Set([
 ]);
 const FALL_2026_OWNER_REVIEW_CAPABILITY = "fall-2026-owner-review-v1";
 const TURBIDITY_CLIENT_CAPABILITY = "river-turbidity-v1";
+const BETSIE_NOAA_CLIENT_CAPABILITY = "betsie-noaa-v1";
+const MODELED_FLOW_CLIENT_CAPABILITY = "river-run-noaa-v1";
 const FALL_2026_OWNER_REVIEW_RIVER_IDS = new Set([
   "clackamas",
   "manitowoc",
@@ -650,11 +657,12 @@ export async function handleRiverRunRequest(
       : null,
     auth.email,
   );
+  const now = deps.now ?? new Date();
   const timing = resolveRequestTiming(
     url,
     river,
     run,
-    deps.now ?? new Date(),
+    now,
     deps.allowTestOverrides === true,
   );
   const liveConditionsTiming = resolveRiverLiveConditionsTiming({
@@ -662,7 +670,7 @@ export async function handleRiverRunRequest(
     river,
     runs: deps.runs ?? RIVER_RUN_RUN_PROFILES,
     fallbackRun: run,
-    now: deps.now ?? new Date(),
+    now,
     allowTestOverrides: deps.allowTestOverrides === true,
   });
   const freeTrialKey: FreeRiverRunTrialKey = {
@@ -695,7 +703,7 @@ export async function handleRiverRunRequest(
   }
   try {
     const providerFetch = deps.fetchFn ?? fetch;
-    const [result, riverConditions, fishCounts] = await Promise.all([
+    const [result, riverConditions, fishCounts, modeled] = await Promise.all([
       readOrBuildSnapshot({
         client,
         river,
@@ -729,7 +737,15 @@ export async function handleRiverRunRequest(
         river,
         species: run.species,
         fetchFn: withTimeoutFetch(providerFetch, PROVIDER_TIMEOUT_MS),
-        now: deps.now ?? new Date(),
+        now,
+      }),
+      readModeledConditionsForClient({
+        req,
+        river,
+        run,
+        now,
+        timing,
+        fetchFn: providerFetch,
       }),
     ]);
     const pushHistory = await resolvePushHistoryContext({
@@ -765,6 +781,7 @@ export async function handleRiverRunRequest(
         presentation,
         riverConditions: riverConditionsForClient(req, riverConditions),
         fishCounts,
+        modeled,
       }),
       accessTier: tier === "free" ? "free_trial" : "angler",
     });
@@ -934,7 +951,7 @@ async function handleOwnerReviewSnapshot(
   const providerFetch = deps.fetchFn ?? fetch;
 
   try {
-    const [result, riverConditions, fishCounts] = await Promise.all([
+    const [result, riverConditions, fishCounts, modeled] = await Promise.all([
       readOrBuildSnapshot({
         client,
         river,
@@ -970,6 +987,15 @@ async function handleOwnerReviewSnapshot(
         fetchFn: withTimeoutFetch(providerFetch, PROVIDER_TIMEOUT_MS),
         now,
       }),
+      readModeledConditionsForClient({
+        req,
+        river,
+        run,
+        now,
+        timing,
+        fetchFn: providerFetch,
+        ownerReview: true,
+      }),
     ]);
     const pushHistory = await resolvePushHistoryContext({
       client,
@@ -989,6 +1015,7 @@ async function handleOwnerReviewSnapshot(
       presentation,
       riverConditions: riverConditionsForClient(req, riverConditions),
       fishCounts,
+      modeled,
     }));
   } catch (error) {
     console.error("[river-run] owner-review snapshot failed", {
@@ -1002,6 +1029,41 @@ async function handleOwnerReviewSnapshot(
       503,
     );
   }
+}
+
+async function readModeledConditionsForClient(input: {
+  req: Request;
+  river: RiverProfile;
+  run: RiverRunProfile;
+  now: Date;
+  timing: Pick<RequestTiming, "localDate" | "refreshSlot">;
+  fetchFn: RiverRunFetch;
+  ownerReview?: boolean;
+}) {
+  const { req, river, run, now, timing, fetchFn } = input;
+  if (run.season !== "fall" && run.season !== "winter") return;
+  if (
+    !clientHasCapability(req, MODELED_FLOW_CLIENT_CAPABILITY) &&
+    !(input.ownerReview && river.riverId === "betsie" &&
+      clientHasCapability(req, BETSIE_NOAA_CLIENT_CAPABILITY))
+  ) return;
+  if (!Object.hasOwn(RIVER_RUN_NOAA_MODELED_REACHES, river.riverId)) return;
+  const config = RIVER_RUN_NOAA_MODELED_REACHES[
+    river.riverId as keyof typeof RIVER_RUN_NOAA_MODELED_REACHES
+  ];
+  return {
+    conditions: await readNoaaModeledConditions({
+      reaches: config.reaches,
+      run,
+      now,
+      timezone: river.timezone,
+      localDate: timing.localDate,
+      refreshSlot: timing.refreshSlot,
+      fetchFn,
+    }),
+    gaugeBasis: config.scope +
+      " Gauge height, water temperature, and clarity require separate sources.",
+  };
 }
 
 async function resolvePushHistoryContext(input: {
@@ -1304,26 +1366,6 @@ function pushWindowRead(
     ...resolvePushReadWindow(read.refreshSlot),
     isCurrent,
   };
-}
-
-function directEventWindowKeys(
-  localDate: string,
-  refreshSlot: string,
-): Array<{ localDate: string; refreshSlot: string }> {
-  const effectiveSlot = refreshSlot === "21:00" ? "20:00" : refreshSlot;
-  const hour = Number(effectiveSlot.slice(0, 2));
-  const anchor = Date.parse(
-    `${localDate}T${String(hour).padStart(2, "0")}:00:00Z`,
-  );
-  return Array.from({ length: PUSH_HISTORY_WINDOW_COUNT }, (_, index) => {
-    const at = new Date(
-      anchor - (PUSH_HISTORY_WINDOW_COUNT - 1 - index) * 4 * 60 * 60 * 1000,
-    );
-    return {
-      localDate: at.toISOString().slice(0, 10),
-      refreshSlot: `${String(at.getUTCHours()).padStart(2, "0")}:00`,
-    };
-  });
 }
 
 function missingPushWindow(
@@ -2310,6 +2352,7 @@ function shapeSnapshotResponse(input: {
   };
   riverConditions: RiverLiveConditions;
   fishCounts?: RiverRunFishCountRead;
+  modeled?: Awaited<ReturnType<typeof readModeledConditionsForClient>>;
 }) {
   const next = resolveNextConditionRefresh({
     localDate: input.timing.localDate,
@@ -2346,6 +2389,7 @@ function shapeSnapshotResponse(input: {
     activity: input.condition.activity,
     fishInRiver: input.dailySnapshot.fishInRiver,
     riverConditions: input.riverConditions,
+    modeledConditions: input.modeled?.conditions,
     fishCounts: input.fishCounts,
     gauge: input.condition.sourceMetrics.gauge,
     weather: input.condition.sourceMetrics.weather,
@@ -2360,7 +2404,8 @@ function shapeSnapshotResponse(input: {
       : undefined,
     safety: {
       regulationReminder: input.presentation.regulationReminderCopy,
-      gaugeBasis: publicRiverRunTerminology(input.river.gaugeLimitationCopy),
+      gaugeBasis: input.modeled?.gaugeBasis ??
+        publicRiverRunTerminology(input.river.gaugeLimitationCopy),
       activityDisclaimer:
         "Fishing Shape describes presentation conditions, not wading or boating safety.",
     },

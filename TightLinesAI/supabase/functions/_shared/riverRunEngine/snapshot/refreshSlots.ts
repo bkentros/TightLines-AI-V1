@@ -6,6 +6,7 @@ import {
 import type { ConditionRefreshSchedule, RiverRunProfile } from "../types.ts";
 
 export type RefreshSlot = string;
+export const PUSH_HISTORY_WINDOW_COUNT = 24;
 
 export type LocalDateTimeInput = {
   localDate: string;
@@ -91,6 +92,23 @@ export function resolvePushReadWindow(refreshSlot: RefreshSlot): {
     startTime: `${String(startHour).padStart(2, "0")}:00`,
     endTime: `${String(endHour).padStart(2, "0")}:00`,
   };
+}
+
+export function directEventWindowKeys(
+  localDate: string,
+  refreshSlot: RefreshSlot,
+): Array<{ localDate: string; refreshSlot: RefreshSlot }> {
+  const effectiveSlot = refreshSlot === "21:00" ? "20:00" : refreshSlot;
+  const anchor = Date.parse(`${localDate}T${effectiveSlot}:00Z`);
+  return Array.from({ length: PUSH_HISTORY_WINDOW_COUNT }, (_, index) => {
+    const at = new Date(
+      anchor - (PUSH_HISTORY_WINDOW_COUNT - 1 - index) * 4 * 60 * 60 * 1000,
+    );
+    return {
+      localDate: at.toISOString().slice(0, 10),
+      refreshSlot: at.toISOString().slice(11, 16),
+    };
+  });
 }
 
 function buildNext(

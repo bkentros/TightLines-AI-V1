@@ -483,10 +483,12 @@ function scoreDirectEventPush(input: PushScoreInput): PushScoreResult {
   };
 }
 
-function resolveDirectEvent(input: {
+export function resolveDirectEvent(input: {
   series: DirectEventSample[];
   direction: "rise" | "drop";
-  thresholds: Array<{ absolute: number; percent?: number }>;
+  thresholds:
+    | Array<{ absolute: number; percent?: number }>
+    | ((windowEndAt: string) => Array<{ absolute: number; percent?: number }>);
   triggerWindows: Array<12 | 24>;
   persistenceHours: number;
   fullRetentionFraction: number;
@@ -502,8 +504,12 @@ function resolveDirectEvent(input: {
     baseline: number;
     level: DirectSignalLevel;
     hours: 12 | 24;
+    threshold: { absolute: number; percent?: number };
   }> = [];
   for (let index = 0; index < series.length; index++) {
+    const thresholds = typeof input.thresholds === "function"
+      ? input.thresholds(series[index].windowEndAt)
+      : input.thresholds;
     for (const hours of input.triggerWindows) {
       const prior = sampleAt(
         series,
@@ -515,13 +521,14 @@ function resolveDirectEvent(input: {
         ? series[index].value - prior.value
         : prior.value - series[index].value;
       const percent = change / prior.value * 100;
-      const level = thresholdLevel(change, percent, input.thresholds);
+      const level = thresholdLevel(change, percent, thresholds);
       if (level > 0) {
         candidates.push({
           at: series[index].windowEndAt,
           baseline: prior.value,
           level,
           hours,
+          threshold: thresholds[0],
         });
       }
     }
@@ -577,7 +584,7 @@ function resolveDirectEvent(input: {
     ? retainedChange / onset.baseline * 100
     : 0;
   if (
-    thresholdLevel(retainedChange, retainedPercent, [input.thresholds[0]]) === 0
+    thresholdLevel(retainedChange, retainedPercent, [onset.threshold]) === 0
   ) {
     level = 0;
   }

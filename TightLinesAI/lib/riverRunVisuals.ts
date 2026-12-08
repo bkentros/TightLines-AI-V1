@@ -125,12 +125,14 @@ function pushModel(
 ): RiverRunVisualModel {
   const selectedIndex = indexFor(
     ["neutral", "possible", "elevated", "strong"],
-    normalize(primitive.label),
+    primitive.label === "Fresh flow rise"
+      ? "possible"
+      : normalize(primitive.label),
   );
   const inactive = primitive.label === "Not monitoring yet" ||
     primitive.label === "Complete" || primitive.label === "Offseason";
-  const unavailable = primitive.score == null ||
-    primitive.label === "Unavailable";
+  const unavailable = primitive.label === "Unavailable" ||
+    (!primitive.modeledFlow && primitive.score == null);
   return baseModel({
     kind: "push",
     kicker: "RECENT WATER EVENT",
@@ -139,7 +141,9 @@ function pushModel(
     stops: PUSH_FOUR,
     selectedIndex: inactive || unavailable ? null : selectedIndex,
     stateLabel: primitive.label,
-    stateNote: inactive
+    stateNote: primitive.modeledFlow
+      ? "NOAA MODELED FLOW · FISH MOVEMENT UNVERIFIED"
+      : inactive
       ? "MONITORED FROM BEGINNING THROUGH TAPERING"
       : unavailable
       ? "NO QUALIFYING DIRECT WATER SOURCES"

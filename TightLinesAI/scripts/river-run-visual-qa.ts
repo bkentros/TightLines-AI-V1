@@ -33,6 +33,27 @@ const TARGETS = {
 const seen = new Map<RiverRunVisualKind, Set<string>>();
 let visualCount = 0;
 
+const measuredPush = resolveRiverRunVisualModel({
+  kind: "push",
+  primitive: { label: "Possible", score: 64 },
+});
+for (
+  const [label, selectedIndex] of [
+    ["Neutral", 0],
+    ["Possible", 1],
+    ["Fresh flow rise", 1],
+    ["Unavailable", null],
+  ] as const
+) {
+  const modeledPush = resolveRiverRunVisualModel({
+    kind: "push",
+    primitive: { label, modeledFlow: true },
+  });
+  assert.deepEqual(modeledPush.stops, measuredPush.stops);
+  assert.equal(modeledPush.selectedIndex, selectedIndex);
+  assert.match(modeledPush.stateNote, /NOAA MODELED FLOW/);
+}
+
 const EXPECTED_SELECTED_INDEX: Record<
   RiverRunVisualKind,
   Record<string, number | null>

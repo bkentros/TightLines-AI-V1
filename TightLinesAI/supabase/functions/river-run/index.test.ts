@@ -18,6 +18,9 @@ import {
   PERE_MARQUETTE_FALL_CHINOOK_RUN_PROFILE,
   PERE_MARQUETTE_FALL_STEELHEAD_RUN_PROFILE,
   PERE_MARQUETTE_RIVER_PROFILE,
+  resolveActiveRunWindow,
+  RIVER_RUN_RIVER_PROFILES,
+  RIVER_RUN_RUN_PROFILES,
   type RiverRunConditionRefreshRow,
   type RiverRunDailySnapshotRow,
   serializeConditionRefresh,
@@ -25,6 +28,7 @@ import {
   type SupabaseLikeClient,
   WISCONSIN_WINTER_PASS1_DECISIONS,
 } from "../_shared/riverRunEngine/index.ts";
+import { RIVER_RUN_NOAA_MODELED_REACHES } from "../_shared/riverRunEngine/config/noaaModeledReaches.ts";
 
 class MockQuery {
   filters: Record<string, unknown> = {};
@@ -949,6 +953,346 @@ Deno.test("owner-review snapshot rejects authenticated non-admin users", async (
   );
   assertEquals(response.status, 403);
   assertEquals((await json(response)).error, "river_run_review_forbidden");
+});
+
+const BETSIE_PILOT_CAPABILITY = "betsie-noaa-v1";
+
+function noaaAnalysisResponse(
+  reachId: string,
+  now: Date,
+  flow: (hoursAgo: number) => number | undefined,
+) {
+  return Response.json({
+    reach: { reachId },
+    analysisAssimilation: {
+      series: {
+        units: "ft³/s",
+        data: Array.from({ length: 28 }, (_, hoursAgo) => ({
+          validTime: new Date(now.getTime() - hoursAgo * 3_600_000)
+            .toISOString().replace(".000Z", "Z"),
+          flow: flow(hoursAgo),
+        })),
+      },
+    },
+  });
+}
+
+Deno.test("Betsie NOAA owner pilot covers both reaches and all four released runs", async () => {
+  for (
+    const [runId, reportTime, expected] of [
+      ["betsie_fall_chinook", "2026-09-17T18:00:00Z", "possible_push"],
+      ["betsie_fall_coho", "2026-10-01T18:00:00Z", "possible_push"],
+      ["betsie_fall_steelhead", "2026-11-17T18:00:00Z", "possible_push"],
+      ["betsie_winter_steelhead", "2027-01-10T18:00:00Z", "fresh_flow_rise"],
+    ]
+  ) {
+    const now = new Date(reportTime);
+    const client = new MockClient({ email: "brandonkentros@icloud.com" });
+    const noaaCalls: string[] = [];
+    const response = await handleRiverRunRequestBase(
+      request(
+        `/review/snapshot?riverId=betsie&runId=${runId}&presentationState=MI`,
+        {
+          clientCapabilities: BETSIE_PILOT_CAPABILITY,
+        },
+      ),
+      {
+        createAdminClient: () => client,
+        now,
+        weatherSnapshot: {},
+        fetchFn: (input) => {
+          const url = new URL(String(input));
+          assertEquals(url.hostname, "api.water.noaa.gov");
+          if (url.pathname.startsWith("/nwm/")) {
+            assertEquals(
+              url.searchParams.get("configuration"),
+              "analysis_assim",
+            );
+            return Promise.resolve(Response.json([]));
+          }
+          const reachId = url.pathname.split("/").at(-2)!;
+          noaaCalls.push(reachId);
+          return Promise.resolve(
+            noaaAnalysisResponse(
+              reachId,
+              now,
+              (hoursAgo) =>
+                reachId === "12228511" ? hoursAgo < 5 ? 250 : 100 : 300,
+            ),
+          );
+        },
+      },
+    );
+
+    const body = await json(response);
+    assertEquals(response.status, 200);
+    assertEquals(noaaCalls.sort(), ["12228511", "12228557"]);
+    assertEquals(
+      body.modeledConditions.reaches.map((reach: Record<string, unknown>) => [
+        reach.name,
+        reach.estimatedCfs,
+        reach.trend,
+        reach.pushState,
+      ]),
+      [
+        ["Betsie Lake–US-31", 250, "Rising", expected],
+        ["US-31–Homestead", 300, "Steady", "no_fresh_rise"],
+      ],
+    );
+    assertEquals(body.gauge, undefined);
+    assertEquals(
+      body.modeledConditions.push.label,
+      expected === "fresh_flow_rise" ? "Fresh flow rise" : "Possible",
+    );
+    assertEquals(
+      body.modeledConditions.pushHistory.recentWindowReads.length,
+      24,
+    );
+    assertEquals(
+      body.modeledConditions.pushHistory.currentWindow.refreshSlot,
+      "12:00",
+    );
+    assertEquals(body.push.score, null);
+    assertEquals(body.fishability.score, null);
+    assertEquals(body.riverConditions.metrics, []);
+  }
+});
+
+Deno.test("Betsie NOAA pilot is hidden on public, unauthorized, and older client requests", async () => {
+  const query =
+    "?riverId=betsie&runId=betsie_fall_chinook&presentationState=MI";
+  const checks = [
+    {
+      path: "/snapshot",
+      email: "brandonkentros@icloud.com",
+      capability: BETSIE_PILOT_CAPABILITY,
+      status: 200,
+    },
+    {
+      path: "/review/snapshot",
+      email: "angler@example.com",
+      capability: BETSIE_PILOT_CAPABILITY,
+      status: 403,
+    },
+    {
+      path: "/review/snapshot",
+      email: "brandonkentros@icloud.com",
+      capability: undefined,
+      status: 200,
+    },
+  ];
+  for (const check of checks) {
+    let requestedProvider = false;
+    const response = await handleRiverRunRequest(
+      request(check.path + query, { clientCapabilities: check.capability }),
+      {
+        createAdminClient: () => new MockClient({ email: check.email }),
+        now: new Date("2026-09-17T18:00:00Z"),
+        weatherSnapshot: {},
+        gaugeObservations: [],
+        fetchFn: () => {
+          requestedProvider = true;
+          return Promise.resolve(new Response(null, { status: 503 }));
+        },
+      },
+    );
+    assertEquals(response.status, check.status);
+    assertEquals((await json(response)).modeledConditions, undefined);
+    assertEquals(requestedProvider, false);
+  }
+});
+
+Deno.test("NOAA reports cover every ungauged corridor and all 29 fall and winter profiles", async () => {
+  const ungauged = RIVER_RUN_RIVER_PROFILES.filter((river) =>
+    river.foundation?.reaches.length &&
+    river.foundation.reaches.every((reach) => !reach.gaugeRepresented)
+  );
+  assertEquals(
+    ungauged.map((river) => river.riverId).sort(),
+    Object.keys(RIVER_RUN_NOAA_MODELED_REACHES).sort(),
+  );
+  const watchFields = [
+    "activity",
+    "runStage",
+    "fishability",
+    "fishInRiver",
+    "push",
+  ];
+  let checked = 0;
+  for (const river of ungauged) {
+    const config = RIVER_RUN_NOAA_MODELED_REACHES[
+      river.riverId as keyof typeof RIVER_RUN_NOAA_MODELED_REACHES
+    ];
+    for (
+      const run of RIVER_RUN_RUN_PROFILES.filter((run) =>
+        run.riverId === river.riverId &&
+        (run.season === "fall" || run.season === "winter")
+      )
+    ) {
+      const referenceDate = run.season === "fall" ? "2026-10-09" : "2027-01-15";
+      const date = addDays(
+        resolveActiveRunWindow(run, referenceDate).startDate,
+        7,
+      );
+      const now = new Date(date + "T18:00:00Z");
+      const expectedIds = config.reaches.map((reach) => reach.modelReachId);
+      const read = async (capability: string, ownerReview = false) => {
+        const providerIds: number[] = [];
+        const response = await handleRiverRunRequest(
+          request(
+            `${
+              ownerReview ? "/review" : ""
+            }/snapshot?riverId=${river.riverId}&runId=${run.runId}&presentationState=${river.state}`,
+            { clientCapabilities: `river-turbidity-v1,${capability}` },
+          ),
+          {
+            createAdminClient: () =>
+              new MockClient({
+                email: ownerReview
+                  ? "brandonkentros@icloud.com"
+                  : "angler@example.com",
+              }),
+            now,
+            weatherSnapshot: {},
+            gaugeObservations: [],
+            turbidityObservationsBySource: {},
+            fetchFn: (input) => {
+              const url = new URL(String(input));
+              if (url.hostname !== "api.water.noaa.gov") {
+                return Promise.resolve(new Response(null, { status: 503 }));
+              }
+              if (url.pathname.startsWith("/nwm/")) {
+                assertMatch(
+                  url.pathname,
+                  new RegExp(`/${expectedIds.join(",")}/$`),
+                );
+                return Promise.resolve(Response.json([]));
+              }
+              const id = url.pathname.split("/").at(-2)!;
+              providerIds.push(Number(id));
+              return Promise.resolve(noaaAnalysisResponse(
+                id,
+                now,
+                (hoursAgo) =>
+                  Number(id) === expectedIds[0] && hoursAgo < 8 ? 120_000 : 100,
+              ));
+            },
+          },
+        );
+        assertEquals(response.status, 200, run.runId);
+        return { body: await json(response), providerIds };
+      };
+      const [modeled, legacy, owner] = await Promise.all([
+        read("river-run-noaa-v1"),
+        read(BETSIE_PILOT_CAPABILITY),
+        read("river-run-noaa-v1", true),
+      ]);
+      assertEquals(
+        modeled.providerIds.sort(),
+        expectedIds.toSorted(),
+        run.runId,
+      );
+      assertEquals(legacy.providerIds, [], run.runId);
+      assertEquals(legacy.body.modeledConditions, undefined, run.runId);
+      assertEquals(modeled.body.accessTier, "angler", run.runId);
+      const flow = modeled.body.modeledConditions;
+      assertEquals(flow, owner.body.modeledConditions, run.runId);
+      assertEquals(
+        flow.reaches.map((reach: { modelReachId: number }) =>
+          reach.modelReachId
+        ),
+        expectedIds,
+      );
+      assertEquals(flow.reaches[0].estimatedCfs, 120_000);
+      assertEquals(
+        flow.reaches[0].pushState,
+        run.runType === "holding" ? "fresh_flow_rise" : "possible_push",
+        run.runId,
+      );
+      assertEquals(flow.reaches[1].pushState, "no_fresh_rise", run.runId);
+      assertEquals(flow.push.score, 64, run.runId);
+      assertEquals(flow.pushHistory.recentWindowReads.length, 24, run.runId);
+      assertEquals(
+        flow.pushHistory.currentWindow.refreshSlot,
+        "12:00",
+        run.runId,
+      );
+      assertEquals(
+        modeled.body.riverConditions,
+        legacy.body.riverConditions,
+        run.runId,
+      );
+      for (const field of watchFields) {
+        assertEquals(
+          modeled.body[field],
+          legacy.body[field],
+          `${run.runId}: ${field}`,
+        );
+      }
+      checked++;
+    }
+  }
+  assertEquals(checked, 29);
+});
+
+Deno.test("NOAA rollout keeps authentication, release, and trial gates ahead of provider reads", async () => {
+  const check = async (
+    path: string,
+    riverId: string,
+    client: MockClient,
+    status: number,
+    token?: string | null,
+    releasedRunIds: RiverRunHandlerDeps["releasedRunIds"] = "all",
+  ) => {
+    let noaaRequests = 0;
+    const response = await handleRiverRunRequest(
+      request(
+        `${path}?riverId=${riverId}&runId=${riverId}_fall_chinook&presentationState=MI`,
+        { clientCapabilities: "river-run-noaa-v1", token },
+      ),
+      {
+        createAdminClient: () => client,
+        releasedRunIds,
+        now: new Date("2026-09-21T18:00:00Z"),
+        weatherSnapshot: {},
+        gaugeObservations: [],
+        fetchFn: (input) => {
+          if (new URL(String(input)).hostname === "api.water.noaa.gov") {
+            noaaRequests++;
+          }
+          return Promise.resolve(new Response(null, { status: 503 }));
+        },
+      },
+    );
+    assertEquals(response.status, status);
+    assertEquals((await json(response)).modeledConditions, undefined);
+    assertEquals(noaaRequests, 0);
+  };
+  const angler = new MockClient({ email: "angler@example.com" });
+  await check("/snapshot", "platte", angler, 401, null);
+  await check("/review/snapshot", "platte", angler, 403);
+  await check("/snapshot", "platte", angler, 404, undefined, [
+    "pere_marquette_fall_chinook",
+  ]);
+  await check(
+    "/snapshot",
+    "platte",
+    new MockClient({
+      subscriptionTier: "free",
+      freeRiverRunTrial: {
+        usedAt: "2026-09-20T19:00:00Z",
+        riverId: "betsie",
+        runId: "betsie_fall_chinook",
+      },
+    }),
+    403,
+  );
+  await check(
+    "/snapshot",
+    "pere_marquette",
+    angler,
+    200,
+  );
 });
 
 Deno.test("owner-review catalog retains publicly released Midwest rivers for older clients", async () => {

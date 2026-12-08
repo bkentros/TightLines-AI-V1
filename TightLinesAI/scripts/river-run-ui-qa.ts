@@ -450,13 +450,23 @@ assert.match(
 );
 assert.match(
   riverRunScreen,
-  /snapshot\.push\.model\s*===\s*"direct_event_state"[\s\S]*?PRIMITIVE_TABS\.filter\(\(tab\)\s*=>\s*tab\.id\s*!==\s*"push"\)/,
-  "Push Watch must be shown only for direct-event-capable snapshots",
+  /snapshot\.push\.model\s*===\s*"direct_event_state"\s*\|\|\s*snapshot\.modeledConditions[\s\S]*?PRIMITIVE_TABS\.filter\(\(tab\)\s*=>\s*tab\.id\s*!==\s*"push"\)/,
+  "Push Watch requires a direct-event model or the scoped NOAA pilot payload",
 );
 assert.match(
   riverRunVisualSources,
   /PUSH_FOUR[\s\S]*?Neutral[\s\S]*?Possible[\s\S]*?Elevated[\s\S]*?Strong/,
   "Push Watch must retain its positive-only Neutral-to-Strong order",
+);
+assert.doesNotMatch(riverRunScreen, /<ModeledReachRows\b/);
+assert.match(riverRunScreen, /liveMetricGrid[\s\S]*?<LiveMetricTile/);
+assert.match(
+  riverRunScreen,
+  /modeledConditions\.pushHistory[\s\S]*?<PushHistoryStrip/,
+);
+assert.match(
+  riverRunScreen,
+  /<RiverRunVisual kind=\{visualKind\} primitive=\{primitive\} \/>/,
 );
 assert.match(
   riverRunScreen,

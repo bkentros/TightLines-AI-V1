@@ -3,6 +3,7 @@ export type RiverRunSeason = "spring" | "summer" | "fall" | "winter";
 export type RiverRunSupportStatus = "beta" | "verified";
 
 export type RiverRunPrimitiveDisplay = {
+  modeledFlow?: true;
   score?: number | null;
   maximum?: number;
   riverCeiling?: number;
@@ -285,7 +286,12 @@ export type RiverRunLiveConditionMetric = {
   approvalStatus?: string;
   qualifier?: string;
   sourceId: string;
-  provider: "USGS" | "MONITOR_MY_WATERSHED" | "NOAA_NDBC" | "WA_ECOLOGY";
+  provider:
+    | "USGS"
+    | "MONITOR_MY_WATERSHED"
+    | "NOAA_NDBC"
+    | "WA_ECOLOGY"
+    | "NOAA_NWM";
   stationName: string;
   siteId: string;
   representedReach: string;
@@ -441,6 +447,28 @@ export type RiverRunPushWindowRead = {
   isCurrent: boolean;
 };
 
+export type RiverRunModeledConditions = {
+  push?: RiverRunPush;
+  pushHistory?: RiverRunPushHistory;
+  reaches: Array<{
+    name: string;
+    modelReachId: number;
+    asOf: string | null;
+    estimatedCfs: number | null;
+    seasonalLabel: "Below typical" | "Near typical" | "Above typical" | null;
+    trend: "Rising" | "Steady" | "Falling" | "Variable" | null;
+    typicalRangeCfs?: readonly [number, number] | null;
+    changeCfs?: number | null;
+    percentChange?: number | null;
+    pushState:
+      | "possible_push"
+      | "fresh_flow_rise"
+      | "no_fresh_rise"
+      | "unavailable"
+      | "outside_window";
+  }>;
+};
+
 export type RiverRunSnapshotResponse = {
   riverId: string;
   runId: string;
@@ -467,6 +495,7 @@ export type RiverRunSnapshotResponse = {
   activity?: RiverRunActivity | null;
   fishInRiver: RiverRunFishInRiver;
   riverConditions?: RiverRunLiveConditions;
+  modeledConditions?: RiverRunModeledConditions;
   fishCounts?: RiverRunFishCounts;
   gauge?: RiverRunGauge | null;
   weather?: RiverRunWeather | null;
