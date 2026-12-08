@@ -105,7 +105,9 @@ export const WISCONSIN_WINTER_CONFIGURATION_DOCUMENTS:
       );
       return {
         ...base,
-        configVersion: `2026-09-28-${river.riverId}-wisconsin-winter-pass3-v1`,
+        configVersion: river.riverId === "root"
+          ? "2026-12-08-root-wisconsin-winter-pass4-v1"
+          : `2026-09-28-${river.riverId}-wisconsin-winter-pass3-v1`,
         movementEngineVersion: [
           base.movementEngineVersion,
           getMovementEngineDefinition("stable_cool_holding").version,

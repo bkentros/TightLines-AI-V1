@@ -1334,6 +1334,10 @@ Deno.test("Root Steelhead Push Watch spans December and hands off to winter on J
     );
     assertEquals(response.status, 200);
     const body = await json(response);
+    assertEquals(
+      body.configVersion,
+      "2026-12-08-root-wisconsin-winter-pass4-v1",
+    );
     assertEquals(body.modeledConditions.push.label, expected);
     assertEquals(
       body.modeledConditions.pushHistory.trackingEndDate,
