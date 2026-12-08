@@ -28,3 +28,7 @@ Push Watch uses the Betsie four-hour checkpoints and 12- and 24-hour comparisons
 The public snapshot endpoint serves modeled reports when the client advertises `river-run-noaa-v1` and passes existing seasonal and account access checks. Older builds keep their previous reports. Accounts using the one-time free trial get the same report for the claimed refresh slot. The 15-minute foreground checks apply to subscribers and owner review. The owner-only Betsie capability continues to work for review clients built during the pilot.
 
 The linked database and the repo agree through migration `20261202000000`. Running the linked migration dry run reported the database up to date. The NOAA rollout uses the existing report storage and entitlement checks.
+
+River Run Edge Function v102 serves the compatible public client with JWT verification. A production subscriber smoke test returned usable NOAA flow and Push Watch for all 24 fall reports offered on December 8, 2026. All five winter profiles passed the production release-gate check and will open on their configured dates. Legacy clients retained their measured and seasonal payloads, and the subscriber account received HTTP 403 on the owner route.
+
+The EAS store archive contains FinFindr 1.19 and the NOAA client capability. The generated iOS project targets iOS 16.4 or later under Expo SDK 57. The published 1.18 build lists iOS 15.1 as its minimum. [Expo SDK support matrix](https://docs.expo.dev/versions/latest/)
