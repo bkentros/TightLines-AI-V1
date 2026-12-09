@@ -66,6 +66,7 @@ export type PierCastConditionsCatalogCityV4 = Omit<
 > & {
   /** Discovery-only roster. No retired score or calibration fields are exposed. */
   supportedSpeciesIds: PierCastSpeciesId[];
+  targetAuditVersion?: string;
 };
 
 export type PierCastConditionsCatalogResponseV4 = {
@@ -235,6 +236,7 @@ export type PierCastLocalFisheryContextV4 = {
   status: "available" | "unavailable";
   label: "established" | "documented" | "limited_evidence" | null;
   evidenceIds: string[];
+  riverName?: string;
   /** Local context is explanatory only and never participates in ranking. */
   affectsRanking: false;
 };
@@ -274,6 +276,7 @@ export type PierCastConditionsOutlookV4 = {
   formulaVersion: typeof PIER_CAST_CONDITIONS_FORMULA_VERSION;
   rankingVersion: typeof PIER_CAST_RANKING_VERSION;
   generatedAt: string;
+  targetAuditVersion?: string;
   source: {
     status: "fresh_archived_complete_cycle";
     productId: "NOAA_NOS_LMHOFS_REGULARGRID";
@@ -360,6 +363,7 @@ export type PierCastCityReportReadV4 = {
   basinId: string;
   timezone: PierCastLeaderboardCityReadV4["timezone"];
   selectedSpeciesId: PierCastSpeciesId;
+  targetAuditVersion?: string;
   species: PierCastSpeciesConditionsReadV4[];
   currentTemperature: PierCastModeledTemperaturePointV4 | null;
   temperatureTimeline: PierCastModeledTemperaturePointV4[];

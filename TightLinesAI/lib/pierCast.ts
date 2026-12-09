@@ -9,6 +9,7 @@ import type {
 import type {
   PierCastConditionsMapResponseV4,
   PierCastConditionsCatalogResponseV4,
+  PierCastCityReportReadV4,
   PierCastLeaderboardResponseV4,
   PierCastObservedTemperatureMapResponseV1,
   PierCastSavedReportEnvelopeV4,
@@ -33,6 +34,13 @@ import {
   projectPierCastLeaderboardV5,
   projectPierCastTargetSpeciesSummariesV5,
 } from "./pierCastOpportunityV5";
+import {
+  addAuditedPierStructures,
+  getAuditedPierTarget,
+  getAuditedPierTargets,
+  PIER_CAST_TARGET_AUDIT,
+} from "../supabase/functions/_shared/pierCastEngine/config/lakeHuronPierTargets";
+import { adaptPierCastCityReportToAuditedTargets } from "../supabase/functions/_shared/pierCastEngine/pipeline/conditionsV4";
 
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
@@ -59,9 +67,24 @@ export class PierCastRequestError extends Error {
 export async function fetchPierCastConditionsCatalog(): Promise<
   PierCastConditionsCatalogResponseV4
 > {
-  return validatePierCastConditionsCatalog(
-    await pierCastGet("conditions/catalog", false),
+  const catalog = validatePierCastConditionsCatalog(
+    await pierCastGet(`conditions/catalog?targetAudit=${PIER_CAST_TARGET_AUDIT}`, false),
   );
+  return {
+    ...catalog,
+    cities: catalog.cities.map((city) => {
+      const audited = getAuditedPierTargets(city.cityId);
+      return audited
+        ? {
+          ...city,
+          structures: addAuditedPierStructures(city.cityId, city.structures),
+          supportedSpeciesIds: audited
+            .filter((target) => city.supportedSpeciesIds.includes(target.speciesId))
+            .map((target) => target.speciesId),
+        }
+        : city;
+    }),
+  };
 }
 
 export function fetchPierCastOwnerReviewCatalog(): Promise<
@@ -203,20 +226,30 @@ function readErrorMessage(parsed: unknown, status: number): string {
 async function fetchPierCastTargetConditionsTransport(
   speciesId?: PierCastSpeciesId,
 ): Promise<PierCastLeaderboardResponseV4> {
-  const query = speciesId ? `?speciesId=${encodeURIComponent(speciesId)}` : "";
+  const query = speciesId ? `&speciesId=${encodeURIComponent(speciesId)}` : "";
   return validatePierCastConditionsLeaderboard(
-    await pierCastGet(`conditions/leaderboard${query}`, false),
+    await pierCastGet(`conditions/leaderboard?targetAudit=${PIER_CAST_TARGET_AUDIT}${query}`, false),
     speciesId,
   );
 }
 export async function fetchPierCastConditionsMap(
   speciesId?: PierCastSpeciesId,
 ): Promise<PierCastConditionsMapResponseV4> {
-  const query = speciesId ? `?speciesId=${encodeURIComponent(speciesId)}` : "";
-  return validatePierCastConditionsMap(
-    await pierCastGet(`conditions/map${query}`, false),
+  const query = speciesId ? `&speciesId=${encodeURIComponent(speciesId)}` : "";
+  const map = validatePierCastConditionsMap(
+    await pierCastGet(`conditions/map?targetAudit=${PIER_CAST_TARGET_AUDIT}${query}`, false),
     speciesId,
   );
+  if (!speciesId) return map;
+  return {
+    ...map,
+    cities: map.cities.map((city) => {
+      const target = getAuditedPierTarget(city.cityId, speciesId);
+      return getAuditedPierTargets(city.cityId) && (!target || target.riverName)
+        ? { ...city, selectedSpecies: null }
+        : city;
+    }),
+  };
 }
 
 /**
@@ -278,19 +311,18 @@ export async function fetchPierCastTargetConditionsForApp(
   const summaryMapRequest = fetchPierCastTargetSummaryMap().catch(() => null);
   const leaderboard = await fetchPierCastTargetConditionsTransport(speciesId);
   const summaryMap = await summaryMapRequest;
-  let projected: PierCastLeaderboardResponseV4;
-  if (leaderboard.selectedSpeciesId !== "lake_trout") {
-    projected = projectPierCastLeaderboardV5(leaderboard);
-  } else {
-    projected = projectPierCastLakeTroutStandingsV5({
+  const base = leaderboard.selectedSpeciesId === "lake_trout"
+    ? projectPierCastLakeTroutStandingsV5({
       leaderboard,
       map: pierCastLakeTroutV5NeedsMap(leaderboard) ? summaryMap : null,
-    });
-  }
+    })
+    : leaderboard;
+  const projected = projectPierCastLeaderboardV5(base, true);
   const conditions = summaryMap
     ? projectPierCastTargetSpeciesSummariesV5({
       leaderboard: projected,
       map: summaryMap,
+      auditedTargets: true,
     })
     : clearUnverifiedPierCastTargetSummariesV5(projected);
   return {
@@ -322,7 +354,7 @@ export async function fetchPierCastConditionsCityReport(
     await pierCastGet(
       `conditions/report?cityId=${encodeURIComponent(cityId)}&speciesId=${
         encodeURIComponent(speciesId)
-      }`,
+      }&targetAudit=${PIER_CAST_TARGET_AUDIT}`,
       true,
     ),
     { cityId, speciesId },
@@ -336,24 +368,33 @@ export async function fetchPierCastConditionsCityReportForApp(
   const envelope = await fetchPierCastConditionsCityReport(cityId, speciesId);
   return {
     ...envelope,
-    report: projectPierCastCityReportLabelsV5(envelope.report),
+    report: projectPierCastReportForApp(envelope.report, speciesId),
   };
 }
 export async function fetchSavedPierCastConditionsReport(
   speciesId?: PierCastSpeciesId,
 ): Promise<PierCastSavedReportReadV4> {
-  const query = speciesId ? `?speciesId=${encodeURIComponent(speciesId)}` : "";
+  const query = speciesId ? `&speciesId=${encodeURIComponent(speciesId)}` : "";
   const saved = validatePierCastSavedReportRead(
-    await pierCastGet(`conditions/saved-report${query}`, true),
-    speciesId,
+    await pierCastGet(`conditions/saved-report?targetAudit=${PIER_CAST_TARGET_AUDIT}${query}`, true),
   );
   if (saved.status !== "available") return saved;
-  const labelsOnly = projectPierCastCityReportLabelsV5(saved.envelope.report);
   return {
     ...saved,
     envelope: {
       ...saved.envelope,
-      report: labelsOnly,
+      report: projectPierCastReportForApp(saved.envelope.report, speciesId),
     },
   };
+}
+
+function projectPierCastReportForApp(
+  report: PierCastCityReportReadV4,
+  speciesId?: PierCastSpeciesId,
+): PierCastCityReportReadV4 {
+  const updated = adaptPierCastCityReportToAuditedTargets(report, speciesId);
+  return projectPierCastCityReportLabelsV5(
+    updated,
+    updated.targetAuditVersion === PIER_CAST_TARGET_AUDIT,
+  );
 }

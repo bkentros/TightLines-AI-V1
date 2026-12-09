@@ -1,5 +1,6 @@
 import { assertEquals } from "jsr:@std/assert";
 import { buildPierCastReviewOutlook } from "../_shared/pierCastEngine/index.ts";
+import { PIER_CAST_TARGET_AUDIT } from "../_shared/pierCastEngine/config/lakeHuronPierTargets.ts";
 import type { PierCastV3ReviewOutlookResponse } from "../_shared/pierCastEngine/pipeline/v3ReviewOutlook.ts";
 import { completeLmhofsBatch } from "../_shared/pierCastEngine/tests/fixtures/lmhofs.ts";
 import {
@@ -83,6 +84,53 @@ function dependencies(input?: {
       }),
   };
 }
+
+Deno.test("audited conditions are scoped to clients that request the target audit", async () => {
+  const reads: Array<[string, boolean]> = [];
+  const handler = createPierCastHandler(dependencies({
+    readConditionsCatalog: (audited) => {
+      reads.push(["catalog", audited]);
+      return { schemaVersion: "piercast-conditions-catalog-v2", disclosure: "", cities: [] };
+    },
+    readConditionsLeaderboard: (_, audited) => {
+      reads.push(["leaderboard", audited]);
+      return Promise.resolve(null);
+    },
+    readConditionsMap: (_, audited) => {
+      reads.push(["map", audited]);
+      return Promise.resolve(null);
+    },
+    readConditionsCityReport: (_, cityId, speciesId, audited) => {
+      assertEquals(cityId, "caseville_mi");
+      assertEquals(speciesId, "burbot");
+      reads.push(["report", audited]);
+      return Promise.resolve({ status: "ok" });
+    },
+    readSavedConditionsReport: (_, _speciesId, audited) => {
+      reads.push(["saved-report", audited]);
+      return Promise.resolve({ status: "empty", envelope: null });
+    },
+  }));
+  await handler(request("conditions/catalog"));
+  await handler(request("conditions/catalog?targetAudit=unknown"));
+  const query = `targetAudit=${PIER_CAST_TARGET_AUDIT}`;
+  await handler(request(`conditions/catalog?${query}`));
+  await handler(request(`conditions/leaderboard?${query}&speciesId=burbot`));
+  await handler(request(`conditions/map?${query}&speciesId=burbot`));
+  await handler(request(`conditions/report?${query}&cityId=caseville_mi&speciesId=burbot`));
+  await handler(request("conditions/saved-report?speciesId=lake_trout"));
+  await handler(request(`conditions/saved-report?${query}&speciesId=burbot`));
+  assertEquals(reads, [
+    ["catalog", false],
+    ["catalog", false],
+    ["catalog", true],
+    ["leaderboard", true],
+    ["map", true],
+    ["report", true],
+    ["saved-report", false],
+    ["saved-report", true],
+  ]);
+});
 
 Deno.test("conditions v4 routes require species only where ranking/report needs it", async () => {
   const leaderboardReads: Array<string | null> = [];

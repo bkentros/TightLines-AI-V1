@@ -155,7 +155,7 @@ export async function fetchPierCastLakeMapBatch(options: {
   fetchImpl?: PierCastLmhofsFetch;
   now?: () => Date;
   mapUrl?: string;
-}): Promise<PierCastLmhofsBatch> {
+}): Promise<Extract<PierCastLmhofsBatch, { status: "available" | "partial" }>> {
   const fetchImpl = options.fetchImpl ?? fetch;
   const now = options.now?.() ?? new Date();
   const base = (options.mapUrl ?? DEFAULT_MAP_URL).replace(/\/$/, "");

@@ -74,7 +74,6 @@ import {
   pierCastRelativeDay,
   pierCastSalmonidsFor,
   type PierCastSalmonidPick,
-  pierCastSampleSwing,
   type PierCastShoreGroup,
   pierCastSwingSummary,
   searchPierCastCities,
@@ -1004,14 +1003,9 @@ function SwingRow({ swing, onOpen }: { swing: PierCastLandingSwing; onOpen: () =
         <Ionicons name={cold ? "arrow-down" : "arrow-up"} size={17} color="#FFFFFF" />
       </View>
       <View style={styles.flex}>
-        <View style={styles.swingLabelRow}>
-          <Text style={[styles.swingLabel, { color }]}>
-            {cold ? "COOLING" : "WARMING"} · {SEVERITY_LABEL[swing.severity]}
-          </Text>
-          {swing.sample ? (
-            <View style={styles.sampleBadge}><Text style={styles.sampleText}>DEV PREVIEW</Text></View>
-          ) : null}
-        </View>
+        <Text style={[styles.swingLabel, { color }]}>
+          {cold ? "COOLING" : "WARMING"} · {SEVERITY_LABEL[swing.severity]}
+        </Text>
         <Text style={styles.swingCity}>{swing.cityName}, {swing.stateCode}</Text>
         <Text style={styles.swingTitle}>{swing.title}</Text>
         <Text style={styles.swingChange}>{swing.change}</Text>
@@ -1219,11 +1213,7 @@ export function PierCastLanding({
     return { cityLakes: lakes, mapPoints: points, timelines: lines };
   }, [summary]);
 
-  const swings = useMemo(() => {
-    const found = buildPierCastLandingSwings(summary);
-    // Development builds always show one card so the section can be reviewed.
-    return __DEV__ && found.length === 0 && summary ? [pierCastSampleSwing()] : found;
-  }, [summary]);
+  const swings = useMemo(() => buildPierCastLandingSwings(summary), [summary]);
 
   const focusSearch = useCallback(() => {
     onRevealSearch?.(Math.max(0, finderY.current - 12));
@@ -1447,10 +1437,7 @@ const styles = StyleSheet.create({
   swingsBody: { paddingHorizontal: 14, paddingTop: 4, paddingBottom: 14 },
   swingRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: paper.dashboardHair },
   swingIcon: { width: 38, height: 38, borderRadius: 10, alignItems: "center", justifyContent: "center" },
-  swingLabelRow: { flexDirection: "row", alignItems: "center", gap: 7 },
   swingLabel: { fontFamily: paperFonts.metaMonoBold, fontSize: 9.5, letterSpacing: 1.2 },
-  sampleBadge: { paddingHorizontal: 5, paddingVertical: 1, borderRadius: 4, backgroundColor: "rgba(10,27,46,0.08)" },
-  sampleText: { fontFamily: paperFonts.metaMonoBold, fontSize: 8.5, letterSpacing: 1, color: paper.dashboardMuted },
   swingCity: { marginTop: 2, fontFamily: paperFonts.display, fontSize: 18, color: INK },
   swingTitle: { marginTop: 1, fontFamily: paperFonts.bodySemiBold, fontSize: 14, color: paper.dashboardInkSoft },
   swingChange: { marginTop: 1, fontFamily: paperFonts.mono, fontSize: 12, color: paper.dashboardInkSoft },

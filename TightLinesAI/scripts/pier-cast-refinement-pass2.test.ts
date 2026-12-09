@@ -18,7 +18,7 @@ const unifiedDecision = read("docs/onboarding/piercast/opportunity-v5-1.17/READM
 test("conditions catalog v2 exposes only the discovery roster needed by city-first navigation", () => {
   assert.match(contract, /piercast-conditions-catalog-v2/);
   assert.match(contract, /supportedSpeciesIds: PierCastSpeciesId\[\]/);
-  assert.match(edge, /supportedSpeciesIds: species\.map\(\(\{ speciesId \}\) => speciesId\)/);
+  assert.match(edge, /supportedSpeciesIds: \(targets \?\? species\)\.map\(\(\{ speciesId \}\) => speciesId\)/);
   assert.doesNotMatch(edge.slice(edge.indexOf("readConditionsCatalog"), edge.indexOf("readLeaderboard")), /seasonalOpportunityCurve|ratingEnabled|score/);
 
   const catalog = buildPierCastCatalog("public", "v3");

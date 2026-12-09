@@ -42,6 +42,11 @@ import type { PierCastSpeciesId } from "../_shared/pierCastEngine/types.ts";
 import { createPierCastHandler } from "./handler.ts";
 import { projectPublicV3Outlook } from "./publicV3.ts";
 import { PIER_CAST_PUBLIC_V3_RELEASE } from "../_shared/pierCastEngine/config/publicV3Release.ts";
+import {
+  addAuditedPierStructures,
+  getAuditedPierTargets,
+  PIER_CAST_TARGET_AUDIT,
+} from "../_shared/pierCastEngine/config/lakeHuronPierTargets.ts";
 import { createPierCastMapFoundationReader } from "../_shared/pierCastMapFoundation.ts";
 import {
   extendedFallbackArchiveTimes,
@@ -246,7 +251,7 @@ async function readPublicOutlook() {
     : projected;
 }
 
-async function readConditionsOutlook() {
+async function readConditionsOutlook(auditedTargets = false) {
   const now = new Date();
   const selected = await readPublicV3Batch(now);
   if (!selected) {
@@ -259,6 +264,7 @@ async function readConditionsOutlook() {
   const outlook = buildPierCastConditionsV4OutlookFromBatch({
     batch: selected.batch,
     evaluationTime: now.toISOString(),
+    auditedTargets,
   });
   return selected.delayed
     ? labelDelayedForecast(
@@ -276,8 +282,16 @@ async function readClaimKeys(userId: string) {
   return (data ?? []).map((row) => row.report_key);
 }
 
-async function claimReport(userId: string, key: string, envelope: unknown) {
-  const { data, error } = await database.rpc("claim_pier_cast_report", {
+async function claimReport(
+  userId: string,
+  key: string,
+  envelope: unknown,
+  preserveSavedReport = false,
+) {
+  const operation = preserveSavedReport
+    ? "claim_pier_cast_audited_report"
+    : "claim_pier_cast_report";
+  const { data, error } = await database.rpc(operation, {
     p_user_id: userId,
     p_report_key: key,
     p_envelope: envelope,
@@ -324,17 +338,29 @@ const handler = createPierCastHandler({
     }));
   },
   readPublicCatalog: publicCatalog,
-  readConditionsCatalog: () => {
+  readConditionsCatalog: (auditedTargets) => {
     const catalog = publicCatalog();
     return {
       schemaVersion: "piercast-conditions-catalog-v2",
       disclosure: PIER_CAST_V4_DISCLOSURE,
-      cities: catalog.cities.map((
-        { species, ...city },
-      ) => ({
-        ...city,
-        supportedSpeciesIds: species.map(({ speciesId }) => speciesId),
-      })),
+      cities: catalog.cities.map(({ species, ...city }) => {
+        const targets = auditedTargets ? getAuditedPierTargets(city.cityId) : null;
+        const structures = targets && city.cityId === "lexington_mi"
+          ? city.structures.map((structure) => structure.disposition === "excluded"
+            ? structure
+            : {
+              ...structure,
+              accessStatus: "route_unverified" as const,
+              limitation: "Harbor construction affects access. DNR lists marina and boat launch work through August 2027. Check posted pier access.",
+            })
+          : targets ? addAuditedPierStructures(city.cityId, city.structures) : city.structures;
+        return {
+          ...city,
+          structures,
+          ...(targets ? { targetAuditVersion: PIER_CAST_TARGET_AUDIT } : {}),
+          supportedSpeciesIds: (targets ?? species).map(({ speciesId }) => speciesId),
+        };
+      }),
     };
   },
   readLeaderboard: async () => {
@@ -351,8 +377,8 @@ const handler = createPierCastHandler({
     return outlook ? temperatureMapOnly(outlook) : null;
   },
   readMapFoundation,
-  readConditionsLeaderboard: async (speciesId) => {
-    const outlook = await readConditionsOutlook();
+  readConditionsLeaderboard: async (speciesId, auditedTargets) => {
+    const outlook = await readConditionsOutlook(auditedTargets);
     if (!outlook) return null;
     const leaderboard = projectPierCastConditionsLeaderboardV4(
       outlook,
@@ -363,8 +389,8 @@ const handler = createPierCastHandler({
       sourceIssuedAt: outlook.source.issuedAt,
     });
   },
-  readConditionsMap: async (speciesId) => {
-    const outlook = await readConditionsOutlook();
+  readConditionsMap: async (speciesId, auditedTargets) => {
+    const outlook = await readConditionsOutlook(auditedTargets);
     if (!outlook) return null;
     return projectPierCastConditionsMapV4(
       outlook,
@@ -373,16 +399,17 @@ const handler = createPierCastHandler({
   },
   readObservedTemperatureMap: () =>
     readPierCastObservedTemperatureMap(archiveClient),
-  readConditionsCityReport: async (request, cityId, speciesId) => {
+  readConditionsCityReport: async (request, cityId, speciesId, auditedTargets) => {
     const { userId, free } = await account(request);
     return await readConditionsReport(
       userId,
       free,
       cityId,
       pierCastSpeciesId(speciesId),
+      auditedTargets,
     );
   },
-  readSavedConditionsReport: async (request, speciesId) => {
+  readSavedConditionsReport: async (request, speciesId, auditedTargets) => {
     const { userId } = await account(request);
     const { data, error } = await database.from("pier_cast_report_claims")
       .select("envelope").eq("user_id", userId)
@@ -391,6 +418,7 @@ const handler = createPierCastHandler({
     return readPierCastSavedReportV4(
       data?.envelope ?? null,
       speciesId ? pierCastSpeciesId(speciesId) : null,
+      auditedTargets,
     );
   },
   readSavedReport: async (request) => {

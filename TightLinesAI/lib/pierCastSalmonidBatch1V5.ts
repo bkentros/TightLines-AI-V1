@@ -1,7 +1,7 @@
 import type {
   PierCastV3OpportunityMode,
   PierCastV3PairCalibration,
-} from "../supabase/functions/_shared/pierCastEngine/config/v3Calibration";
+} from "../supabase/functions/_shared/pierCastEngine/config/v3Calibration.ts";
 
 export const PIER_CAST_SALMONID_BATCH1_V5_CANDIDATE_VERSION =
   "piercast-salmonid-batch1-2026-10-v1" as const;

@@ -1,5 +1,9 @@
 import { detectPierCastTemperatureEvents } from "../supabase/functions/_shared/pierCastEngine/scoring/temperatureEvents";
 import {
+  getAuditedPierTarget,
+  getAuditedPierTargets,
+} from "../supabase/functions/_shared/pierCastEngine/config/lakeHuronPierTargets";
+import {
   comparePierCastSpeciesConditionsV4,
   type PierCastCityDailyOutlookV4,
   type PierCastCityReportReadV4,
@@ -42,8 +46,8 @@ import type { PierCastHourlyWeatherPoint } from "./pierCastWeather";
  * The report describes one city, not one species. Every word and number on it
  * is derived here from server fields so copy cannot drift from data:
  *
- * - Main targets are salmon, trout, steelhead and freshwater drum. They appear
- *   before the remaining species. Today's label, season timing and water fit
+ * - Audited cities use local main targets. Other cities use their established
+ *   species groups. Today's label, season timing and water fit
  *   remain visually distinct, and internal scores are never shown.
  * - The five-day calendar shows each day's best species and its seasonal band
  *   from the server's `dailyOutlook`. Older servers and saved copies without it
@@ -252,15 +256,18 @@ export function buildPierCastCitySpeciesCards(
     );
     const fit = pierCastWaterFitFromThermal(thermal);
     const fitLabel = pierCastWaterFitLabelV18(thermal);
+    const riverName = species.localFisheryContext?.riverName;
+    const season = outlook.status === "available"
+      ? standingsOutlookTimingLabel(outlook) ?? standingsStageLabel(outlook.stage, outlook.band)
+      : null;
     return {
       speciesId: species.speciesId,
       name: pierCastSpeciesName(species.speciesId),
       rated,
       band: outlook.status === "available" ? outlook.band : null,
       trend: outlook.status === "available" ? outlook.trend : null,
-      seasonLine: rated && outlook.status === "available"
-        ? standingsOutlookTimingLabel(outlook) ??
-          standingsStageLabel(outlook.stage, outlook.band)
+      seasonLine: season && (rated || (riverName && species.targetingEligibility === "eligible"))
+        ? riverName ? `${riverName} · ${season}` : season
         : standingsUnrankedReason(species),
       waterLine: fitLabel,
       bestRangeLine: fit
@@ -273,16 +280,17 @@ export function buildPierCastCitySpeciesCards(
 
 export function splitPierCastCitySpeciesCards(
   cards: readonly PierCastCitySpeciesCard[],
+  auditedCityId?: string,
 ): {
   mainTargets: PierCastCitySpeciesCard[];
   otherSpecies: PierCastCitySpeciesCard[];
 } {
-  const mainTargets = cards.filter((card) =>
-    isPrimaryPierCastSpecies(card.speciesId)
-  );
-  const otherSpecies = cards.filter((card) =>
-    !isPrimaryPierCastSpecies(card.speciesId)
-  );
+  const mainTargets = cards.filter((card) => auditedCityId
+    ? getAuditedPierTarget(auditedCityId, card.speciesId)?.tier === "primary"
+    : isPrimaryPierCastSpecies(card.speciesId));
+  const otherSpecies = cards.filter((card) => auditedCityId
+    ? getAuditedPierTarget(auditedCityId, card.speciesId)?.tier === "secondary"
+    : !isPrimaryPierCastSpecies(card.speciesId));
   return {
     mainTargets,
     otherSpecies,
@@ -300,14 +308,16 @@ export type PierCastCityTopPick = {
 export function pierCastCityTopPick(
   species: readonly PierCastSpeciesConditionsReadV4[],
   cityId?: string,
+  auditedTargets = false,
 ): PierCastCityTopPick | null {
   const calendarSpecies = species.filter((row) =>
-    isPierCastCalendarSpecies(row.speciesId)
+    isCityCalendarSpecies(row.speciesId, cityId, auditedTargets)
   );
   const leader = cityId
     ? selectPierCastTopSpeciesConditionsV5({
       cityId,
       species: calendarSpecies,
+      auditedTargets,
     })
     : orderPierCastCitySpecies(calendarSpecies)[0];
   if (
@@ -337,13 +347,25 @@ export function pierCastCityTopPick(
 /** Calendar-eligible salmonids rated Prime today (ranked rows only). */
 export function pierCastCityPrimeCount(
   species: readonly PierCastSpeciesConditionsReadV4[],
+  cityId?: string,
+  auditedTargets = false,
 ): number {
   return species.filter((row) =>
-    isPierCastCalendarSpecies(row.speciesId) &&
+    isCityCalendarSpecies(row.speciesId, cityId, auditedTargets) &&
     row.rankingDisposition === "ranked" &&
     row.seasonalOutlook.status === "available" &&
     row.seasonalOutlook.band === "excellent"
   ).length;
+}
+
+function isCityCalendarSpecies(
+  speciesId: PierCastSpeciesId,
+  cityId: string | undefined,
+  auditedTargets: boolean,
+): boolean {
+  return auditedTargets && cityId && getAuditedPierTargets(cityId)
+    ? getAuditedPierTarget(cityId, speciesId)?.tier === "primary"
+    : isPierCastCalendarSpecies(speciesId);
 }
 
 // ─── Timeline days ────────────────────────────────────────────────────────
@@ -476,7 +498,8 @@ export function buildPierCastCityCalendar(input: {
   if (today) dates = dates.filter((date) => date >= today);
   dates = dates.slice(0, PIER_CAST_CITY_CALENDAR_DAYS);
 
-  const topToday = pierCastCityTopPick(report.species, report.cityId);
+  const audited = !!report.targetAuditVersion;
+  const topToday = pierCastCityTopPick(report.species, report.cityId, audited);
   return dates.map((localDate) => {
     const timelineDay = days.find((day) => day.localDate === localDate);
     const entry = dailyByDate.get(localDate);
@@ -494,8 +517,8 @@ export function buildPierCastCityCalendar(input: {
     } else if (entry) {
       const candidates = report.species.flatMap((species) => {
         if (
-          !isPierCastCalendarSpecies(species.speciesId) ||
-          species.targetingEligibility !== "eligible"
+          !isCityCalendarSpecies(species.speciesId, report.cityId, audited) ||
+          (audited ? species.targetingEligibility === "unknown" : species.targetingEligibility !== "eligible")
         ) return [];
         const thermalValue = pierCastTemperatureSuitabilityV5(
           species.speciesId,
@@ -506,6 +529,7 @@ export function buildPierCastCityCalendar(input: {
           speciesId: species.speciesId,
           localDate,
           thermalValue,
+          auditedTargets: audited,
         });
         return evaluation?.score !== null && evaluation?.band
           ? [{ speciesId: species.speciesId, evaluation, thermalValue }]

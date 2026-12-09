@@ -3,6 +3,7 @@ import {
   PierCastAccessError,
   temperatureMapOnly,
 } from "./reportAccess.ts";
+import { PIER_CAST_TARGET_AUDIT } from "../_shared/pierCastEngine/config/lakeHuronPierTargets.ts";
 import {
   buildPierCastCatalog,
   parsePierCastShadowOutcomeInput,
@@ -63,7 +64,7 @@ function error(message: string, code: string, status: number): Response {
 
 export type PierCastHandlerDependencies = {
   readPublicCatalog?: () => ReturnType<typeof buildPierCastCatalog>;
-  readConditionsCatalog?: () => PierCastConditionsCatalogResponseV4;
+  readConditionsCatalog?: (auditedTargets: boolean) => PierCastConditionsCatalogResponseV4;
   readLeaderboard?: () => Promise<ReturnType<typeof leaderboardOnly> | null>;
   readTemperatureMap?: () => Promise<
     ReturnType<typeof temperatureMapOnly> | null
@@ -71,9 +72,11 @@ export type PierCastHandlerDependencies = {
   readMapFoundation?: () => Promise<PierCastMapFoundationResponse | null>;
   readConditionsLeaderboard?: (
     speciesId: string | null,
+    auditedTargets: boolean,
   ) => Promise<PierCastLeaderboardResponseV4 | null>;
   readConditionsMap?: (
     speciesId: string | null,
+    auditedTargets: boolean,
   ) => Promise<PierCastConditionsMapResponseV4 | null>;
   readObservedTemperatureMap?: () => Promise<
     PierCastObservedTemperatureMapResponseV1 | null
@@ -82,10 +85,12 @@ export type PierCastHandlerDependencies = {
     request: Request,
     cityId: string,
     speciesId: string,
+    auditedTargets: boolean,
   ) => Promise<unknown>;
   readSavedConditionsReport?: (
     request: Request,
     speciesId: string | null,
+    auditedTargets: boolean,
   ) => Promise<unknown>;
   readCityReport?: (request: Request, cityId: string) => Promise<unknown>;
   readSavedReport?: (request: Request) => Promise<unknown>;
@@ -115,6 +120,7 @@ export function createPierCastHandler(
       return new Response(null, { headers: PIER_CAST_CORS_HEADERS });
     }
     const url = new URL(request.url);
+    const auditedTargets = url.searchParams.get("targetAudit") === PIER_CAST_TARGET_AUDIT;
     const conditionsLeaderboard = url.pathname.endsWith(
       "/conditions/leaderboard",
     );
@@ -178,7 +184,7 @@ export function createPierCastHandler(
             return routeError("Route unavailable.", "not_found", 404);
           }
           return routeJson(
-            dependencies.readConditionsCatalog(),
+            dependencies.readConditionsCatalog(auditedTargets),
             200,
             "public, max-age=3600, s-maxage=21600, stale-while-revalidate=86400",
           );
@@ -198,7 +204,7 @@ export function createPierCastHandler(
             );
           }
           return routeJson(
-            await dependencies.readSavedConditionsReport(request, speciesId),
+            await dependencies.readSavedConditionsReport(request, speciesId, auditedTargets),
           );
         }
         if (conditionsReport) {
@@ -220,6 +226,7 @@ export function createPierCastHandler(
               request,
               cityId,
               speciesId,
+              auditedTargets,
             ),
           );
         }
@@ -239,6 +246,7 @@ export function createPierCastHandler(
           }
           const leaderboard = await dependencies.readConditionsLeaderboard(
             speciesId,
+            auditedTargets,
           );
           return leaderboard ? routeJson(leaderboard) : routeError(
             "PierCast conditions are not available right now.",
@@ -260,7 +268,7 @@ export function createPierCastHandler(
               400,
             );
           }
-          const map = await dependencies.readConditionsMap(speciesId);
+          const map = await dependencies.readConditionsMap(speciesId, auditedTargets);
           return map
             ? routeJson(
               map,

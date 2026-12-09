@@ -10,7 +10,7 @@ import {
   nearestPierCastCities,
   parsePierCastSavedCities,
   pickPierCastTopSalmonid,
-  pierCastSampleSwing,
+  pierCastTemperatureNowF,
   pierCastSwingSummary,
   searchPierCastCities,
   togglePierCastSavedCity,
@@ -261,11 +261,11 @@ function timeline(startF: number, dropF: number) {
 const summary = {
   generatedAt: "2026-10-19T10:30:00Z",
   cities: [
-    { cityId: "st_joseph_mi", displayName: "St. Joseph", stateCode: "MI", lakeId: "michigan", timezone: "America/Detroit", latitude: 42.11, longitude: -86.48, temperatureTimeline: timeline(58, 12) },
-    { cityId: "racine_wi", displayName: "Racine", stateCode: "WI", lakeId: "michigan", timezone: "America/Chicago", latitude: 42.73, longitude: -87.78, temperatureTimeline: timeline(52, 0) },
-    { cityId: "alpena_mi", displayName: "Alpena", stateCode: "MI", lakeId: "huron", timezone: "America/Detroit", latitude: 45.06, longitude: -83.43, temperatureTimeline: timeline(47, -1) },
+    { cityId: "st_joseph_mi", displayName: "St. Joseph", stateCode: "MI", lakeId: "michigan", basinId: "lake_michigan_east_south", timezone: "America/Detroit", latitude: 42.11, longitude: -86.48, temperatureTimeline: timeline(58, 12), selectedSpecies: null },
+    { cityId: "racine_wi", displayName: "Racine", stateCode: "WI", lakeId: "michigan", basinId: "lake_michigan_west_south", timezone: "America/Chicago", latitude: 42.73, longitude: -87.78, temperatureTimeline: timeline(52, 0), selectedSpecies: null },
+    { cityId: "alpena_mi", displayName: "Alpena", stateCode: "MI", lakeId: "huron", basinId: "lake_huron_west", timezone: "America/Detroit", latitude: 45.06, longitude: -83.43, temperatureTimeline: timeline(47, -1), selectedSpecies: null },
   ],
-} as never;
+} satisfies NonNullable<Parameters<typeof buildPierCastLakeSnapshot>[0]>;
 
 test("the lake snapshot reports the range and the coldest and warmest pier now", () => {
   const snap = buildPierCastLakeSnapshot(summary, START)!;
@@ -283,7 +283,45 @@ test("water temp swings use the City Report shift rule and skip small changes", 
   assert.notEqual(swings[0]!.severity, "minor");
   assert.equal(pierCastSwingSummary(swings), "1 cooling · next 5 days");
   assert.equal(pierCastSwingSummary([]), "No big swings in the 5-day forecast");
-  assert.equal(pierCastSampleSwing(START).sample, true);
+  const { startAt, endAt, change } = swings[0]!;
+  const model = summary.cities[0]!.temperatureTimeline;
+  const from = pierCastTemperatureNowF(model, Date.parse(startAt))?.toFixed(1);
+  const to = pierCastTemperatureNowF(model, Date.parse(endAt))?.toFixed(1);
+  assert.ok(change.startsWith(`${from}° → ${to}°F`));
+});
+
+test("a steady forecast from 38 to 49°F leaves Water temp swings empty in every build", () => {
+  const quiet = {
+    ...summary,
+    cities: summary.cities.map((item, index) => ({
+      ...item,
+      temperatureTimeline: timeline([46, 49, 38][index]!, 0),
+    })),
+  };
+  const snapshot = buildPierCastLakeSnapshot(quiet, START)!;
+  assert.equal(Math.round(snapshot.lowF), 38);
+  assert.equal(Math.round(snapshot.highF), 49);
+  assert.equal(Math.round(pierCastTemperatureNowF(quiet.cities[0]!.temperatureTimeline, START)!), 46);
+  assert.deepEqual(buildPierCastLandingSwings(quiet, START), []);
+  assert.deepEqual(buildPierCastLandingSwings(null, START), []);
+  const screen = read("components/pier-cast/PierCastLanding.tsx");
+  assert.match(screen, /const swings = useMemo\(\(\) => buildPierCastLandingSwings\(summary\), \[summary\]\)/);
+  assert.doesNotMatch(screen, /pierCastSampleSwing|DEV PREVIEW/);
+});
+
+test("a genuine future swing can start above the current lake range", () => {
+  const city = summary.cities[0]!;
+  const laterWarmup = timeline(46, -12).map((point, hour) => ({
+    ...point,
+    temperatureC: point.temperatureC - (12 * 5 / 9) / (1 + Math.exp(-(hour - 58) / 6)),
+  }));
+  const forecast = { ...summary, cities: [{ ...city, temperatureTimeline: laterWarmup }] };
+  const snapshot = buildPierCastLakeSnapshot(forecast, START)!;
+  assert.equal(Math.round(snapshot.highF), 46);
+  const cooling = buildPierCastLandingSwings(forecast, START).find((swing) => swing.direction === "cooling");
+  assert.ok(cooling);
+  assert.ok(Date.parse(cooling.startAt) > START);
+  assert.ok(pierCastTemperatureNowF(laterWarmup, Date.parse(cooling.startAt))! > 50);
 });
 
 test("the lake index splits Lake Michigan into shores and places piers on the outline", () => {
@@ -329,8 +367,6 @@ test("the landing replaces the leaderboard and keeps the PierCast field-guide lo
   assert.match(landing, /<PierCastWaterGauge fit=\{fit\} \/>/);
   assert.match(landing, /WATER TEMP SWINGS/);
   assert.match(landing, /accessibilityState=\{\{ expanded \}\}/);
-  // The development preview swing never reaches release builds.
-  assert.match(landing, /__DEV__ && found\.length === 0/);
   assert.match(screen, /<PierCastLanding/);
   assert.match(read("components/pier-cast/PierCastConditionsUI.tsx"), /SAVE PIER/);
   // Every landing number is computed in-app; no new public map endpoints.

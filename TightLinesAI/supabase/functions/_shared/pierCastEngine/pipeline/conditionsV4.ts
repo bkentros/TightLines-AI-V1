@@ -20,6 +20,11 @@ import {
   sortPierCastLeaderboardV4,
 } from "../../../../../lib/pierCastConditionsV4.ts";
 import {
+  projectPierCastLeaderboardV5,
+  projectPierCastSpeciesConditionsV5,
+  selectPierCastTopSpeciesConditionsV5,
+} from "../../../../../lib/pierCastOpportunityV5.ts";
+import {
   getPierCastV4CityDefinition,
   getPierCastV4RegionalSeasonalProfile,
   getPierCastV4ThermalProfile,
@@ -28,6 +33,12 @@ import {
   getPierCastV3PairCalibration,
   getPierCastV3SpeciesIdsForCity,
 } from "../config/v3Calibration.ts";
+import {
+  getAuditedPierPair,
+  getAuditedPierTarget,
+  getAuditedPierTargets,
+  PIER_CAST_TARGET_AUDIT,
+} from "../config/lakeHuronPierTargets.ts";
 import { getPierCastSpeciesProfile } from "../config/species.ts";
 import { pierCastV3RegulationClosureApplies } from "../scoring/modesV3.ts";
 import {
@@ -86,6 +97,7 @@ export type PierCastConditionsV4SourceBatch = {
 export function buildPierCastConditionsV4OutlookFromBatch(input: {
   batch: PierCastConditionsV4SourceBatch;
   evaluationTime: string;
+  auditedTargets?: boolean;
 }): PierCastConditionsOutlookV4 {
   const evaluatedAt = new Date(input.evaluationTime);
   if (!Number.isFinite(evaluatedAt.getTime())) {
@@ -128,11 +140,12 @@ export function buildPierCastConditionsV4OutlookFromBatch(input: {
         }],
       };
     }),
-  });
+  }, input.auditedTargets);
 }
 
 export function buildPierCastConditionsV4Outlook(
   legacy: PierCastConditionsV4SourceOutlook,
+  auditedTargets = false,
 ): PierCastConditionsOutlookV4 {
   if (legacy.cities.length === 0) {
     throw new Error("PierCast v4 requires at least one coherent city.");
@@ -152,7 +165,10 @@ export function buildPierCastConditionsV4Outlook(
       legacy.generatedAt,
       city.timezone,
     );
-    const species = getPierCastV3SpeciesIdsForCity(city.cityId).map(
+    const localTargets = auditedTargets ? getAuditedPierTargets(city.cityId) : null;
+    const speciesIds = localTargets?.map((target) => target.speciesId) ??
+      getPierCastV3SpeciesIdsForCity(city.cityId);
+    const species = speciesIds.map(
       (speciesId) =>
         buildSpeciesConditions({
           city,
@@ -161,6 +177,7 @@ export function buildPierCastConditionsV4Outlook(
           temperatureC: current?.temperatureC ?? null,
           validAt: current?.validAt ?? null,
           sourceStatus: current ? "valid" : "missing",
+          audited: localTargets !== null,
         }),
     );
     return {
@@ -187,6 +204,7 @@ export function buildPierCastConditionsV4Outlook(
     formulaVersion: PIER_CAST_CONDITIONS_FORMULA_VERSION,
     rankingVersion: PIER_CAST_RANKING_VERSION,
     generatedAt: legacy.generatedAt,
+    ...(auditedTargets ? { targetAuditVersion: PIER_CAST_TARGET_AUDIT } : {}),
     source: {
       status: legacy.source.status,
       productId: legacy.source.productId,
@@ -247,7 +265,7 @@ export function projectPierCastConditionsLeaderboardV4(
       rank: candidate.rankingDisposition === "ranked" ? ++rank : null,
     }),
   );
-  return {
+  const leaderboard: PierCastLeaderboardResponseV4 = {
     schemaVersion: PIER_CAST_CONDITIONS_SCHEMA_VERSION,
     formulaVersion: PIER_CAST_CONDITIONS_FORMULA_VERSION,
     rankingVersion: PIER_CAST_RANKING_VERSION,
@@ -258,6 +276,9 @@ export function projectPierCastConditionsLeaderboardV4(
     cities,
     disclosure: outlook.disclosure,
   };
+  return outlook.targetAuditVersion
+    ? projectPierCastLeaderboardV5(leaderboard, true)
+    : leaderboard;
 }
 
 export function projectPierCastConditionsCityReportV4(
@@ -274,6 +295,7 @@ export function projectPierCastConditionsCityReportV4(
       `${selectedSpeciesId} is not configured for PierCast city ${cityId}.`,
     );
   }
+  const audited = !!outlook.targetAuditVersion && !!getAuditedPierTargets(city.cityId);
   return {
     schemaVersion: outlook.schemaVersion,
     formulaVersion: outlook.formulaVersion,
@@ -285,6 +307,7 @@ export function projectPierCastConditionsCityReportV4(
     basinId: city.basinId,
     timezone: city.timezone,
     selectedSpeciesId,
+    ...(audited ? { targetAuditVersion: PIER_CAST_TARGET_AUDIT } : {}),
     species: [...city.species].sort((left, right) =>
       Number(right.speciesId === selectedSpeciesId) -
         Number(left.speciesId === selectedSpeciesId) ||
@@ -292,11 +315,55 @@ export function projectPierCastConditionsCityReportV4(
     ),
     currentTemperature: city.currentTemperature,
     temperatureTimeline: city.temperatureTimeline,
-    dailyOutlook: buildCityDailyOutlook(city, outlook.generatedAt),
+    dailyOutlook: buildCityDailyOutlook(city, outlook.generatedAt, audited),
     speciesStandings: buildCitySpeciesStandings(outlook, city),
     source: outlook.source,
     disclosure: outlook.disclosure,
   };
+}
+
+/** Rebuild an older server or saved report from its original NOAA timeline. */
+export function adaptPierCastCityReportToAuditedTargets(
+  report: PierCastCityReportReadV4,
+  preferredSpeciesId = report.selectedSpeciesId,
+): PierCastCityReportReadV4 {
+  const targets = getAuditedPierTargets(report.cityId);
+  if (!targets?.length) return report;
+  const selectedSpeciesId = targets.some(({ speciesId }) => speciesId === preferredSpeciesId)
+    ? preferredSpeciesId
+    : targets[0]!.speciesId;
+  if (
+    report.targetAuditVersion === PIER_CAST_TARGET_AUDIT &&
+    report.species.length === targets.length &&
+    targets.every(({ speciesId }) => report.species.some((row) => row.speciesId === speciesId))
+  ) {
+    return selectedSpeciesId === report.selectedSpeciesId ? report : { ...report, selectedSpeciesId };
+  }
+  if (
+    !Number.isFinite(Date.parse(report.generatedAt)) ||
+    report.source?.status !== "fresh_archived_complete_cycle" ||
+    report.source.productId !== "NOAA_NOS_LMHOFS_REGULARGRID" ||
+    !Number.isFinite(Date.parse(report.source.issuedAt)) ||
+    !Number.isFinite(Date.parse(report.source.fetchedAt)) ||
+    !Number.isFinite(report.source.cycleAgeHours) ||
+    !Array.isArray(report.temperatureTimeline) ||
+    report.temperatureTimeline.length === 0 ||
+    !report.temperatureTimeline.every((point) =>
+      Number.isFinite(Date.parse(point?.validAt)) && Number.isFinite(point?.temperatureC)
+    )
+  ) return report;
+
+  const outlook = buildPierCastConditionsV4Outlook({
+    generatedAt: report.generatedAt,
+    source: report.source,
+    cities: [{
+      cityId: report.cityId as PierCastCityId,
+      temperatureTimeline: report.temperatureTimeline,
+      dates: [],
+    }],
+  }, true);
+  const updated = projectPierCastConditionsCityReportV4(outlook, report.cityId, selectedSpeciesId);
+  return { ...updated, disclosure: report.disclosure };
 }
 
 /**
@@ -308,6 +375,7 @@ export function projectPierCastConditionsCityReportV4(
 function buildCityDailyOutlook(
   city: PierCastConditionsOutlookV4["cities"][number],
   generatedAt: string,
+  audited: boolean,
 ): PierCastCityDailyOutlookV4[] {
   const configured = getPierCastV4CityDefinition(city.cityId);
   if (!configured || !Number.isFinite(Date.parse(generatedAt))) return [];
@@ -343,6 +411,7 @@ function buildCityDailyOutlook(
             temperatureC: representativeTemperatureC,
             validAt: points[Math.floor(points.length / 2)]!.validAt,
             sourceStatus: "valid",
+            audited,
           }),
       );
       const ranked = conditions
@@ -351,7 +420,15 @@ function buildCityDailyOutlook(
           comparePierCastSpeciesConditionsV4(left, right) ||
           speciesName(left.speciesId).localeCompare(speciesName(right.speciesId))
         );
-      const leader = ranked[0];
+      const leader = audited
+        ? selectPierCastTopSpeciesConditionsV5({
+          cityId: city.cityId,
+          species: ranked.filter((species) =>
+            getAuditedPierTarget(city.cityId, species.speciesId)?.tier === "primary"
+          ),
+          auditedTargets: true,
+        })
+        : ranked[0];
       return {
         localDate,
         temperatureBasis: useCurrent ? "current" as const : "daily_mean" as const,
@@ -451,6 +528,8 @@ export function projectPierCastConditionsMapV4(
               temperatureC: point.temperatureC,
               validAt: point.validAt,
               sourceStatus: "valid",
+              audited: !!outlook.targetAuditVersion &&
+                !!getAuditedPierTargets(city.cityId),
             });
             return {
               validAt: point.validAt,
@@ -592,8 +671,13 @@ function buildSpeciesConditions(input: {
   temperatureC: number | null;
   validAt: string | null;
   sourceStatus: "valid" | "missing" | "stale" | "partial_horizon";
+  audited?: boolean;
 }): PierCastSpeciesConditionsReadV4 {
-  const pair = getPierCastV3PairCalibration(input.city.cityId, input.speciesId);
+  const auditedPair = input.audited
+    ? getAuditedPierPair(input.city.cityId, input.speciesId)
+    : null;
+  const pair = auditedPair ??
+    getPierCastV3PairCalibration(input.city.cityId, input.speciesId);
   const context = pair ? localFisheryContext(pair) : null;
   const seasonalOutlook = evaluatePierCastSeasonalOutlookV4({
     profile: getPierCastV4RegionalSeasonalProfile({
@@ -623,7 +707,7 @@ function buildSpeciesConditions(input: {
         thermalMatch.status !== "available"
     ? "unranked" as const
     : "ranked" as const;
-  return {
+  const species: PierCastSpeciesConditionsReadV4 = {
     speciesId: input.speciesId,
     seasonalOutlook,
     thermalMatch,
@@ -639,6 +723,13 @@ function buildSpeciesConditions(input: {
       ...(targetingEligibility === "unknown" ? ["targeting_unknown"] : []),
     ],
   };
+  return input.audited
+    ? projectPierCastSpeciesConditionsV5({
+      cityId: input.city.cityId,
+      species,
+      auditedTargets: true,
+    }).species
+    : species;
 }
 
 function localFisheryContext(
@@ -685,7 +776,8 @@ function buildTargetSpecies(
       const row = city.species.find((species) =>
         species.speciesId === speciesId
       );
-      return row ? [row] : [];
+      const audited = outlook.targetAuditVersion && getAuditedPierTargets(city.cityId);
+      return row && (!audited || row.rankingDisposition === "ranked") ? [row] : [];
     });
     const bands = rows.flatMap((row) =>
       row.seasonalOutlook.status === "available"

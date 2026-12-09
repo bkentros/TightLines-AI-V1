@@ -59,13 +59,15 @@ test("fresh, saved, future-day, and landing paths all use the bundled 1.18 proje
   const projection = readFileSync("lib/pierCastOpportunityV5.ts", "utf8");
   assert.match(
     client,
-    /report: projectPierCastCityReportLabelsV5\(envelope\.report\)/,
+    /report: projectPierCastReportForApp\(envelope\.report, speciesId\)/,
   );
   assert.match(
     client,
-    /const labelsOnly = projectPierCastCityReportLabelsV5\(saved\.envelope\.report\)/,
+    /report: projectPierCastReportForApp\(saved\.envelope\.report, speciesId\)/,
   );
-  assert.match(client, /projectPierCastLeaderboardV5\(leaderboard\)/);
+  assert.match(client, /const updated = adaptPierCastCityReportToAuditedTargets\(report, speciesId\)/);
+  assert.match(client, /projectPierCastCityReportLabelsV5\(\s*updated,/);
+  assert.match(client, /projectPierCastLeaderboardV5\(base, true\)/);
   assert.match(client, /projectPierCastLakeTroutStandingsV5/);
   assert.match(client, /rank: null/);
   assert.match(presentation, /evaluatePierCastOpportunityV5\(\{/);

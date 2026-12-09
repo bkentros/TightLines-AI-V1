@@ -1,4 +1,5 @@
-import { assertEquals, assertRejects, assertThrows } from "jsr:@std/assert";
+import { assert, assertEquals, assertRejects, assertThrows } from "jsr:@std/assert";
+import type { PierCastSavedReportEnvelopeV4 } from "../../../lib/pierCastConditionsV4.ts";
 import {
   cityReportOnly,
   createPierConditionsReportAccess,
@@ -211,6 +212,74 @@ Deno.test("saved v4 reads never fabricate conditions from incomplete legacy repo
     status: "empty",
     envelope: null,
   });
+});
+
+Deno.test("future audited claims preserve the App Store saved report and reuse the same entitlement", async () => {
+  const generatedAt = "2026-12-09T18:00:00.000Z";
+  const source = {
+    generatedAt,
+    source: {
+      status: "fresh_archived_complete_cycle" as const,
+      productId: "NOAA_NOS_LMHOFS_REGULARGRID" as const,
+      issuedAt: "2026-12-09T12:00:00.000Z",
+      fetchedAt: "2026-12-09T13:00:00.000Z",
+      cycleAgeHours: 6,
+    },
+    cities: [{
+      cityId: "caseville_mi" as const,
+      dates: [{ localDate: "2026-12-09" }],
+      temperatureTimeline: [{ validAt: generatedAt, temperatureC: 2 }],
+    }],
+  };
+  const saved = new Map<string, PierCastSavedReportEnvelopeV4>();
+  const attemptedWrites: PierCastSavedReportEnvelopeV4[] = [];
+  const read = createPierConditionsReportAccess({
+    readOutlook: (audited) => Promise.resolve(buildPierCastConditionsV4Outlook(source, audited)),
+    readClaimKeys: (userId) => Promise.resolve(
+      [...saved.keys()].filter((key) => key.startsWith(`${userId}/`))
+        .map((key) => key.split("/")[1]!),
+    ),
+    cityTimezone: () => "America/Detroit",
+    now: () => new Date(generatedAt),
+    claim: (userId, key, envelope, preserve) => {
+      attemptedWrites.push(envelope);
+      const id = `${userId}/${key}`;
+      if (!preserve || !saved.has(id)) saved.set(id, envelope);
+      return Promise.resolve(saved.get(id));
+    },
+  });
+  const existing = await read("two-builds", true, "caseville_mi", "steelhead");
+  const audited = await read(
+    "two-builds", true, "caseville_mi", "burbot", true,
+  ) as PierCastSavedReportEnvelopeV4;
+  const firstAudited = await read(
+    "future-first", true, "caseville_mi", "burbot", true,
+  ) as PierCastSavedReportEnvelopeV4;
+  assertEquals(saved.size, 2);
+  assertEquals(audited.report.selectedSpeciesId, "burbot");
+  assert(audited.report.targetAuditVersion);
+  assertEquals(audited.reportKey, firstAudited.reportKey);
+  assertEquals(attemptedWrites.slice(1).map(({ report }) => ({
+    version: report.targetAuditVersion,
+    includesBurbot: report.species.some((species) => species.speciesId === "burbot"),
+  })), [
+    { version: undefined, includesBurbot: false },
+    { version: undefined, includesBurbot: false },
+  ]);
+
+  const stored = saved.get(`two-builds/${audited.reportKey}`)!;
+  assertEquals(stored, existing);
+  assertEquals(readPierCastSavedReportV4(stored, "steelhead"), {
+    status: "available",
+    envelope: existing,
+  });
+  const recovered = readPierCastSavedReportV4(stored, "burbot", true);
+  assertEquals(recovered, { status: "available", envelope: audited });
+  const legacyFirst = readPierCastSavedReportV4(
+    saved.get(`future-first/${audited.reportKey}`), null,
+  );
+  assert(legacyFirst.status === "available");
+  assertEquals(legacyFirst.envelope.report.targetAuditVersion, undefined);
 });
 
 Deno.test("fifth distinct city/date is blocked; one of four saved reports can refresh", async () => {

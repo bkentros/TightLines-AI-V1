@@ -198,6 +198,7 @@ export function pickPierCastTopSalmonid(
   const row = selectPierCastTopSpeciesConditionsV5({
     cityId: city.cityId,
     species: rows,
+    auditedTargets: !!city.targetAuditVersion,
   });
   return row ? { speciesId: row.speciesId, row } : null;
 }
@@ -300,8 +301,6 @@ export type PierCastLandingSwing = PierCastShiftCard & {
   cityId: string;
   cityName: string;
   stateCode: string;
-  /** Only ever true for the development preview card. */
-  sample?: boolean;
 };
 
 const SEVERITY_ORDER: Record<PierCastShiftCard["severity"], number> = {
@@ -333,27 +332,6 @@ export function buildPierCastLandingSwings(
     SEVERITY_ORDER[b.severity] - SEVERITY_ORDER[a.severity] ||
     a.cityName.localeCompare(b.cityName)
   );
-}
-
-/** Development-build preview so the section can be reviewed on a quiet week. */
-export function pierCastSampleSwing(now = Date.now()): PierCastLandingSwing {
-  return {
-    id: "dev-sample",
-    cityId: "st_joseph_mi",
-    cityName: "St. Joseph",
-    stateCode: "MI",
-    direction: "cooling",
-    severity: "major",
-    startAt: new Date(now - 2 * 3600_000).toISOString(),
-    endAt: new Date(now + 20 * 3600_000).toISOString(),
-    status: "HAPPENING NOW",
-    title: "Drop of 11.4°F",
-    change: "57.8° → 46.4°F over 22 hrs",
-    window: `now to ${pierCastRelativeDay(new Date(now + 20 * 3600_000).toISOString(), new Date(now)).toLowerCase()}`,
-    barStart: 0,
-    barWidth: 0.18,
-    sample: true,
-  };
 }
 
 export function pierCastSwingSummary(swings: readonly PierCastLandingSwing[]): string {

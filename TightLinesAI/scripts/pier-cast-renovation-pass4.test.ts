@@ -252,7 +252,8 @@ test("temperature raster and wind remain synchronized in Match and Temp", () => 
 test("versioned public map endpoint accepts optional species and remains anonymous", () => {
   assert.match(client, /conditions\/map/);
   assert.match(client, /fetchPierCastConditionsMap/);
-  assert.match(client, /pierCastGet\(`conditions\/map\$\{query\}`, false\)/);
+  assert.match(client, /const query = speciesId \? `&speciesId=\$\{encodeURIComponent\(speciesId\)\}` : ""/);
+  assert.match(client, /pierCastGet\(`conditions\/map\?targetAudit=\$\{PIER_CAST_TARGET_AUDIT\}\$\{query\}`, false\)/);
   assert.match(handler, /readConditionsMap/);
   assert.match(handler, /const conditionsMap = url\.pathname\.endsWith/);
   assert.match(handler, /validatedSpeciesId/);

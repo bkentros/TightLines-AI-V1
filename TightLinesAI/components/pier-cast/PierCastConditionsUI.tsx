@@ -180,8 +180,9 @@ function Hero({
   onToggleSaved: () => void;
   reduceMotion: boolean;
 }) {
-  const top = pierCastCityTopPick(report.species, report.cityId);
-  const primeCount = pierCastCityPrimeCount(report.species);
+  const audited = !!report.targetAuditVersion;
+  const top = pierCastCityTopPick(report.species, report.cityId, audited);
+  const primeCount = pierCastCityPrimeCount(report.species, report.cityId, audited);
   const structures = selectPierCastCoveredStructures(city.structures);
   const pierLine = structures.length === 0
     ? null
@@ -431,10 +432,11 @@ function SpeciesSection({ report, reduceMotion }: {
   reduceMotion: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
+  const auditedCityId = report.targetAuditVersion ? report.cityId : undefined;
   const cards = useMemo(() => buildPierCastCitySpeciesCards(report), [report]);
   const { mainTargets, otherSpecies } = useMemo(
-    () => splitPierCastCitySpeciesCards(cards),
-    [cards],
+    () => splitPierCastCitySpeciesCards(cards, auditedCityId),
+    [cards, auditedCityId],
   );
   const shown = expanded ? [...mainTargets, ...otherSpecies] : mainTargets;
   useEffect(() => setExpanded(false), [report.cityId]);

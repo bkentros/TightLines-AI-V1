@@ -36,7 +36,7 @@ export type PierCastStructureRead = {
     longitude: number;
     coordinateSource: string;
   } | null;
-  accessEvidence: Array<{
+  accessEvidence: ReadonlyArray<{
     evidenceId: string;
     authority: string;
     title: string;
@@ -107,15 +107,11 @@ export type PierCastCatalogCityRead = {
         latitude: number;
         longitude: number;
         distanceM: number;
-        coordinateSource:
-          | "NOAA Coast Pilot 6"
-          | "NOAA Aids to Navigation"
-          | "Michigan Water Trails"
-          | "U.S. Coast Guard Light List";
+        coordinateSource: string;
       };
       gridCellStatus: "candidate" | "approved_for_pilot";
     } | null;
-    issueCyclesUtc: [0, 6, 12, 18];
+    issueCyclesUtc: readonly [0, 6, 12, 18];
     forecastHorizonHours: 120;
     freshnessLimitHours: number;
     fallbackPolicy: "unavailable";

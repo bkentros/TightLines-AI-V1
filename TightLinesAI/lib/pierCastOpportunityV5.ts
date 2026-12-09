@@ -4,30 +4,36 @@ import type {
   PierCastLeaderboardResponseV4,
   PierCastSeasonalBandV4,
   PierCastSpeciesConditionsReadV4,
-} from "./pierCastConditionsV4";
-import type { PierCastSpeciesId } from "./pierCastContracts";
+} from "./pierCastConditionsV4.ts";
+import type { PierCastSpeciesId } from "./pierCastContracts.ts";
 import {
   PIER_CAST_V3_PAIR_CALIBRATIONS,
   type PierCastV3PairCalibration,
-} from "../supabase/functions/_shared/pierCastEngine/config/v3Calibration";
+} from "../supabase/functions/_shared/pierCastEngine/config/v3Calibration.ts";
+import {
+  getAuditedPierPair,
+  getAuditedPierTarget,
+  getAuditedPierTargets,
+  PIER_CAST_TARGET_AUDIT,
+} from "../supabase/functions/_shared/pierCastEngine/config/lakeHuronPierTargets.ts";
 import {
   evaluatePierCastV3ModePotentials,
   pierCastV3RegulationClosureApplies,
-} from "../supabase/functions/_shared/pierCastEngine/scoring/modesV3";
-import { calculatePierCastV3Opportunity } from "../supabase/functions/_shared/pierCastEngine/scoring/opportunityV3";
+} from "../supabase/functions/_shared/pierCastEngine/scoring/modesV3.ts";
+import { calculatePierCastV3Opportunity } from "../supabase/functions/_shared/pierCastEngine/scoring/opportunityV3.ts";
 import { getPierCastLakeTroutV5Candidate } from "../supabase/functions/_shared/pierCastEngine/config/lakeTroutV5.candidate.ts";
-import { evaluatePierCastLakeTroutOpportunityV5 } from "./pierCastLakeTroutV5";
+import { evaluatePierCastLakeTroutOpportunityV5 } from "./pierCastLakeTroutV5.ts";
 import {
   PIER_CAST_MAIN_WINDOW_MIN_AVAILABILITY,
   pierCastLegacyTimingCodeV5,
-} from "./pierCastOpportunityPresentationV5";
-import { applyPierCastSalmonidBatch1V5 } from "./pierCastSalmonidBatch1V5";
-import { applyPierCastSalmonidBatch2V5 } from "./pierCastSalmonidBatch2V5";
+} from "./pierCastOpportunityPresentationV5.ts";
+import { applyPierCastSalmonidBatch1V5 } from "./pierCastSalmonidBatch1V5.ts";
+import { applyPierCastSalmonidBatch2V5 } from "./pierCastSalmonidBatch2V5.ts";
 import { applyPierCastSalmonidSeasonalityV18 } from "./pierCastSalmonidSeasonalityV18.ts";
 import {
   pierCastTemperatureSuitabilityV18,
   projectPierCastThermalMatchV18,
-} from "./pierCastTemperatureFitV18";
+} from "./pierCastTemperatureFitV18.ts";
 
 export const PIER_CAST_OPPORTUNITY_V5_CANDIDATE_VERSION =
   "piercast-opportunity-v5-1.18-salmonid-seasonality-v2" as const;
@@ -43,7 +49,7 @@ export type PierCastOpportunityEvaluationV5 = {
   score: number | null;
   /** Active mode curve value retained for the frozen response projection. */
   availability: number;
-  /** Pair-relative annual availability used by the 1.18 season phase. */
+  /** Availability used to label the season phase. */
   phaseAvailability: number;
   trend: "building" | "steady" | "fading";
   band: PierCastSeasonalBandV4 | null;
@@ -114,6 +120,7 @@ function validLocalDate(localDate: string): boolean {
 function pairSeasonalAvailability(input: {
   localDate: string;
   pair: PierCastV3PairCalibration;
+  audited: boolean;
 }): number | null {
   const modes = evaluatePierCastV3ModePotentials({
     localDate: input.localDate,
@@ -121,6 +128,9 @@ function pairSeasonalAvailability(input: {
   });
   if (modes.length !== input.pair.modes.length || modes.length === 0) {
     return null;
+  }
+  if (input.audited) {
+    return Math.max(...modes.map((mode) => mode.seasonalAvailability));
   }
   const annualCeiling = Math.max(
     ...input.pair.modes.map((mode) => mode.fisheryStrength),
@@ -138,14 +148,15 @@ function pairSeasonalAvailability(input: {
 function pairTrend(input: {
   localDate: string;
   pair: PierCastV3PairCalibration;
+  audited: boolean;
 }): "building" | "steady" | "fading" {
   const before = pairSeasonalAvailability({
+    ...input,
     localDate: shiftedLocalDate(input.localDate, -7),
-    pair: input.pair,
   });
   const after = pairSeasonalAvailability({
+    ...input,
     localDate: shiftedLocalDate(input.localDate, 7),
-    pair: input.pair,
   });
   if (before === null || after === null) return "steady";
   const delta = after - before;
@@ -182,7 +193,13 @@ export function pierCastTemperatureSuitabilityV5(
 export function getPierCastOpportunityPairV5(input: {
   cityId: string;
   speciesId: PierCastSpeciesId;
+  auditedTargets?: boolean;
 }): PierCastV3PairCalibration | null {
+  if (input.auditedTargets && getAuditedPierTargets(input.cityId)) {
+    if (!getAuditedPierTarget(input.cityId, input.speciesId)) return null;
+    const localPair = getAuditedPierPair(input.cityId, input.speciesId);
+    if (localPair) return localPair;
+  }
   if (input.speciesId === "lake_trout") return null;
   const basePair = PIER_CAST_V3_PAIR_CALIBRATIONS.find((candidate) =>
     candidate.cityId === input.cityId &&
@@ -204,14 +221,18 @@ export function evaluatePierCastOpportunityV5(input: {
   speciesId: PierCastSpeciesId;
   localDate: string;
   thermalValue: number | null;
+  auditedTargets?: boolean;
 }): PierCastOpportunityEvaluationV5 | null {
   if (!validLocalDate(input.localDate)) return null;
-  const thermalValue = input.thermalValue !== null &&
+  const audited = !!input.auditedTargets && !!getAuditedPierTargets(input.cityId);
+  const auditedTarget = audited ? getAuditedPierTarget(input.cityId, input.speciesId) : undefined;
+  if (audited && !auditedTarget) return null;
+  const thermalValue = !auditedTarget?.riverName && input.thermalValue !== null &&
       Number.isFinite(input.thermalValue) && input.thermalValue >= 0 &&
       input.thermalValue <= 1
     ? input.thermalValue
     : null;
-  if (input.speciesId === "lake_trout") {
+  if (input.speciesId === "lake_trout" && !audited) {
     const lakeTrout = evaluatePierCastLakeTroutOpportunityV5({
       cityId: input.cityId,
       localDate: input.localDate,
@@ -264,9 +285,10 @@ export function evaluatePierCastOpportunityV5(input: {
   const phaseAvailability = pairSeasonalAvailability({
     localDate: input.localDate,
     pair,
+    audited,
   });
   if (phaseAvailability === null) return null;
-  const trend = pairTrend({ localDate: input.localDate, pair });
+  const trend = pairTrend({ localDate: input.localDate, pair, audited });
   const score = opportunity?.status === "available" && !closed
     ? opportunity.score
     : null;
@@ -293,14 +315,29 @@ export function evaluatePierCastOpportunityV5(input: {
 export function projectPierCastSpeciesConditionsV5(input: {
   cityId: string;
   species: PierCastSpeciesConditionsReadV4;
+  auditedTargets?: boolean;
 }): {
   species: PierCastSpeciesConditionsReadV4;
   evaluation: PierCastOpportunityEvaluationV5 | null;
 } {
-  const thermalMatch = projectPierCastThermalMatchV18(
-    input.species.speciesId,
-    input.species.thermalMatch,
-  );
+  const riverName = input.auditedTargets
+    ? getAuditedPierTarget(input.cityId, input.species.speciesId)?.riverName
+    : undefined;
+  // The scoped river fishery has season evidence, while this feed only models the lake.
+  const thermalMatch: PierCastSpeciesConditionsReadV4["thermalMatch"] = riverName
+    ? {
+      status: "unavailable",
+      value: null,
+      band: null,
+      temperatureC: null,
+      optimumRangeC: null,
+      distanceFromOptimumC: null,
+      curveId: null,
+      validAt: null,
+      sourceKind: "model",
+      reasonCodes: ["source_unavailable"],
+    }
+    : projectPierCastThermalMatchV18(input.species.speciesId, input.species.thermalMatch);
   const species = { ...input.species, thermalMatch };
   const localDate = species.seasonalOutlook.localDate;
   const thermalValue = thermalMatch.status === "available"
@@ -311,6 +348,7 @@ export function projectPierCastSpeciesConditionsV5(input: {
     speciesId: species.speciesId,
     localDate,
     thermalValue,
+    auditedTargets: input.auditedTargets,
   });
   if (!evaluation) {
     const lakeTroutCandidate = species.speciesId === "lake_trout"
@@ -390,6 +428,7 @@ export function projectPierCastSpeciesConditionsV5(input: {
         status: "available",
         label: evaluation.evidenceGrade === "A" ? "established" : "documented",
         evidenceIds: [...evaluation.evidenceIds],
+        ...(riverName ? { riverName } : {}),
         affectsRanking: false,
       },
       reasonCodes: (() => {
@@ -412,11 +451,13 @@ export function selectPierCastTopSpeciesConditionsV5<
 >(input: {
   cityId: string;
   species: readonly T[];
+  auditedTargets?: boolean;
 }): T | null {
   const candidates = input.species.map((source) => {
     const projected = projectPierCastSpeciesConditionsV5({
       cityId: input.cityId,
       species: source,
+      auditedTargets: input.auditedTargets,
     });
     return {
       row: { ...source, ...projected.species } as T,
@@ -439,16 +480,21 @@ export function selectPierCastTopSpeciesConditionsV5<
     : null;
 }
 
-/** Applies the common hidden score to a non-lake-trout species leaderboard. */
+/** Applies the common hidden score to the species leaderboard. */
 export function projectPierCastLeaderboardV5(
   leaderboard: PierCastLeaderboardResponseV4,
+  auditedTargets = false,
 ): PierCastLeaderboardResponseV4 {
   const speciesId = leaderboard.selectedSpeciesId;
-  if (!speciesId || speciesId === "lake_trout") return leaderboard;
-  const evaluated = leaderboard.cities.map((row) => {
+  if (!speciesId || (speciesId === "lake_trout" && !auditedTargets)) return leaderboard;
+  const evaluated = leaderboard.cities.filter((row) =>
+    !auditedTargets || !getAuditedPierTargets(row.cityId) ||
+    !!getAuditedPierTarget(row.cityId, speciesId)
+  ).map((row) => {
     const projected = projectPierCastSpeciesConditionsV5({
       cityId: row.cityId,
       species: row,
+      auditedTargets,
     });
     return {
       row: { ...row, ...projected.species, rank: null },
@@ -536,6 +582,7 @@ function mapTemperatureAt(
 export function projectPierCastTargetSpeciesSummariesV5(input: {
   leaderboard: PierCastLeaderboardResponseV4;
   map: PierCastConditionsMapResponseV4;
+  auditedTargets?: boolean;
 }): PierCastLeaderboardResponseV4 {
   const { leaderboard, map } = input;
   const selectedSpeciesId = leaderboard.selectedSpeciesId;
@@ -551,11 +598,13 @@ export function projectPierCastTargetSpeciesSummariesV5(input: {
           option.speciesId,
           temperatureC,
         );
+        const localDate = mapLocalDate(leaderboard.generatedAt, city.timezone);
         const opportunity = evaluatePierCastOpportunityV5({
           cityId: city.cityId,
           speciesId: option.speciesId,
-          localDate: mapLocalDate(leaderboard.generatedAt, city.timezone),
+          localDate,
           thermalValue,
+          auditedTargets: input.auditedTargets,
         });
         return opportunity && opportunity.score !== null && !opportunity.closed
           ? [{
@@ -600,11 +649,16 @@ export function clearUnverifiedPierCastTargetSummariesV5(
  */
 export function projectPierCastCityReportLabelsV5(
   report: PierCastCityReportReadV4,
+  auditedTargets = false,
 ): PierCastCityReportReadV4 {
-  const evaluated = report.species.map((species) => {
+  const audited = auditedTargets && !!getAuditedPierTargets(report.cityId);
+  const evaluated = report.species.filter((species) =>
+    !audited || !!getAuditedPierTarget(report.cityId, species.speciesId)
+  ).map((species) => {
     const projected = projectPierCastSpeciesConditionsV5({
       cityId: report.cityId,
       species,
+      auditedTargets,
     });
     return {
       species: projected.species,
@@ -631,9 +685,15 @@ export function projectPierCastCityReportLabelsV5(
       },
     )
   );
+  const species = evaluated.map((row) => row.species);
+  const selectedSpeciesId = species.some((row) => row.speciesId === report.selectedSpeciesId)
+    ? report.selectedSpeciesId
+    : species[0]?.speciesId ?? report.selectedSpeciesId;
   return {
     ...report,
-    species: evaluated.map(({ species }) => species),
+    ...(audited ? { targetAuditVersion: PIER_CAST_TARGET_AUDIT } : {}),
+    selectedSpeciesId,
+    species,
     speciesStandings: [],
   };
 }

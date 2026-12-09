@@ -2,20 +2,24 @@ import {
   PIER_CAST_PUBLIC_RELEASE,
   PIER_CAST_RESEARCH_DISCLOSURE,
 } from "../_shared/pierCastEngine/config/publicRelease.ts";
-import type { PierCastReviewOutlookResponse } from "../_shared/pierCastEngine/index.ts";
 import { selectPierCastDailyHeadline } from "../_shared/pierCastEngine/scoring/headline.ts";
-import type { PierCastReviewDateOutlook } from "../_shared/pierCastEngine/types.ts";
 import {
   PIER_CAST_SAVED_REPORT_ENVELOPE_VERSION,
   type PierCastConditionsOutlookV4,
   type PierCastSavedReportEnvelopeV4,
 } from "../../../lib/pierCastConditionsV4.ts";
 import {
+  adaptPierCastCityReportToAuditedTargets,
   buildPierCastConditionsV4Outlook,
   type PierCastConditionsV4SourceOutlook,
   projectPierCastConditionsCityReportV4,
 } from "../_shared/pierCastEngine/pipeline/conditionsV4.ts";
-import type { PierCastSpeciesId } from "../_shared/pierCastEngine/types.ts";
+import type {
+  PierCastCityId,
+  PierCastReviewDateOutlook,
+  PierCastReviewOutlookResponse,
+  PierCastSpeciesId,
+} from "../_shared/pierCastEngine/types.ts";
 
 const PRIMARY_SPECIES_IDS = new Set([
   "atlantic_salmon",
@@ -239,13 +243,14 @@ export function createPierReportAccess(deps: {
 }
 
 export function createPierConditionsReportAccess(deps: {
-  readOutlook: () => Promise<PierCastConditionsOutlookV4 | null>;
+  readOutlook: (auditedTargets: boolean) => Promise<PierCastConditionsOutlookV4 | null>;
   readClaimKeys: (userId: string) => Promise<string[]>;
   cityTimezone: (cityId: string) => string | null;
   claim: (
     userId: string,
     key: string,
     envelope: PierCastSavedReportEnvelopeV4,
+    preserveSavedReport?: boolean,
   ) => Promise<unknown>;
   now?: () => Date;
 }) {
@@ -254,6 +259,7 @@ export function createPierConditionsReportAccess(deps: {
     free: boolean,
     cityId: string,
     selectedSpeciesId: PierCastSpeciesId,
+    auditedTargets = false,
   ) => {
     const claimKeys = free ? await deps.readClaimKeys(userId) : [];
     const timezone = deps.cityTimezone(cityId);
@@ -278,7 +284,7 @@ export function createPierConditionsReportAccess(deps: {
         403,
       );
     }
-    const outlook = await deps.readOutlook();
+    const outlook = await deps.readOutlook(auditedTargets);
     if (!outlook) {
       throw new PierCastAccessError(
         "report_unavailable",
@@ -321,7 +327,28 @@ export function createPierConditionsReportAccess(deps: {
       report,
       migration: { source: "native_v4", legacyFormulaVersion: null },
     };
-    return free ? await deps.claim(userId, key, envelope) : envelope;
+    if (!free) return envelope;
+    if (!report.targetAuditVersion) return await deps.claim(userId, key, envelope);
+
+    // Both builds share the existing city/day entitlement and saved report.
+    // Persist the compatibility projection from the same NOAA cycle.
+    const commonOutlook = buildPierCastConditionsV4Outlook({
+      generatedAt: outlook.generatedAt,
+      source: outlook.source,
+      cities: outlook.cities.map(({ cityId, species, temperatureTimeline }) => ({
+        cityId: cityId as PierCastCityId,
+        temperatureTimeline,
+        dates: species.slice(0, 1).map(({ seasonalOutlook }) => ({
+          localDate: seasonalOutlook.localDate,
+        })),
+      })),
+    });
+    const commonReport = projectSavedCityReport(commonOutlook, cityId, selectedSpeciesId);
+    await deps.claim(userId, key, {
+      ...envelope,
+      report: { ...commonReport, disclosure: report.disclosure },
+    }, true);
+    return envelope;
   };
 }
 
@@ -338,12 +365,19 @@ export type PierCastSavedReportReadV4 =
 export function readPierCastSavedReportV4(
   value: unknown,
   selectedSpeciesId: PierCastSpeciesId | null,
+  auditedTargets = false,
 ): PierCastSavedReportReadV4 {
   if (value === null || value === undefined) {
     return { status: "empty", envelope: null };
   }
   if (isNativeSavedReportV4(value)) {
-    return { status: "available", envelope: value };
+    const report = auditedTargets
+      ? adaptPierCastCityReportToAuditedTargets(
+        value.report,
+        selectedSpeciesId ?? value.report.selectedSpeciesId,
+      )
+      : value.report;
+    return { status: "available", envelope: { ...value, report } };
   }
   if (!selectedSpeciesId || !isAdaptableLegacyReport(value)) {
     return {
@@ -355,19 +389,17 @@ export function readPierCastSavedReportV4(
     };
   }
   try {
-    const outlook = buildPierCastConditionsV4Outlook(value);
+    const outlook = buildPierCastConditionsV4Outlook(value, auditedTargets);
     const legacyFormulaVersion = typeof (value as Record<string, unknown>)
         .formulaVersion === "string"
       ? (value as Record<string, unknown>).formulaVersion as string
       : null;
     const cityId = value.cities[0]!.cityId;
-    const report = projectPierCastConditionsCityReportV4(
-      outlook,
-      cityId,
-      selectedSpeciesId,
-    );
+    const report = auditedTargets
+      ? projectSavedCityReport(outlook, cityId, selectedSpeciesId)
+      : projectPierCastConditionsCityReportV4(outlook, cityId, selectedSpeciesId);
     const selected = report.species.find((species) =>
-      species.speciesId === selectedSpeciesId
+      species.speciesId === report.selectedSpeciesId
     );
     if (
       !selected || selected.seasonalOutlook.status !== "available" ||
@@ -394,6 +426,20 @@ export function readPierCastSavedReportV4(
       refreshAvailable: true,
     };
   }
+}
+
+function projectSavedCityReport(
+  outlook: PierCastConditionsOutlookV4,
+  cityId: string,
+  requested: PierCastSpeciesId,
+) {
+  const species = outlook.cities.find((city) => city.cityId === cityId)?.species ?? [];
+  const selected = species.find((row) => row.speciesId === requested) ?? species[0];
+  return projectPierCastConditionsCityReportV4(
+    outlook,
+    cityId,
+    selected?.speciesId ?? requested,
+  );
 }
 
 function isNativeSavedReportV4(
