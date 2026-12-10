@@ -1,0 +1,163 @@
+{
+  "version": "great-lakes-piers-v2",
+  "reviewedAt": "2026-12-09",
+  "lakeTroutFollowup": "2026-12-10",
+  "scope": "Open-water angling from the named public piers and harbor banks of five Wisconsin Lake Michigan city reports.",
+  "method": [
+    "Use exact access and gear-specific catch reports for admission. Compare county pier harvest across years for recurrence and the relative weight of target fisheries.",
+    "Use the state pier and shore season evidence for the width of a window, then use dated local reports to place it. Dates within windows are estimates.",
+    "The southern Lake Michigan open-water creel ended before December. Winter windows draw on the DNR shore-fishing guide, the DNR description of open-water winter harbor use, and dated local observations. Regional guidance establishes plausibility and local catches establish presence. A local peak needs stronger evidence of a sustained fishery. The December and spring records do not provide comparable pier catch rates.",
+    "Primary describes a reason to choose that pier in season. Opportunity ceilings reflect local fishery strength and current nearshore water fit. Ice fishing, upstream spawning runs, boat trips, and offshore reefs do not qualify an open-water pier target."
+  ],
+  "cities": [
+    {
+      "cityId": "sheboygan_wi",
+      "access": ["North Pier at Deland Park", "South Pier at the South Pier Turnaround"],
+      "primary": ["brown_trout", "coho_salmon", "chinook_salmon", "steelhead"],
+      "secondary": ["burbot", "lake_whitefish", "lake_trout"],
+      "decisions": {
+        "lake_trout": "Secondary. The Corps report preserves a historical city-specific pier and breakwater catch estimate. The updated DNR pier harvest is positive in 2022, 2024 and 2025. Use a Fair April crest and a smaller late-fall and Limited open-water winter opportunity. Offshore Sheboygan Reef catches are separate.",
+        "brown_trout": "Spring has the strongest support for this pier forecast. An April DNR report records a few browns at the South Pier. An October 2020 account records multiple North Pier catches. Keep an autumn opportunity and a lower December–January window using the regional open-water guidance. The local winter evidence does not support a December peak.",
+        "coho_salmon": "Keep the spring run and documented cold-water summer opportunity. Move the fall peak to October, when the DNR shore guide places it.",
+        "chinook_salmon": "The strongest Chinook fall fishery in the batch. Keep the pre-run summer opportunity. Center staging in early September with an October taper.",
+        "steelhead": "Primary, with spring, summer cold-water and fall pier windows. Retain the summer peak supported by recurring county rainbow pier harvest.",
+        "burbot": "Limited late-October to December secondary. Two dated North Pier catches in 2017, a November Sheboygan county record, and a 2023 regional tackle report support a November-centered window.",
+        "lake_whitefish": "Limited spring to early-summer target. The USACE pier-fishery survey names spring catches, and a local angler documented catches on the south and north piers in May 2017 and June 2018. The same angler supplied both outings. Current effort and catch rates are unavailable.",
+        "excluded": "Published county catch and juvenile surveys did not establish recurring adult yellow perch targeting from these piers. Round whitefish was not identified in the local reports."
+      }
+    },
+    {
+      "cityId": "port_washington_wi",
+      "access": ["Harbor Breakwalls and North Pier", "Coal Dock Park Promenade"],
+      "primary": ["brown_trout", "coho_salmon", "chinook_salmon", "steelhead"],
+      "secondary": ["burbot", "lake_trout"],
+      "decisions": {
+        "lake_trout": "Secondary. The harbor breakwaters are named in a local access guide. Ozaukee County has three positive 2022–2025 pier harvest years and separate shore harvest. Use a Fair April crest, a smaller November window and a Limited winter taper.",
+        "brown_trout": "Keep two strong windows. Dated public harbor-shore accounts document December and January catches, supporting a broad winter peak. DNR April shore observations and the harbormaster's April 2026 report also support spring. The spring and winter calibrations are comparable, with the spring ceiling slightly higher. These records do not establish which season has a higher actual pier catch rate. The DNR lists the breakwalls and discharge platform, and winter fish can concentrate around the discharge.",
+        "coho_salmon": "Strong spring peak. Retain an occasional midsummer cold-water opportunity and move the fall return into October.",
+        "chinook_salmon": "Keep the established summer cold-water opportunity. Dated fall shore reports at the pier support an early to mid-September peak with an October taper.",
+        "steelhead": "Keep the spring and summer windows and include a moderate fall-to-winter harbor opportunity. Its cold-season shoulder is supported by the public-shore December outing.",
+        "burbot": "Limited secondary from November into January. A local angler documented public harbor shore catches in December 2020 and November 2021. The 2025 Ozaukee County live-release record independently corroborates local timing, with the method and exact structure unspecified.",
+        "excluded": "No comparable recurring shore evidence was found for lake whitefish or yellow perch on the covered access."
+      }
+    },
+    {
+      "cityId": "milwaukee_wi",
+      "access": ["McKinley Pier", "Cupertino Pier"],
+      "primary": ["brown_trout", "coho_salmon", "chinook_salmon"],
+      "secondary": ["steelhead", "lake_trout"],
+      "decisions": {
+        "lake_trout": "Secondary. The updated DNR table lists 2024 and 2025 pier and shore harvest separately. A January 2024 local guide describes Milwaukee Harbor winter lake trout and casting along its seawalls and outer breakwall. That report mixes modes and the creel does not assign catches to McKinley versus Cupertino. Model a Fair fall crest, a small spring crest and Limited winter.",
+        "brown_trout": "Spring leads based on DNR May and June McKinley observations. The DNR Milwaukee-area shore guide supports fishing in December and the charter report confirms harbor staging. Those are broader than McKinley and Cupertino open-water catches, so retain a moderate December–January window below peak.",
+        "coho_salmon": "Keep the May-centered run. Give the fall shore return a later October peak and keep a gradual November taper.",
+        "chinook_salmon": "Retain the September fall target. Moderate summer strength because boats can reach cold-water fish across a wider range of conditions than these piers.",
+        "steelhead": "Retain as secondary from the exact pier guide and McKinley spring catch. Allow moderate summer and fall opportunities, with sparse recurring county-pier harvest.",
+        "excluded": "Downtown burbot reports, a 2025 alternate-method county record, and local perch catches are insufficient to attribute a recurring fishery to McKinley or Cupertino. The Summerfest Lagoon and upstream Milwaukee River are separate locations."
+      }
+    },
+    {
+      "cityId": "racine_wi",
+      "access": ["Racine North Pier at North Beach", "Racine South Pier by Reefpoint Marina"],
+      "primary": ["brown_trout", "coho_salmon", "chinook_salmon", "steelhead"],
+      "secondary": ["yellow_perch", "lake_trout"],
+      "decisions": {
+        "lake_trout": "Secondary. Updated DNR pier estimates are positive in 2022, 2023 and 2025. Historic Racine city creel confirms shore catches but reports no breakwater harvest in its five survey years. Locally documented habitat and the updated pier series support a low Fair spring ceiling and a Limited fall and winter.",
+        "brown_trout": "Spring leads based on DNR and published Racine harbor shore catches. The cold-season harbor opportunity remains credible. The December charter report describes staging and boat fishing rather than measured success from the two piers. Retain a modest late-fall and December plateau. Upstream Root River and ice catches do not set the pier rating.",
+        "coho_salmon": "Keep spring as the strong run and retain a documented occasional July shore bite. Include the fall run in October.",
+        "chinook_salmon": "Keep September staging, a moderate summer pier opportunity when cold water moves inshore, and an October taper.",
+        "steelhead": "Primary. Preserve the spring window and a stronger July window supported by direct July and August shore reports. The later fall stage is weaker.",
+        "yellow_perch": "Secondary summer target. Dated DNR shore reports in July and August justify a summer window rather than a year-round regional curve. Apply the recurring May 1 through June 15 targeting closure.",
+        "excluded": "A fall tackle report mentions burbot in Racine without a site or catch details. Boat catches, Root River sites, and whitefish leads outside the pier footprint were held."
+      }
+    },
+    {
+      "cityId": "kenosha_wi",
+      "access": ["Kenosha North Pier at Simmons Island", "Kenosha South Pier"],
+      "primary": ["brown_trout", "coho_salmon", "chinook_salmon", "yellow_perch"],
+      "secondary": ["steelhead"],
+      "decisions": {
+        "lake_trout": "Hold. There is no estimated Pier or Shore harvest in the 2021–2025 tables. Reports checked distinguish harbor brown trout from lake trout caught from boats or in a different port. A zero estimated harvest can miss released or unsampled fish.",
+        "brown_trout": "Spring remains the strongest modeled window. A spring account reports catches from the pier, and the South Pier guide names a broad August–May inshore fishery. A dated late-October shore outing and November reports support an autumn shoulder that tapers through December. The December pattern is less well established than at Port Washington.",
+        "coho_salmon": "Strongest spring coho ceiling in this batch. Preserve the documented spring shore run and lower the fall window compared with spring.",
+        "chinook_salmon": "Keep September as the main run. Local fall pier reports support shore staging. The earlier summer windows remain conditional on cold water reaching the pier.",
+        "steelhead": "Secondary with a spring peak and weaker warm-season and fall opportunities. The exact piers support targeting despite sparse pier harvest.",
+        "yellow_perch": "Primary summer target with a Fair ceiling. Repeated DNR observations include anglers fishing Kenosha piers. The exact South Pier guide supports a smaller April window. Apply the recurring May 1 through June 15 targeting closure.",
+        "excluded": "No documented recurring open-water pier window for burbot or lake whitefish from the covered structures. The local shop also lists occasional lake-run brook trout at the South Pier. Brook trout is outside the current supported species."
+      }
+    }
+  ],
+  "temperatureReview": {
+    "brown_trout": "The app's shared modeled-surface fit curve stays in place. December shore catches justify a season window even when the lakeward grid cell is colder than harbor pockets. The Port Washington grid cell is not a reading from the power plant outflow.",
+    "burbot": "The existing cold-water profile is used for both limited secondary targets. Shorefish timing comes from the dated local outings. No winter lake-wide or ice forecast is inferred from the few observations.",
+    "yellow_perch": "Summer windows match open-water pier catches. The small April Kenosha shoulder can stay Limited in cold surface water. The temperature profile does not override the spring closure.",
+    "lake_whitefish": "The existing Lake Whitefish profile modifies an explicitly spring-dominant Sheboygan schedule. Good winter water fit does not create a local winter window."
+  },
+  "otherSpeciesReview": {
+    "atlantic_salmon": "Excluded across all five. The named pier records and county salmonid surveys did not establish this as a recurring target on the Wisconsin shore.",
+    "round_whitefish": "Held across all five. Sheboygan evidence supports Lake Whitefish. The records do not establish separate, recurring round whitefish targeting.",
+    "freshwater_drum": "Held across all five. Nearshore surveys establish occurrence, while the reviewed pier records and targeting reports do not support a recurring fishery at these structures.",
+    "smallmouth_bass": "Held across all five. Many named local records are from tributaries, inland sites or boat-accessed structure. The public pier evidence did not establish a local recurring season.",
+    "largemouth_bass": "Held across all five. Protected lagoons, inland lakes and other listed accesses fall outside the covered piers.",
+    "northern_pike": "Held across all five. Winter lagoon or harbor-ice catches and upstream fisheries do not establish an open-water window from the report structures.",
+    "walleye": "Held across all five. Milwaukee River and Menomonee Canal listings identify separate fisheries. No evidence supports transferring those windows to McKinley or Cupertino, or to the other ports.",
+    "channel_catfish": "Held across all five. The reviewed catch reports were from different waters or did not establish repeated intentional fishing from these piers.",
+    "white_perch": "Held across all five. The 2024 regional report includes large estimated pier harvest, including Green Bay. These estimates cannot establish a pier fishery at any of the five covered ports and are separate from yellow perch.",
+    "white_bass": "Held across all five. Reports from other waters do not establish a recurring target at the covered piers.",
+    "outsideAppRoster": "Brook trout and rainbow smelt were checked separately. Historical or occasional reports do not change the 18-species app roster in this batch."
+  },
+  "calibrationComparisons": {
+    "brown_trout": "The existing spring ceilings remain. Dated Port Washington open-water shore outcomes support the strongest winter window in the five-city cohort. Its spring and winter ratings can be similar under good water conditions. Milwaukee and Racine keep smaller winter opportunities, while the confirmed autumn shoulder is stronger than December at Kenosha and Sheboygan. Manistee remains the higher overall brown trout anchor.",
+    "coho_salmon": "Retain the prior spring scale. Kenosha leads the five-city group, followed by Port Washington and Racine, then Milwaukee and Sheboygan. Grand Haven and Waukegan remain above the group.",
+    "chinook_salmon": "The fall ceilings remain in the order Sheboygan, Port Washington, Racine, Milwaukee, Kenosha. Frankfort and Manistee remain stronger anchors. Restrict the summer ceiling at the three southern ports to reflect the difference between intermittent pier access to cold water and reliable boat access.",
+    "steelhead": "Retain the spring and summer ceilings. Sheboygan and Racine lead the cohort. Port Washington has a meaningful public shore fishery. Named access supports keeping Milwaukee and Kenosha at the lower end of the group.",
+    "burbot": "Port Washington and Sheboygan remain in the Limited band near Oscoda. Both sit below the better-established Caseville winter target.",
+    "lake_whitefish": "Sheboygan lands in the same Limited band as Oscoda and the reviewed Lake Michigan piers on the Michigan shore.",
+    "yellow_perch": "Racine and Kenosha remain Fair at best. Repeated summer pier catches put Kenosha ahead of Racine's more variable nearshore catches. Both remain below the stronger Chicago and Lexington targets."
+  },
+  "sources": {
+    "WI_LAKERS_CREEL_2025": "https://dnr.wisconsin.gov/sites/default/files/topic/Fishing/Creel%20harvest%20tables%20for%20website%202021-2025%20FINAL.pdf#page=13",
+    "WI_LAKERS_DNR_SHORE": "https://dnr.wisconsin.gov/sites/default/files/topic/Fishing/Pubs_laketrout.pdf#page=2",
+    "WI_LAKERS_ACCESS": "https://dnr.wisconsin.gov/topic/OpenOutdoors/AccessFishlakeMichigan",
+    "WI_LAKERS_SHEBOYGAN_PIER": "https://upload.wikimedia.org/wikipedia/commons/b/b3/Draft_environmental_impact_statement_relating_to_operation_and_maintenance_at_Sheboygan_Harbor%2C_Wisconsin_-_USACE-p16021coll7-21869.pdf#page=52",
+    "WI_LAKERS_PORT_WASHINGTON_BREAKWATERS": "https://govalleykids.com/port-washington/3/",
+    "WI_LAKERS_MILWAUKEE_JAN_2024": "https://chicago.suntimes.com/2024/1/5/24024985/chicago-fishng-ice-laker-trout-browns-perch-lakefront",
+    "WI_LAKERS_RACINE_SHORE_CREEL": "https://www.sewrpc.org/SEWRPCFiles/Publications/CAPR/capr-080_Lake_Michigan_Public_Access_Study_for_Racine_County.pdf#page=37",
+    "WI_DNR_ACCESS": "https://dnr.wisconsin.gov/topic/OpenOutdoors/AccessFishlakeMichigan",
+    "WI_DNR_FALL_SHORE": "https://dnr.wisconsin.gov/sites/default/files/topic/Fishing/LM_closetohome_letter.pdf#page=2",
+    "WI_DNR_CLOSE_TO_HOME": "https://dnr.wisconsin.gov/sites/default/files/topic/Fishing/ClosetoHomeFishingJune2023.pdf",
+    "WI_DNR_WINTER_HARBORS": "https://dnr.wisconsin.gov/topic/Fishing/outreach/yearoffishing.html",
+    "WI_DNR_COUNTY_PIER": "https://dnr.wisconsin.gov/sites/default/files/topic/Fishing/LM_CreelHarvestTables1998-2024.pdf",
+    "WI_DNR_OPEN_WATER_2024": "https://dnr.wisconsin.gov/sites/default/files/topic/Fishing/LM_LakeMichiganSportHarvestReport2024.pdf",
+    "WI_DNR_CLOSED_CREEL_2026": "https://dnr.wisconsin.gov/topic/Fishing/lakemichigan/OutdoorReport",
+    "WI_DNR_LAKE_MICHIGAN_REGS": "https://widnr.widen.net/s/glhqr9znsp/fishingregselectronic2627",
+    "WI_NR20_20": "https://regulations.justia.com/states/wisconsin/nr/nr-1-99/chapter-nr-20/subchapter-iii/section-nr-20-20/",
+    "WI_DNR_PERCH_CLOSURE_HISTORY": "https://www.wistatedocuments.org/digital/api/collection/p267601coll4/id/17677/download#page=18",
+    "WI_DNR_JULY_2024": "https://web.archive.org/web/20240722112758id_/https://dnr.wisconsin.gov/topic/Fishing/lakemichigan/OutdoorReport",
+    "WI_DNR_LATE_JULY_2024": "https://web.archive.org/web/20240730191913id_/https://dnr.wisconsin.gov/topic/Fishing/lakemichigan/OutdoorReport",
+    "WI_DNR_AUGUST_2024": "https://web.archive.org/web/20240824205048id_/https://dnr.wisconsin.gov/topic/Fishing/lakemichigan/OutdoorReport",
+    "WI_DNR_SHORE_MAY_2025": "https://web.archive.org/web/20250524132145id_/https://dnr.wisconsin.gov/topic/Fishing/lakemichigan/OutdoorReport",
+    "WI_DNR_SHORE_APRIL_2011": "https://wisconsinoutdoor.com/smf/index.php?topic=4601.0",
+    "WI_DNR_MCKINLEY_JUNE_2025": "https://web.archive.org/web/20250615151544id_/https://dnr.wisconsin.gov/topic/Fishing/lakemichigan/OutdoorReport",
+    "WI_SHEBOYGAN_OCT_2020": "https://chicago.suntimes.com/2020/10/6/21504404/chicago-fishing-midwest-fishing-reportshoreline-salmon-trout-wondering-warming-week-updated",
+    "WI_SHEBOYGAN_BURBOT_PIER": "https://www.youtube.com/watch?v=x3RBf14OqM4",
+    "WI_BURBOT_2023": "https://chicago.suntimes.com/2023/11/14/23959805/chicago-fishing-lakefront-perch-begins-pier-passes-burbot",
+    "WI_DNR_SHEBOYGAN_BURBOT_RECORD": "https://dnr.wisconsin.gov/sites/default/files/topic/Fishing/RecordFish_WisRecordFishList.pdf#page=2",
+    "WI_DNR_OZAUKEE_BURBOT_RECORD": "https://dnr.wisconsin.gov/topic/Fishing/recordfish/LiveReleaseRecords",
+    "WI_SHEBOYGAN_USACE_PIER_FISHERY": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Draft_feasibility_report%2C_environmental_impact_statement-_Sheboygan_Harbor%2C_interim_III%2C_harbors_between_Kenosha_and_Kewaunee%2C_Wisconsin_-_USACE-p16021coll7-21831.pdf#page=169",
+    "WI_SHEBOYGAN_WHITEFISH_2017": "https://www.youtube.com/watch?v=Wneq46OAH3I",
+    "WI_SHEBOYGAN_WHITEFISH_2018": "https://www.youtube.com/watch?v=HMQAHsQFAIo",
+    "WI_PORT_WASHINGTON_DEC_2020": "https://www.greatlakesfisherman.com/fishing-hunting-outdoors/topic/46205-burbot-and-brown-trout-from-shore/",
+    "WI_PORT_WASHINGTON_NOV_2021": "https://www.greatlakesfisherman.com/fishing-hunting-outdoors/topic/46584-burbot-are-in-the-harbors/",
+    "WI_PORT_WASHINGTON_DEC_2025": "https://www.youtube.com/watch?v=hBJoMMtUnh4",
+    "WI_PORT_WASHINGTON_JAN_2014": "https://midwestfisherman.blogspot.com/2014/01/port-washington-winter-browns.html",
+    "WI_PORT_WASHINGTON_HARBOR_APRIL_2026": "https://www.portwashingtonwi.gov/home/showpublisheddocument/7248/639138522726300000#page=43",
+    "WI_MKE_RACINE_DEC_2026": "https://jackscharterservice.com/fishing-report-early-december-winter-harbor-brown-trout-steelhead-offshore-laker-action-in-milwaukee-racine/",
+    "WI_SHORE_HARBOR_DEC": "https://midwestoutdoors.com/wp-content/uploads/2025/03/12-24-MWO-Digital.pdf#page=77",
+    "WI_PIER_CHINOOK_FALL_2025": "https://midwestoutdoors.com/wp-content/uploads/2025/10/11-25-MWO-Digital.pdf#page=63",
+    "WI_KENOSHA_SOUTH_PIER": "https://lakemichiganangler.com/pages/kenosha-southpier",
+    "WI_KENOSHA_SHORE_2025": "https://www.youtube.com/watch?v=HBDE2tFOtrA",
+    "WI_RACINE_KENOSHA_SPRING_SHORE": "https://midwestoutdoors.com/fishing/lake-michigan-corner/",
+    "WI_MILWAUKEE_BURBOT_2020": "https://www.youtube.com/watch?v=I_8BwalX8i4",
+    "WI_MILWAUKEE_ALT_METHOD_RECORD": "https://dnr.wisconsin.gov/topic/Fishing/recordfish/alternate"
+  }
+}

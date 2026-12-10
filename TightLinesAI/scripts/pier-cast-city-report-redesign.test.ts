@@ -24,10 +24,6 @@ import type {
   PierCastSpeciesConditionsReadV4,
 } from "../lib/pierCastConditionsV4";
 import type { PierCastSpeciesId } from "../lib/pierCastContracts";
-import {
-  isPierCastCalendarSpecies,
-  isPrimaryPierCastSpecies,
-} from "../lib/pierCastSpeciesPresentation";
 
 /* A Ludington-like fall week: a sharp drop into Wednesday evening, then recovery. */
 const START = Date.parse("2026-09-29T20:00:00Z");
@@ -125,8 +121,7 @@ test("server city report adds a daily outlook and species standings", () => {
     assert.ok(day.temperatureRangeC[0] <= day.temperatureRangeC[1]);
   }
   const top = pierCastCityTopPick(read.species, read.cityId);
-  assert.ok(top && isPierCastCalendarSpecies(top.speciesId));
-  assert.ok(isPierCastCalendarSpecies(top.speciesId));
+  assert.ok(top);
   assert.ok(read.speciesStandings && read.speciesStandings.length === read.species.length);
   for (const standing of read.speciesStandings) {
     assert.ok(standing.rank === null || standing.rank <= standing.rankedCityCount);
@@ -151,18 +146,18 @@ test("five-day calendar shows a species and rating word per day, never a score",
   }
 });
 
-test("a higher-ranked secondary species never becomes today's top pick", () => {
+test("the strongest available species leads regardless of research tier", () => {
   const species = [
     rankedSpecies("walleye", "excellent", 1),
     rankedSpecies("lake_trout", "good", 0.8),
     rankedSpecies("freshwater_drum", "fair", 0.7),
   ];
   assert.equal(orderPierCastCitySpecies(species)[0]!.speciesId, "walleye");
-  assert.equal(pierCastCityTopPick(species)?.speciesId, "lake_trout");
-  assert.equal(pierCastCityPrimeCount(species), 0);
+  assert.equal(pierCastCityTopPick(species)?.speciesId, "walleye");
+  assert.equal(pierCastCityPrimeCount(species), 1);
 });
 
-test("future calendar days recompute from salmonids and ignore a secondary server winner", () => {
+test("future calendar days recompute from local windows and ignore a stale server winner", () => {
   const read = report();
   const future = read.dailyOutlook?.[1];
   assert.ok(future);
@@ -183,7 +178,6 @@ test("future calendar days recompute from salmonids and ignore a secondary serve
   };
   const day = buildPierCastCityCalendar({ report: altered, weather, now: NOW })[1];
   assert.ok(day?.best);
-  assert.ok(isPierCastCalendarSpecies(day.best.speciesId));
   assert.notEqual(day.best.speciesId, "northern_pike");
 });
 
@@ -219,15 +213,27 @@ test("species cards follow the conditions rule and carry no ranking fields", () 
   }
 });
 
-test("city report keeps only salmon, trout, steelhead and drum in main targets", () => {
-  const groups = splitPierCastCitySpeciesCards(buildPierCastCitySpeciesCards(report()));
-  assert.ok(groups.mainTargets.length > 0);
-  assert.ok(groups.otherSpecies.length > 0);
-  assert.ok(groups.mainTargets.every((card) => isPrimaryPierCastSpecies(card.speciesId)));
-  assert.ok(groups.otherSpecies.every((card) => !isPrimaryPierCastSpecies(card.speciesId)));
-  assert.ok([...groups.mainTargets, ...groups.otherSpecies].every((card) =>
-    !("standing" in card) && !("rankLabel" in card)
-  ));
+test("top four include Limited opportunities and the expander keeps every other card", () => {
+  const species = [
+    rankedSpecies("lake_trout", "good", 0.8),
+    rankedSpecies("walleye", "excellent", 1),
+    rankedSpecies("steelhead", "poor", 0.5),
+    rankedSpecies("freshwater_drum", "fair", 0.7),
+    rankedSpecies("yellow_perch", "poor", 0.3),
+    rankedSpecies("chinook_salmon", "usually_off", 0),
+    { ...rankedSpecies("coho_salmon", "excellent", 1), rankingDisposition: "blocked" as const },
+    { ...rankedSpecies("brown_trout", "fair", 0.8), rankingDisposition: "unranked" as const },
+  ];
+  const cards = buildPierCastCitySpeciesCards({ species });
+  const { topSpecies, otherSpecies } = splitPierCastCitySpeciesCards(cards);
+  assert.deepEqual(topSpecies.map(({ speciesId }) => speciesId), [
+    "walleye", "lake_trout", "freshwater_drum", "steelhead",
+  ]);
+  assert.deepEqual(otherSpecies.map(({ speciesId }) => speciesId).sort(), [
+    "brown_trout", "chinook_salmon", "coho_salmon", "yellow_perch",
+  ]);
+  const noOpportunity = cards.filter(({ speciesId }) => ["chinook_salmon", "coho_salmon"].includes(speciesId));
+  assert.deepEqual(splitPierCastCitySpeciesCards(noOpportunity), { topSpecies: [], otherSpecies: noOpportunity });
 });
 
 test("hourly strip exposes the next 120 modeled hours at one-hour intervals", () => {
@@ -303,7 +309,7 @@ test("report screen is city-first, shows every species as a card, and has no sco
   assert.match(ui, /Supported species at \$\{report\.displayName\}/);
   assert.match(ui, /PierCastCityTemperatureChart/);
   assert.match(ui, /Water temp shifts/);
-  assert.match(ui, /Show all \$\{cards\.length\} species/);
+  assert.match(ui, /Show all species/);
   assert.match(ui, /NEXT 120 HRS · HOURLY/);
   assert.match(ui, /slot\.localHour === 0/);
   assert.match(ui, /CityMapLink cityName=\{report\.displayName\} onPress=\{onOpenMap\}/);

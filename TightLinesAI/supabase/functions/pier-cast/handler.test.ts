@@ -1,6 +1,6 @@
 import { assertEquals } from "jsr:@std/assert";
 import { buildPierCastReviewOutlook } from "../_shared/pierCastEngine/index.ts";
-import { PIER_CAST_TARGET_AUDIT } from "../_shared/pierCastEngine/config/lakeHuronPierTargets.ts";
+import { PIER_CAST_TARGET_AUDIT } from "../_shared/pierCastEngine/config/pierTargetAudit.ts";
 import type { PierCastV3ReviewOutlookResponse } from "../_shared/pierCastEngine/pipeline/v3ReviewOutlook.ts";
 import { completeLmhofsBatch } from "../_shared/pierCastEngine/tests/fixtures/lmhofs.ts";
 import {

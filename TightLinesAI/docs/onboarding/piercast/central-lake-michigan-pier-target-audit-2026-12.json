@@ -1,0 +1,138 @@
+{
+  "version": "great-lakes-piers-v2",
+  "reviewedAt": "2026-12-09",
+  "scope": "Public Lake Michigan piers and their immediately adjacent public outlet-channel frontage. Offshore, boat, ice, inland lake, and upstream river reports were screened separately.",
+  "method": "Cross-checked archived Michigan DNR pier and dock creel by port, species, month, and positive year against dated reports and the covered access points. Seasonal knots interpolate those observations. Thermal fit keeps the existing species curves and uses modeled nearshore surface water. A species can peak within a Limited window.",
+  "unlistedSpecies": "A catalog species omitted from the primary, secondary and held lists was screened out because the reviewed sources did not show an intentional fishery on public frontage in the city scope.",
+  "calibrationAnchors": [
+    "Retain prior fall Chinook strength in order from Manistee (9.5), Whitehall (9.3), Ludington (8.3), Pentwater (7.5), to Muskegon (6.5). Keep the summer rule's Limited ceiling ahead of local staging. Dated August DNR pier catches at Muskegon and Manistee support intermittent availability.",
+    "Muskegon (6.4) and Pentwater (6.6) spring coho sit below Holland (7.0). October Manistee coho (8.2) sit below Grand Haven fall coho (8.8) and above Two Rivers (7.1) and Whitehall (7.2), reflecting more repeat fall pier catches. Ludington's fall opportunity (5.4) has lower recurrence and spring stays Limited (3.9).",
+    "Manistee (8.9) and Ludington (8.1) fall steelhead sit above Grand Haven's fall window (7.9) on longer pier catch records. The 2026 pier reports describe slow weeks at both ports. Pentwater sits below them (7.4), while its scattered summer catches sit well below established Skamania fisheries. Whitehall (8.6) and Muskegon (8.0) keep stronger, independently supported spring fisheries.",
+    "Spring brown trout place Manistee (8.2) above Sheboygan (7.8) on repeated April through June pier catches. Whitehall (7.7) and Ludington (7.6) are near Grand Haven (7.6). Pentwater (7.3) and Muskegon (7.0) are near Holland (7.2) on more April-centered catches.",
+    "Manistee (5.8 fall, 5.5 spring) and Ludington (4.7 fall, 3.5 spring) differ on modern pier evidence. Manistee has direct North Pier spring reporting, repeat April through May and October observations, and cold-season specialist confirmation. Muskegon and Whitehall lake trout remain Limited on sparse pier records. For lake whitefish, Muskegon (6.6) is near Grand Haven (6.3) and above Whitehall (5.0) in November. The targeted creel documents direct port use but mixed methods and post-rule catch rates remain uncertain.",
+    "Limited round whitefish windows top out at 4.0, just above Holland and Grand Haven, across three local pier fisheries. The evidence supports spring at Muskegon, fall at Ludington, and both at Manistee. Manistee largemouth have two direct 2026 pier reports within the summer window and remain Limited at 4.0, below Whitehall's established summer target."
+  ],
+  "cities": [
+    {
+      "cityId": "muskegon_mi",
+      "primary": ["chinook_salmon", "coho_salmon", "steelhead", "brown_trout", "walleye", "smallmouth_bass", "largemouth_bass", "freshwater_drum", "lake_whitefish"],
+      "secondary": ["yellow_perch", "channel_catfish", "northern_pike", "white_perch", "round_whitefish", "lake_trout"],
+      "findings": [
+        "The DNR identifies the outlet channel as a public mixed fishery. Keep the two bass species and drum as warm-season targets. Walleye catch years are concentrated in April and May with a smaller autumn window.",
+        "April is the stronger brown trout window. Steelhead have separate April and October windows. Add spring round whitefish using the direct April 2022 report and a smaller late-October window from the creel.",
+        "Lake whitefish become primary for November at 6.6. Three positive November pier surveys and direct 2026 breakwall catches support the dedicated fishery. Keep the smaller spring whitefish window and Limited spring and fall lake trout on sparse archived lake trout records.",
+        "Separate the outer South Breakwater closure from the south channel approach. The north decks remain listed by the park, with post-construction access unconfirmed."
+      ],
+      "held": {
+        "burbot": "No repeated catch evidence for the covered signed public outlet frontage.",
+        "white_bass": "Muskegon Lake records did not establish a repeat fishery at the covered frontage."
+      }
+    },
+    {
+      "cityId": "whitehall_mi",
+      "primary": ["chinook_salmon", "coho_salmon", "steelhead", "brown_trout", "yellow_perch", "largemouth_bass", "lake_whitefish"],
+      "secondary": ["smallmouth_bass", "freshwater_drum", "channel_catfish", "northern_pike", "walleye", "lake_trout"],
+      "findings": [
+        "The covered location is the Medbery Park side of the White Lake outlet, administered by Montague. The official park page confirms fishing access and published hours.",
+        "Steelhead have credible April and October windows, with a weaker brief summer opportunity. Brown trout are strongest in April and May. Walleye creel and pier reports support spring and summer windows.",
+        "Lake whitefish become a November primary at a Fair ceiling. DNR identifies the targeted channel fishery and specific November gear rule. Port-specific catch series do not cover November, so use a narrower window than Muskegon and Grand Haven. Two historical positive spring months support Limited lake trout."
+      ],
+      "held": {
+        "round_whitefish": "Sparse archived catch years and no stronger site-specific confirmation.",
+        "burbot": "No repeat outlet pier evidence.",
+        "white_perch": "Interior White Lake or sparse catches only.",
+        "white_bass": "Insufficient repeat evidence for covered outlet frontage."
+      }
+    },
+    {
+      "cityId": "pentwater_mi",
+      "primary": ["chinook_salmon", "coho_salmon", "steelhead", "brown_trout", "yellow_perch", "smallmouth_bass"],
+      "secondary": ["freshwater_drum", "walleye"],
+      "findings": [
+        "Keep both documented north-side access facilities. Pier creel and a DNR casting report support smallmouth, and the local summer perch catches recur across years.",
+        "Separate spring and fall coho and steelhead. July steelhead remains possible at a much lower ceiling. The pier data does not establish a strong stocked Skamania run. Brown trout favor April.",
+        "Add a spring walleye shoulder with lower summer opportunity. Seasonal curves use pier and dock data in preference to nearby Silver Lake or offshore trolling results."
+      ],
+      "held": {
+        "lake_trout": "One April-positive pier catch year and mostly offshore or boat-based follow-ups, insufficient to advertise a recurring target.",
+        "lake_whitefish": "One positive pier month and no verified repeat target.",
+        "round_whitefish": "One positive October catch year.",
+        "northern_pike": "Scattered pier catches including a direct September 2014 report, often incidental, without a reproducible target window.",
+        "burbot": "No repeat pier record."
+      }
+    },
+    {
+      "cityId": "ludington_mi",
+      "primary": ["chinook_salmon", "steelhead", "brown_trout", "yellow_perch"],
+      "secondary": ["coho_salmon", "smallmouth_bass", "freshwater_drum", "northern_pike", "lake_trout", "round_whitefish"],
+      "findings": [
+        "Coho are a Limited spring option with a stronger secondary window from late September into October. Steelhead favor autumn, with a separate spring opportunity and a low summer ceiling. Spring brown trout retain the stronger window.",
+        "Lake trout remain secondary with a Fair autumn ceiling from eight October Pier/Dock catch years through 2022 and a Limited spring window. Limited October round whitefish use repeated pier creel and the DNR study of the named pier fishery.",
+        "Recent DNR reports identify smallmouth off a stub pier. Keep the existing unresolved access route for that pier pending a verified public entrance. North Breakwater remains the verified park route."
+      ],
+      "held": {
+        "burbot": "An archived port calendar pools fishing modes. The historical winter evidence from the pumped storage area does not establish a recurring catch from the covered piers.",
+        "lake_whitefish": "Sparse records did not justify a separate fishery from documented round whitefish.",
+        "walleye": "Scattered pier records and inland-lake or boat reports do not establish a repeat target at the covered piers."
+      }
+    },
+    {
+      "cityId": "manistee_mi",
+      "primary": ["chinook_salmon", "coho_salmon", "steelhead", "brown_trout", "yellow_perch", "lake_trout"],
+      "secondary": ["walleye", "smallmouth_bass", "freshwater_drum", "northern_pike", "largemouth_bass", "lake_whitefish", "round_whitefish"],
+      "findings": [
+        "Give coho and steelhead their strongest autumn windows. Brown trout favor spring into early June. Give yellow perch a spring-centered window confirmed by long-running pier creel and DNR reports.",
+        "Lake trout become primary with separate Fair autumn and spring peaks and a lower winter taper. Repeated pier creel and a current specialist confirm the cold-season fishery. The DNR's April 2023 report names lake trout and round whitefish on the North Pier.",
+        "Use separate Limited lake and round whitefish windows. The April 2025 DNR bulletin distinguishes both by name. Add Limited summer largemouth on multiple specifically pier-based 2026 reports. Walleye has lower spring and summer windows.",
+        "Identify the public short fishing pier separately from the South Breakwater and use the published Douglas Recreation Area park route."
+      ],
+      "held": {
+        "burbot": "The archived port calendar mentions winter burbot across fishing modes. No recurring catch from the covered piers was independently confirmed."
+      }
+    }
+  ],
+  "sources": {
+    "CLM_CHICAGO_ALPENA_CREEL": "chicago-alpena-2026-09-pass1/michigan-pier-dock-raw.csv",
+    "CLM_PENTWATER_CREEL": "pentwater-caseville-2026-09-pass1/michigan-creel-pier-dock-raw.csv",
+    "CLM_REMAINING_CREEL": "remaining-species/michigan-monthly-evidence.csv",
+    "CLM_CENTRAL_UNIT": "https://www.michigan.gov/dnr/managing-resources/fisheries/units/c-michigan",
+    "CLM_WHITE_LAKE": "https://www.michigandnr.com/publications/pdfs/DNRFishLibrary/StatusoftheFisheryResourceReports/0421_2024_WhiteLake.pdf#page=2",
+    "CLM_MEDBERY": "https://cityofmontague.org/parks-amenities/medbery-park/",
+    "CLM_NOVEMBER_HOOK_RULE": "https://www.michigan.gov/dnr/-/media/Project/Websites/dnr/Documents/LED/digests/2026-Michigan-Fishing-Regulations_web_accessible.pdf#page=32",
+    "CLM_CHANNEL_WHITEFISH": "https://content.govdelivery.com/accounts/MIDNR/bulletins/3fb1148",
+    "CLM_REGULATIONS": "https://www.michigan.gov/dnr/-/media/Project/Websites/dnr/Documents/LED/digests/2026-Michigan-Fishing-Regulations_web_accessible.pdf?rev=7815c978078446439fbd3dc6325461b9#page=23",
+    "CLM_MUSKEGON_NORTH_ACCESS": "https://www.michigan.gov/recsearch/parks/muskegon",
+    "CLM_MUSKEGON_REVETMENT": "https://www.lrd.usace.army.mil/News/News-Releases/Article/4253582/corps-of-engineers-begins-muskegon-harbor-revetment-repair-work/",
+    "CLM_SEPTEMBER_2026": "https://content.govdelivery.com/accounts/MIDNR/bulletins/42d38b0",
+    "CLM_OCTOBER_2026": "https://content.govdelivery.com/accounts/MIDNR/bulletins/430c1d6",
+    "CLM_AUGUST_5_2026": "https://content.govdelivery.com/accounts/MIDNR/bulletins/423b34d",
+    "CLM_AUGUST_26_2026": "https://content.govdelivery.com/accounts/MIDNR/bulletins/426de2b",
+    "CLM_APRIL_2022": "https://content.govdelivery.com/accounts/MIDNR/bulletins/3145666",
+    "CLM_APRIL_2024": "https://content.govdelivery.com/accounts/MIDNR/bulletins/3987c22",
+    "CLM_HISTORICAL_LAKE_TROUT": "https://repository.library.noaa.gov/view/noaa/2064/noaa_2064_DS1.pdf#page=33",
+    "CLM_MAY_2015": "https://content.govdelivery.com/accounts/MIDNR/bulletins/10303eb",
+    "CLM_AUGUST_2018": "https://content.govdelivery.com/accounts/MIDNR/bulletins/2029c39",
+    "CLM_PENTWATER_ACCESS": "https://www.michigan.gov/recsearch/parks/mears",
+    "CLM_PENTWATER_BASS": "https://content.govdelivery.com/accounts/MIDNR/bulletins/4b26de",
+    "CLM_PENTWATER_PIKE": "https://content.govdelivery.com/accounts/MIDNR/bulletins/ced964",
+    "CLM_PENTWATER_OFFSHORE": "https://content.govdelivery.com/accounts/MIDNR/bulletins/14a05ed",
+    "CLM_LUDINGTON_ACCESS": "https://www.ludington.mi.us/facilities/facility/details/Stearns-Park-West-End-of-Ludington-Ave-15",
+    "CLM_LUDINGTON_BASS": "https://content.govdelivery.com/accounts/MIDNR/bulletins/41407c5",
+    "CLM_ROUND_WHITEFISH_RESEARCH": "https://www2.dnr.state.mi.us/Publications/PDFS/IFR/ifrlibra/Research/reports/2028rr.PDF#page=23",
+    "CLM_ARCHIVED_ROADMAP": "https://www.michigan.gov/-/media/Project/Websites/dnr/Documents/Fisheries/Archive/Maps/LakeMichigaRoadmap.pdf?rev=c46ad99a533d48f38b2a65b62728f501#page=1",
+    "CLM_CURRENT_ROADMAP": "https://www.michigan.gov/dnr/-/media/Project/Websites/dnr/Documents/Fisheries/Maps/LakeMichigaRoadmap.pdf#page=2",
+    "CLM_LUDINGTON_BURBOT_SPAWNING": "https://www.govinfo.gov/content/pkg/CZIC-ql625-5-p37-1979/html/CZIC-ql625-5-p37-1979.htm",
+    "CLM_MANISTEE_APRIL_2023": "https://content.govdelivery.com/accounts/MIDNR/bulletins/3548e2b",
+    "CLM_MANISTEE_APRIL_2024": "https://content.govdelivery.com/accounts/MIDNR/bulletins/3987c22",
+    "CLM_MANISTEE_APRIL_2025": "https://content.govdelivery.com/accounts/MIDNR/bulletins/3de4822",
+    "CLM_MANISTEE_APRIL_2026": "https://content.govdelivery.com/accounts/MIDNR/bulletins/410fc16",
+    "CLM_MANISTEE_JULY_2026": "https://content.govdelivery.com/accounts/MIDNR/bulletins/422acef",
+    "CLM_MANISTEE_AUGUST_2026": "https://content.govdelivery.com/accounts/MIDNR/bulletins/424a154",
+    "CLM_MANISTEE_STUB_ACCESS": "https://www.manisteemi.gov/Facilities/Facility/Details/Douglas-Recreation-Area-First-Street-Bea-2",
+    "CLM_MANISTEE_DIRECTIONS": "https://s21124.pcdn.co/wp-content/uploads/2017/06/MCVB-CompleteTrailBinder-7-1-18.pdf#page=9",
+    "CLM_COLDWATER_PIER_LAKERS": "https://www.foresight-fishing.com/articles/pier-pressure-lake-trout-patterns-and-cold-season-tactics-from-shore",
+    "CLM_WHITEFISH_TARGETED_CREEL": "https://www.michigan.gov/dnr/-/media/Project/Websites/dnr/Documents/Boards/NRC/NRC-Archive/Oct_10_24_Approved_Orders.pdf#page=15",
+    "CLM_WHITEFISH_MUSKEGON_2026": "https://wxco.fm/news/2026/11/20/inside-michigan-whitefish-rescue-late-nights-high-hopes-and-extracted-sperm"
+  },
+  "followupReviewedAt": "2026-12-10"
+}

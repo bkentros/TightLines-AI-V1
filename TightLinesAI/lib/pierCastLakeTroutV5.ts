@@ -13,6 +13,7 @@ import {
   PIER_CAST_LAKE_TROUT_V5_CANDIDATES,
   PIER_CAST_LAKE_TROUT_V5_CANDIDATE_VERSION,
 } from "../supabase/functions/_shared/pierCastEngine/config/lakeTroutV5.candidate.ts";
+import { getAuditedPierPair } from "../supabase/functions/_shared/pierCastEngine/config/pierTargetAudit.ts";
 import { pierCastTemperatureProfileV18 } from "./pierCastTemperatureFitV18.ts";
 import {
   PIER_CAST_MAIN_WINDOW_MIN_AVAILABILITY,
@@ -41,12 +42,14 @@ export function isPierCastLakeTroutV5ScoredCity(cityId: string): boolean {
 
 export function pierCastLakeTroutV5NeedsMap(
   leaderboard: PierCastLeaderboardResponseV4,
+  auditedTargets = false,
 ): boolean {
   if (leaderboard.selectedSpeciesId !== "lake_trout") return false;
   if (!PIER_CAST_LAKE_TROUT_V5_APP_ENABLED) return false;
   const present = new Set(leaderboard.cities.map((city) => city.cityId));
   return PIER_CAST_LAKE_TROUT_V5_CANDIDATES.some((candidate) =>
-    isNumericCandidate(candidate) && !present.has(candidate.cityId)
+    !present.has(candidate.cityId) && (isNumericCandidate(candidate) ||
+      (auditedTargets && getAuditedPierPair(candidate.cityId, "lake_trout") !== null))
   );
 }
 
@@ -282,6 +285,7 @@ function holdRow(
 export function projectPierCastLakeTroutStandingsV5(input: {
   leaderboard: PierCastLeaderboardResponseV4;
   map?: PierCastConditionsMapResponseV4 | null;
+  auditedTargets?: boolean;
 }): PierCastLeaderboardResponseV4 {
   const { leaderboard, map = null } = input;
   if (leaderboard.selectedSpeciesId !== "lake_trout") return leaderboard;
@@ -292,6 +296,9 @@ export function projectPierCastLakeTroutStandingsV5(input: {
   const rows = PIER_CAST_LAKE_TROUT_V5_CANDIDATES.flatMap((candidate) => {
     const existing = existingById.get(candidate.cityId);
     const mapCity = mapById.get(candidate.cityId);
+    if (existing && input.auditedTargets && getAuditedPierPair(candidate.cityId, "lake_trout")) {
+      return [existing];
+    }
     if (!isNumericCandidate(candidate)) {
       const row = holdRow(candidate, existing, mapCity, leaderboard.generatedAt);
       return row ? [row] : [];

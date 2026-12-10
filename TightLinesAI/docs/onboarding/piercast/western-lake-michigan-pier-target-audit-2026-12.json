@@ -1,0 +1,140 @@
+{
+  "version": "great-lakes-piers-v2",
+  "reviewedAt": "2026-12-09",
+  "lakeTroutFollowup": "2026-12-10",
+  "scope": "Two Rivers, Manitowoc, Kewaunee, Algoma and Waukegan public piers and adjoining harbor edges.",
+  "method": [
+    "Reopened the earlier five-city species inventory, its mode-specific creel tables and its held leads. Cross-checked agency access, dated shore and pier reports, current rules and specialist reports for each port.",
+    "Penned, stocked, charter, private-boat, reef, ice, net, snagging and upstream river catches do not set a public open-water pier window. County pier tables can support recurrence but do not allocate catches to a structure or a month.",
+    "Regional timing helps bound uncertain shoulders. Exact knots are calibration estimates. Sparse or unsampled winter months do not establish a peak or absence. The December replay uses the published December 9 NOAA model cycle."
+  ],
+  "cities": [
+    {
+      "cityId": "two_rivers_wi",
+      "access": ["North Pier from the New Beach approach beside Coast Guard Park"],
+      "primary": ["chinook_salmon", "coho_salmon", "steelhead", "brown_trout"],
+      "secondary": [],
+      "decisions": {
+        "chinook_salmon": "Early September retains a strong pier peak. September 2019 includes a 24-pound Chinook at the piers and other North Pier catches. A 2010 survey describes day-to-day variability and cold water entering the pierhead. Summer remains a conditional inshore opportunity.",
+        "coho_salmon": "Retain spring and early fall, with the strongest modeled window around early October. Historic North Pier coho and statewide pier timing support the window. Recent exact local coho counts are limited.",
+        "steelhead": "Keep spring and fall at the named harbor access. The statewide summer pier pattern supports a weather-dependent shoulder. Do not label the less documented local summer interval as a peak.",
+        "brown_trout": "Spring remains the strongest window. The September 2010 DNR report lists browns from the Manitowoc and Two Rivers piers. That supports a moderate early-fall opportunity, with a lower December tail.",
+        "excluded": "Manitowoc County's historic lake trout pier catches cannot be allocated to Two Rivers. West Twin River access and protected harbor panfish and bullhead leads do not establish another scored North Pier fishery."
+      }
+    },
+    {
+      "cityId": "manitowoc_wi",
+      "access": ["Lighthouse Park harbor pier and shore on Maritime Drive"],
+      "primary": ["chinook_salmon", "coho_salmon", "steelhead", "brown_trout"],
+      "secondary": ["smallmouth_bass", "northern_pike"],
+      "decisions": {
+        "chinook_salmon": "Retain September as the main run. The 2010 and 2019 reports distinguish pier catches and concentrate evidence around the start of fall. Summer is a lower cold-water opportunity.",
+        "coho_salmon": "Keep spring and a stronger fall run. The June 2026 report combines anglers fishing from boats and piers, so it corroborates a summer opportunity without establishing a strong pier peak.",
+        "steelhead": "Move the summer high point earlier and retain an October window. The June 18, 2026 report explicitly records rainbows caught from the piers. It distinguishes those fish from boat catches.",
+        "brown_trout": "Spring leads. Exact September pier reports justify a fall shoulder. The December record does not support a separate winter peak.",
+        "smallmouth_bass": "Keep as a secondary summer harbor target. The DNR explicitly lists it at Manitowoc Marina pier access. Retain the existing Fair ceiling.",
+        "northern_pike": "Keep as a Fair-ceiling secondary in the protected harbor. The DNR names the marina and pier. Upstream river reports do not raise the forecast.",
+        "excluded": "The county lake trout estimate was five pier fish in 2025 after four zero years. It combines both ports. Historical pier perch and low pooled county estimates leave a potential lead. The inner-marina dock restrictions remain separate from Lighthouse Park access."
+      }
+    },
+    {
+      "cityId": "kewaunee_wi",
+      "access": ["South lighthouse pier via Ellis Street", "Harbor Point Park inner-harbor fishing piers"],
+      "primary": ["chinook_salmon", "coho_salmon", "steelhead", "brown_trout"],
+      "secondary": ["lake_trout"],
+      "decisions": {
+        "chinook_salmon": "Keep the strongest fall ceiling in this batch. October 2026 documents catches along the pier and harbor shore, while October 2021 records slow fishing despite effort. Keep an October taper after the September peak.",
+        "coho_salmon": "Keep spring and concentrate the stronger fall window in October, aligned with verified October 2026 pier and shore catches.",
+        "steelhead": "Retain spring and summer cold-water opportunities and the fall run. Exact pier rainbows are reported in 2026 and the 2025 fall specialist report.",
+        "brown_trout": "Spring remains stronger. Published fall pier catches justify a smaller autumn window into November. The fall run at the Besadny upstream facility does not set a December pier peak.",
+        "lake_trout": "Keep the Limited spring and early-June opportunity based on the archived DNR harbor and pier report. Add a smaller fall-to-winter window using the Wisconsin DNR early- and late-season shore pattern as timing context. December through February are Limited when the pier is fishable. The county survey does not measure typical winter pier catch rates.",
+        "excluded": "Pike is listed at the larger river mouth. Available recent sources do not establish a recurring fishery at the lighthouse pier or Harbor Point piers with a defensible window. Other apparent laker catches from boats are excluded from the pier score."
+      }
+    },
+    {
+      "cityId": "algoma_wi",
+      "access": ["South breakwater, current route unverified", "North pier, reported closed for construction as of the audit"],
+      "primary": ["chinook_salmon", "coho_salmon", "steelhead", "brown_trout"],
+      "secondary": ["northern_pike"],
+      "decisions": {
+        "chinook_salmon": "Keep the strong September run and taper through October. Dated pier catches and efforts in 2010, 2025 and 2026 establish the fall fishery. The July 2026 report confirms South Pier targeting and separately describes fish caught from boats.",
+        "coho_salmon": "Keep spring and center the stronger fall opportunity in October. The 2025 report identifies actual pier catches. October 2026 documents continued targeting and differences between shore and boat use.",
+        "steelhead": "Keep spring and fall. Dated fall pier catches support the stronger window, with a less dependable summer shoulder. The historical North Pier record supports occurrence and does not imply current access.",
+        "brown_trout": "Stronger spring window and a shorter autumn opportunity. The September 2010 report includes Algoma pier browns. Use a modest December tail with no December peak.",
+        "northern_pike": "New Limited secondary around the harbor mouth in late summer and fall. Dated DNR reports document pike from the North Pier in September 2010 and off an unspecified Algoma pier in September 2019. The DNR and county guides identify the pier and river-mouth area for pike. The 2010 report does not establish access to the currently closed North Pier.",
+        "excluded": "Nearshore lake trout reports do not assign a recurring hook-and-line catch to the Algoma pier. Ahnapee River perch and bass, offshore whitefish and the historic commercial fishery do not set pier targets."
+      }
+    },
+    {
+      "cityId": "waukegan_il",
+      "access": ["Government Pier and adjacent south-harbor rocks"],
+      "primary": ["chinook_salmon", "coho_salmon", "steelhead", "brown_trout", "yellow_perch"],
+      "secondary": [],
+      "decisions": {
+        "chinook_salmon": "September runs are strongest. Exact Government Pier guidance names a spring opportunity, so preserve a small April-to-May shoulder and taper in October. North Harbor snagging is outside the forecast.",
+        "coho_salmon": "Retain the Prime-capable April spring peak. The 2023 and 2024 Illinois creel estimates show roughly 2,493 and 1,893 coho harvested by Waukegan harbor pedestrians. The exact pier guide and reports also support a smaller October return.",
+        "steelhead": "Spring and late autumn lead. Local rod-and-reel pier reports name steelhead and brown trout in the fall. Summer remains a smaller cold-water shoulder.",
+        "brown_trout": "Late winter into spring is the strongest and best-documented open-water window. A smaller October–November period comes from Government Pier reports. December stays viable and tapering, without inferring a winter peak from availability in the harbor.",
+        "yellow_perch": "Primary because anglers deliberately target it from the Waukegan harbor shore. The 2023 survey shows a substantial pedestrian harvest in April, and 2024 was much weaker. Keep a Fair ceiling, a smaller reopening shoulder and a limited late-September shore opportunity backed by a dated report. Suppress targeting during the May 1–June 15 harvest closure.",
+        "excluded": "A reported pier burbot is a lead. Repeated verified catches are largely from offshore reefs. The 2012 whitefish record off Waukegan was caught from a charter boat. South Harbor non-angling smallmouth detections do not establish a recurring Government Pier fishery. Smelt is an out-of-catalog net fishery."
+      }
+    }
+  ],
+  "fullRosterReview": {
+    "lake_trout": "Limited spring and fall through winter at Kewaunee. The DNR archive names harbor and pier lake trout catches, and statewide shore timing supports a lower cold-water tail. The latest table has five Manitowoc County pier fish in 2025, after zero each year in 2021–2024. It cannot separate Two Rivers and Manitowoc. The combined Algoma nearshore record does not establish public-pier catches, and Kewaunee County has no estimated pier or shore harvest in 2021–2025. Both remain evidence holds, as does Waukegan.",
+    "yellow_perch": "Waukegan only. The Wisconsin counties report 0/0/0 or 0/0/3 for the 2022–24 seasons. Historic pier catch, estuary catch or county presence does not establish the timing of a target at the covered Wisconsin structures.",
+    "smallmouth_bass": "Manitowoc only, from the named DNR marina-pier listing. Other records identify upstream reaches, unallocated harbor presence or electrofishing.",
+    "northern_pike": "Manitowoc and Algoma. Other reports document larger river reaches or unallocated harbor occurrence.",
+    "lake_whitefish": "Held across the five. Stocking, regulations, commercial catch and the Waukegan charter record did not establish a recurring public-pier hook-and-line window.",
+    "round_whitefish": "Held across the five. Generic whitefish and menominee records did not identify a recurring hook-and-line target at the covered structures.",
+    "burbot": "Held across the five. The Waukegan reef reports and reported pier occurrence were checked separately, and Wisconsin catches from other ports were not transferred.",
+    "atlantic_salmon": "No recurring public-pier record in these five cities.",
+    "walleye": "River, bay and boat reports do not establish a year-round shape from these structures.",
+    "freshwater_drum": "Shore mentions in the reviewed reports occur largely in other harbors or along rivers, with no recurring named target at these structures.",
+    "channel_catfish": "A historical Manitowoc River-to-harbor catch supports presence. It does not distinguish the Lighthouse Park pier or recurring intentional effort.",
+    "largemouth_bass": "No recurring fishery was established from the covered structures. Shallow protected waters and upstream sites are separate.",
+    "white_perch": "Regional estimated pier catches largely describe other waters. The June 2026 report includes river shore catches outside these footprints.",
+    "white_bass": "River and Green Bay reports did not establish recurring fishing from these piers.",
+    "outsideCatalog": "Rainbow smelt, carp and bullheads were checked as separate local fisheries. They do not expand the supported rod-and-reel roster."
+  },
+  "temperatureAndCalibration": {
+    "cellOffsetsM": {"two_rivers_wi": 305, "manitowoc_wi": 961, "kewaunee_wi": 1085, "algoma_wi": 841, "waukegan_il": 1104},
+    "cellBasis": "Existing NOAA wet lakeward surface cells. Offset is measured from the original reference light in the published five-city cell audit. Inner-harbor temperatures, depth, access and ice observations are separate.",
+    "decemberReplay": "Water ranges from about 41 to 47°F. Waukegan has a Fair brown trout top pick with a tapering season. The four Wisconsin cities have Limited steelhead top picks. Good thermal fit alone does not create high seasonal availability.",
+    "salmonidAnchors": "Preserve the 8.4–9.1 Wisconsin fall Chinook ceilings and spring Waukegan coho 8.8. Peak dates follow cited local timing. Restrict highs for transient weather-dependent summer modes. The western Wisconsin brown trout ceilings remain 7.2–7.6 in spring. Waukegan remains 7.0 with spring as the strongest modeled mode.",
+    "secondaryAnchors": "Kewaunee lake trout and Algoma pike remain in the Limited band. Kewaunee sits near other sparse exact-structure spring targets. Algoma pike remains below the recurring Manitowoc marina and Port Sanilac pike opportunities. Manitowoc retains Fair ceilings for bass and pike. Waukegan perch remains Fair at best, near Kenosha and below Chicago."
+  },
+  "sources": {
+    "WLM_WI_CLOSE_TO_HOME": "https://dnr.wisconsin.gov/sites/default/files/topic/ClosetoHomeFishing.pdf",
+    "WLM_WI_LAKERS_DNR_SHORE": "https://dnr.wisconsin.gov/sites/default/files/topic/Fishing/Pubs_laketrout.pdf#page=2",
+    "WLM_WI_LAKERS_CREEL_2025": "https://dnr.wisconsin.gov/sites/default/files/topic/Fishing/Creel%20harvest%20tables%20for%20website%202021-2025%20FINAL.pdf#page=13",
+    "WLM_WI_CREEL_MODES": "https://dnr.wisconsin.gov/sites/default/files/topic/Fishing/LM_CreelHarvestTables1998-2024.pdf",
+    "WLM_WI_OPEN_WATER_2024": "https://dnr.wisconsin.gov/sites/default/files/topic/Fishing/LM_LakeMichiganSportHarvestReport2024.pdf",
+    "WLM_WI_PERCH_MODES": "https://dnr.wisconsin.gov/sites/default/files/topic/Fishing/LM_YellowPerchHarvestTables.pdf#page=13",
+    "WLM_WI_SEPT_2010": "https://wisconsinoutdoor.com/smf/index.php?topic=4116.0",
+    "WLM_WI_SEPT_2019_EARLY": "https://www.seehafernews.com/2019/09/07/outdoor-report-2/",
+    "WLM_WI_SEPT_2019_LATE": "https://www.seehafernews.com/2019/09/20/outdoor-report-for-sept-20-2019/",
+    "WLM_WI_OCT_2021": "https://vloutdoormedia.com/october-12-2021-sport-fishing-reports/",
+    "WLM_WI_OCT_2026": "https://statefishingspots.com/wisconsin/lake-michigan/",
+    "WLM_WI_PIERS_FALL_2025": "https://midwestoutdoors.com/wp-content/uploads/2025/10/11-25-MWO-Digital.pdf#page=63",
+    "WLM_WI_DNR_NORTH_ARCHIVE": "https://www.wisconsinoutdoor.com/nlakemichiganfishingreport.htm",
+    "WLM_TWO_RIVERS_HISTORIC_PIER": "https://epapers.uwsp.edu/pointers/1969/1969Sep18.pdf#page=7",
+    "WLM_CUB_REPORTS_2026": "https://www.cubradio.com/post/dnr-fishing-report-as-of-5-30-24",
+    "WLM_WI_MARINA_RULES": "https://ecode360.com/51697826",
+    "WLM_ALGOMA_SOUTH_WORK_2026": "https://doorcountydailynews.com/news/903473/algoma-south-breakwater-wall-nears-completion",
+    "WLM_ALGOMA_NORTH_CLOSED_2026": "https://doorcountydailynews.com/news/963569",
+    "WLM_ALGOMA_VISITOR_GUIDE": "https://www.visitkewauneecounty.com/i/f/Visitor%20Guide%20Algoma-2026.pdf#page=32",
+    "WLM_WAUK_PIER_GUIDE": "https://lakemichiganangler.com/pages/waukegan_govpier",
+    "WLM_WAUK_FALL_2019": "https://chicago.suntimes.com/2019/9/24/20882080/chinook-hoping-kings-lingering-summer-chicago-fishing-midwest-fishing-report",
+    "WLM_WAUK_BROWN_OCT_2020": "https://chicago.suntimes.com/2020/10/6/21504404/chicago-fishing-midwest-fishing-reportshoreline-salmon-trout-wondering-warming-week-updated",
+    "WLM_WAUK_PIER_BROWNS_STEELHEAD": "https://www.inkl.com/news/chicago-fishing-steelhead-hints-of-perch-muskies-looking-swoll",
+    "WLM_WAUK_SOUTH_ROCKS_MARCH_2025": "https://midwestoutdoors.com/wp-content/uploads/2025/03/3-25-MWO-Digital.pdf#page=72",
+    "WLM_WAUK_PIER_REOPENING": "https://www.waukeganil.gov/Calendar.aspx?EID=5041",
+    "WLM_WAUK_REEF_BURBOT": "https://chicago.suntimes.com/outdoors/2025/06/29/figuring-how-to-target-burbot-on-illinois-reefs-in-lake-michigan",
+    "WLM_WAUK_AFLOAT_WHITEFISH": "https://chicago.suntimes.com/2016/12/28/18379555/what-is-it-progression-of-an-illinois-record-lake-whitefish",
+    "WLM_IL_FISHERY": "https://ifishillinois.org/Waterbodies/Details/76b7c9b3-4594-4e64-8651-49b0afbdc657",
+    "WLM_IL_PERCH_CLOSURE": "https://my.ilga.gov/ftp/JCAR/AdminCode/017/017008100000100R.html",
+    "WLM_INHS_2023": "https://www.ideals.illinois.edu/items/132104/bitstreams/438873/data.pdf#page=25",
+    "WLM_INHS_2024": "https://www.ideals.illinois.edu/items/137450/bitstreams/448334/data.pdf#page=25"
+  }
+}

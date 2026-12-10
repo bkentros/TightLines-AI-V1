@@ -197,13 +197,13 @@ test("coho, steelhead, brown trout, and Atlantic tapers no longer collapse at No
   }
 });
 
-test("season phase is annual-pair relative while the frozen mode value remains intact", () => {
+test("Chinook season phase is annual-pair relative after limiting the active summer mode", () => {
   const charlevoix = evaluation(
     "charlevoix_mi",
     "chinook_salmon",
     "2028-07-15",
   );
-  assert.equal(charlevoix.availability, 1);
+  assert.equal(charlevoix.availability, 0.7);
   assert.ok(charlevoix.phaseAvailability < 0.75);
   assert.equal(charlevoix.timing, "past");
 

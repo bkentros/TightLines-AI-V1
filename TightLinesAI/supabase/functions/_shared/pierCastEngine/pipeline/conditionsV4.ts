@@ -35,10 +35,9 @@ import {
 } from "../config/v3Calibration.ts";
 import {
   getAuditedPierPair,
-  getAuditedPierTarget,
   getAuditedPierTargets,
   PIER_CAST_TARGET_AUDIT,
-} from "../config/lakeHuronPierTargets.ts";
+} from "../config/pierTargetAudit.ts";
 import { getPierCastSpeciesProfile } from "../config/species.ts";
 import { pierCastV3RegulationClosureApplies } from "../scoring/modesV3.ts";
 import {
@@ -177,7 +176,7 @@ export function buildPierCastConditionsV4Outlook(
           temperatureC: current?.temperatureC ?? null,
           validAt: current?.validAt ?? null,
           sourceStatus: current ? "valid" : "missing",
-          audited: localTargets !== null,
+          auditedTargets,
         }),
     );
     return {
@@ -315,7 +314,7 @@ export function projectPierCastConditionsCityReportV4(
     ),
     currentTemperature: city.currentTemperature,
     temperatureTimeline: city.temperatureTimeline,
-    dailyOutlook: buildCityDailyOutlook(city, outlook.generatedAt, audited),
+    dailyOutlook: buildCityDailyOutlook(city, outlook.generatedAt, !!outlook.targetAuditVersion),
     speciesStandings: buildCitySpeciesStandings(outlook, city),
     source: outlook.source,
     disclosure: outlook.disclosure,
@@ -375,10 +374,11 @@ export function adaptPierCastCityReportToAuditedTargets(
 function buildCityDailyOutlook(
   city: PierCastConditionsOutlookV4["cities"][number],
   generatedAt: string,
-  audited: boolean,
+  auditedTargets: boolean,
 ): PierCastCityDailyOutlookV4[] {
   const configured = getPierCastV4CityDefinition(city.cityId);
   if (!configured || !Number.isFinite(Date.parse(generatedAt))) return [];
+  const audited = auditedTargets && !!getAuditedPierTargets(city.cityId);
   const today = localDateAt(generatedAt, city.timezone);
   const days = new Map<string, { validAt: string; temperatureC: number }[]>();
   for (const point of city.temperatureTimeline) {
@@ -411,7 +411,7 @@ function buildCityDailyOutlook(
             temperatureC: representativeTemperatureC,
             validAt: points[Math.floor(points.length / 2)]!.validAt,
             sourceStatus: "valid",
-            audited,
+            auditedTargets,
           }),
       );
       const ranked = conditions
@@ -423,10 +423,9 @@ function buildCityDailyOutlook(
       const leader = audited
         ? selectPierCastTopSpeciesConditionsV5({
           cityId: city.cityId,
-          species: ranked.filter((species) =>
-            getAuditedPierTarget(city.cityId, species.speciesId)?.tier === "primary"
-          ),
+          species: conditions,
           auditedTargets: true,
+          inWindowOnly: true,
         })
         : ranked[0];
       return {
@@ -528,8 +527,7 @@ export function projectPierCastConditionsMapV4(
               temperatureC: point.temperatureC,
               validAt: point.validAt,
               sourceStatus: "valid",
-              audited: !!outlook.targetAuditVersion &&
-                !!getAuditedPierTargets(city.cityId),
+              auditedTargets: !!outlook.targetAuditVersion,
             });
             return {
               validAt: point.validAt,
@@ -671,9 +669,10 @@ function buildSpeciesConditions(input: {
   temperatureC: number | null;
   validAt: string | null;
   sourceStatus: "valid" | "missing" | "stale" | "partial_horizon";
-  audited?: boolean;
+  auditedTargets: boolean;
 }): PierCastSpeciesConditionsReadV4 {
-  const auditedPair = input.audited
+  const audited = input.auditedTargets && !!getAuditedPierTargets(input.city.cityId);
+  const auditedPair = audited
     ? getAuditedPierPair(input.city.cityId, input.speciesId)
     : null;
   const pair = auditedPair ??
@@ -723,7 +722,7 @@ function buildSpeciesConditions(input: {
       ...(targetingEligibility === "unknown" ? ["targeting_unknown"] : []),
     ],
   };
-  return input.audited
+  return input.auditedTargets && (audited || input.speciesId === "chinook_salmon")
     ? projectPierCastSpeciesConditionsV5({
       cityId: input.city.cityId,
       species,

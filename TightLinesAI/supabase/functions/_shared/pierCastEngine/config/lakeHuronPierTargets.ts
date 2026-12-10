@@ -1,5 +1,6 @@
 import type { PierCastCityId, PierCastSpeciesId } from "../types.ts";
 import type { PierCastStructureRead } from "../../../../../lib/pierCastContracts.ts";
+import type { AuditedPierTarget } from "./pierTargetAudit.ts";
 import {
   getPierCastV3PairCalibration,
   getPierCastV3TemperatureCurve,
@@ -7,15 +8,7 @@ import {
   type PierCastV3PairCalibration,
 } from "./v3Calibration.ts";
 
-export const PIER_CAST_TARGET_AUDIT = "lake-huron-piers-v1";
-
-type Target = {
-  speciesId: PierCastSpeciesId;
-  tier: "primary" | "secondary";
-  modes?: readonly PierCastV3OpportunityMode[];
-  closedWindows?: PierCastV3PairCalibration["closedWindows"];
-  riverName?: string;
-};
+export const LAKE_HURON_PIER_TARGET_AUDIT = "lake-huron-piers-v1";
 
 const alpenaLamarrePlatform: PierCastStructureRead = {
   structureId: "alpena_lamarre_park_fishing_platform",
@@ -78,15 +71,15 @@ function mode(
 
 function target(
   speciesId: PierCastSpeciesId,
-  tier: Target["tier"],
-  modes?: Target["modes"],
-  closedWindows?: Target["closedWindows"],
-): Target {
+  tier: AuditedPierTarget["tier"],
+  modes?: AuditedPierTarget["modes"],
+  closedWindows?: PierCastV3PairCalibration["closedWindows"],
+): AuditedPierTarget {
   return { speciesId, tier, modes, closedWindows };
 }
 
 const targetsByCity: Readonly<
-  Partial<Record<PierCastCityId, readonly Target[]>>
+  Partial<Record<PierCastCityId, readonly AuditedPierTarget[]>>
 > = {
   lexington_mi: [
     target("atlantic_salmon", "primary", [
@@ -329,14 +322,15 @@ const targetsByCity: Readonly<
       ], ["MI_CREEL_DASHBOARD"]),
     ]),
     target("lake_trout", "secondary", [
-      mode("port_sanilac_mi", "lake_trout", "fall_breakwall", 3.5, [
+      mode("port_sanilac_mi", "lake_trout", "fall_breakwall", 4.5, [
         ["09-17", 0],
         ["10-03", 0.53],
-        ["10-23", 1],
-        ["11-10", 0.72],
-        ["12-01", 0.22],
-        ["12-21", 0],
-      ], ["MI_CREEL_DASHBOARD", "LH_DNR_BETTER_WATERS"]),
+        ["10-23", 0.91],
+        ["11-08", 1],
+        ["11-21", 0.83],
+        ["12-09", 0.42],
+        ["12-31", 0],
+      ], ["MI_CREEL_DASHBOARD", "LH_DNR_BETTER_WATERS", "LH_SANILAC_LAKE_TROUT_NOV_2024"]),
     ]),
     target("white_bass", "secondary", [
       mode("port_sanilac_mi", "white_bass", "summer_breakwall", 3.9, [
@@ -628,11 +622,12 @@ const targetsByCity: Readonly<
         ["11-29", 0],
       ], ["MI_CREEL_DASHBOARD", "LH_OSCODA_PIKE_AUG_2014"]),
     ]),
-    target("lake_trout", "secondary", [
-      mode("oscoda_mi", "lake_trout", "spring_pier", 4.6, [
-        ["03-12", 0],
-        ["03-25", 0.23],
-        ["04-09", 0.39],
+    target("lake_trout", "primary", [
+      mode("oscoda_mi", "lake_trout", "spring_pier", 5.5, [
+        ["02-27", 0],
+        ["03-16", 0.45],
+        ["03-27", 0.66],
+        ["04-11", 0.83],
         ["04-30", 1],
         ["05-16", 0.82],
         ["05-31", 0.38],
@@ -642,15 +637,18 @@ const targetsByCity: Readonly<
         "LH_TAWAS_GATEWAY_APR_2021",
         "LH_OSCODA_MAY_2019",
         "LH_OSCODA_MAR_2026",
+        "LH_OSCODA_MAR_2024_LAKE_TROUT",
       ]),
-      mode("oscoda_mi", "lake_trout", "fall_pier", 3.6, [
+      mode("oscoda_mi", "lake_trout", "fall_pier", 5.0, [
+        ["01-10", 0.24],
+        ["01-31", 0],
         ["10-10", 0],
         ["10-30", 0.76],
         ["11-08", 1],
-        ["11-19", 0.69],
-        ["12-04", 0.19],
-        ["12-19", 0],
-      ], ["LH_OSCODA_NOV_2018", "LH_TAWAS_OCT_2024"]),
+        ["11-22", 0.79],
+        ["12-08", 0.58],
+        ["12-23", 0.41],
+      ], ["LH_OSCODA_NOV_2018", "LH_TAWAS_OCT_2024", "LH_COLDWATER_PIER_LAKERS"]),
     ]),
     target("lake_whitefish", "secondary", [
       mode("oscoda_mi", "lake_whitefish", "late_fall_pier", 3.7, [
@@ -1036,37 +1034,10 @@ export function addAuditedPierStructures(
     : structures;
 }
 
-export function getAuditedPierTargets(
+export function getLakeHuronPierTargets(
   cityId: string,
-): readonly Target[] | null {
+): readonly AuditedPierTarget[] | null {
   return Object.hasOwn(targetsByCity, cityId)
     ? targetsByCity[cityId as PierCastCityId] ?? null
     : null;
-}
-
-export function getAuditedPierTarget(
-  cityId: string,
-  speciesId: PierCastSpeciesId,
-) {
-  return getAuditedPierTargets(cityId)?.find((target) =>
-    target.speciesId === speciesId
-  );
-}
-
-export function getAuditedPierPair(
-  cityId: string,
-  speciesId: PierCastSpeciesId,
-): PierCastV3PairCalibration | null {
-  const target = getAuditedPierTarget(cityId, speciesId);
-  if (!target?.modes) return null;
-  return {
-    pairKey: `${cityId}/${speciesId}`,
-    cityId: cityId as PierCastCityId,
-    speciesId,
-    ratingEnabled: false,
-    publicEnabled: false,
-    promotionEligible: false,
-    modes: target.modes,
-    ...(target.closedWindows ? { closedWindows: target.closedWindows } : {}),
-  };
 }

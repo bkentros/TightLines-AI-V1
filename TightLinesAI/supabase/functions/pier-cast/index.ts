@@ -46,7 +46,7 @@ import {
   addAuditedPierStructures,
   getAuditedPierTargets,
   PIER_CAST_TARGET_AUDIT,
-} from "../_shared/pierCastEngine/config/lakeHuronPierTargets.ts";
+} from "../_shared/pierCastEngine/config/pierTargetAudit.ts";
 import { createPierCastMapFoundationReader } from "../_shared/pierCastMapFoundation.ts";
 import {
   extendedFallbackArchiveTimes,

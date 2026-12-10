@@ -182,7 +182,7 @@ function Hero({
 }) {
   const audited = !!report.targetAuditVersion;
   const top = pierCastCityTopPick(report.species, report.cityId, audited);
-  const primeCount = pierCastCityPrimeCount(report.species, report.cityId, audited);
+  const primeCount = pierCastCityPrimeCount(report.species);
   const structures = selectPierCastCoveredStructures(city.structures);
   const pierLine = structures.length === 0
     ? null
@@ -240,7 +240,7 @@ function Hero({
             <Ionicons name="time-outline" size={22} color="rgba(255,255,255,0.7)" />
             <View style={styles.flex}>
               <Text style={styles.pickKicker}>TOP PICK TODAY</Text>
-              <Text style={styles.pickLine}>No species is rated here today. Check back after the next model update.</Text>
+              <Text style={styles.pickLine}>No species is rated here today.</Text>
             </View>
           </View>
         )}
@@ -432,18 +432,19 @@ function SpeciesSection({ report, reduceMotion }: {
   reduceMotion: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
-  const auditedCityId = report.targetAuditVersion ? report.cityId : undefined;
   const cards = useMemo(() => buildPierCastCitySpeciesCards(report), [report]);
-  const { mainTargets, otherSpecies } = useMemo(
-    () => splitPierCastCitySpeciesCards(cards, auditedCityId),
-    [cards, auditedCityId],
+  const { topSpecies, otherSpecies } = useMemo(
+    () => splitPierCastCitySpeciesCards(cards),
+    [cards],
   );
-  const shown = expanded ? [...mainTargets, ...otherSpecies] : mainTargets;
+  const shown = expanded ? [...topSpecies, ...otherSpecies] : topSpecies;
   useEffect(() => setExpanded(false), [report.cityId]);
   return (
     <Card label={`Supported species at ${report.displayName}`}>
       <CardHead title={`Supported species at ${report.displayName}`} />
-      <Text style={styles.cardSub}>Today’s opportunity, season timing, and water fit for every species PierCast covers here.</Text>
+      <Text style={styles.cardSub}>{topSpecies.length > 0
+        ? "Today’s opportunity, season timing, and water fit for every species PierCast covers here."
+        : "No species have a rated opportunity today."}</Text>
       {shown.map((card, index) => (
         <SpeciesCard
           key={card.speciesId}
@@ -462,7 +463,7 @@ function SpeciesSection({ report, reduceMotion }: {
           }}
           style={({ pressed }) => [styles.moreButton, pressed && styles.pressed]}
         >
-          <Text style={styles.moreText}>{expanded ? "Show main targets" : `Show all ${cards.length} species`}</Text>
+          <Text style={styles.moreText}>{expanded ? "Show fewer species" : "Show all species"}</Text>
           <Ionicons name={expanded ? "chevron-up" : "chevron-down"} size={16} color={INK} />
         </Pressable>
       ) : null}

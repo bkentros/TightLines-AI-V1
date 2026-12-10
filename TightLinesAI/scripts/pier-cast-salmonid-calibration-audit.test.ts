@@ -92,8 +92,11 @@ test("salmonid calibration audit has no structural or presentation errors", () =
       finding.code,
       finding.count,
     ]),
-    [["review", "strong_ceiling_never_good", 2]],
+    [["review", "strong_ceiling_never_good", 3]],
   );
+  const stJoseph = report.pairs.find((pair) => pair.pairKey === "st_joseph_mi/chinook_salmon");
+  assert.equal(stJoseph?.maximumExcellentScore, 5.8);
+  assert.equal(stJoseph?.maximumExcellentLabel, "Fair");
 });
 
 test("lake-trout research holds remain visible and deliberately unscored", () => {
@@ -123,7 +126,7 @@ test("lake-trout research holds remain visible and deliberately unscored", () =>
   }
 });
 
-test("audit output is stably ordered and matches the reviewed brown-trout Pass 4 baseline", () => {
+test("audit output is stably ordered and matches the reviewed calibration baseline", () => {
   const sortedPairKeys = [...report.pairs]
     .sort((left, right) =>
       left.speciesId.localeCompare(right.speciesId) ||
@@ -133,6 +136,6 @@ test("audit output is stably ordered and matches the reviewed brown-trout Pass 4
   assert.deepEqual(report.pairs.map((pair) => pair.pairKey), sortedPairKeys);
   assert.equal(
     pierCastSalmonidCalibrationAuditFingerprint(report),
-    "535468ea857c7de9a2fab8658c059db38e8cb55b926866e4c379ffe84f36c662",
+    "6210bf60614f2e8a5edcb6d9a9a33ed2fedbbdba8a3158c3896b3c769b9748e5",
   );
 });

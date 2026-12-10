@@ -187,7 +187,7 @@ test("Caseville landing and city report agree when Coho and Lake Trout are both 
   );
 });
 
-test("landing and city report choose the same salmonid across all 32 cities", () => {
+test("My Piers and reports agree when the same salmonid has an active window across all 32 cities", () => {
   const salmonids = new Set<string>(PIER_CAST_SALMONID_AUDIT_SPECIES);
   const byCity = new Map<string, Set<string>>();
   for (const pair of PIER_CAST_V3_PAIR_CALIBRATIONS) {
@@ -240,11 +240,12 @@ test("landing and city report choose the same salmonid across all 32 cities", ()
           null;
         const report = pierCastCityTopPick(projected, cityId)?.speciesId ??
           null;
-        assert.equal(
-          landing,
-          report,
-          `${cityId}/${localDate}/${temperatureC}C`,
-        );
+        if (report) {
+          assert.equal(landing, report, `${cityId}/${localDate}/${temperatureC}C`);
+        } else if (landing) {
+          const outlook = projected.find(({ speciesId }) => speciesId === landing)?.seasonalOutlook;
+          assert.equal(outlook?.status === "available" && outlook.band, "usually_off");
+        }
       }
     }
   }

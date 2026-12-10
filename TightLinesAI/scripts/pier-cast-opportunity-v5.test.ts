@@ -10,12 +10,20 @@ import {
 import {
   clearUnverifiedPierCastTargetSummariesV5,
   evaluatePierCastOpportunityV5,
+  getPierCastOpportunityPairV5,
   PIER_CAST_OPPORTUNITY_V5_CANDIDATE_VERSION,
   projectPierCastCityReportLabelsV5,
   projectPierCastLeaderboardV5,
   projectPierCastTargetSpeciesSummariesV5,
 } from "../lib/pierCastOpportunityV5";
-import { PIER_CAST_V3_PAIR_CALIBRATIONS } from "../supabase/functions/_shared/pierCastEngine/config/v3Calibration";
+import {
+  buildPierCastCityCalendar,
+  buildPierCastCitySpeciesCards,
+  pierCastCityTopPick,
+} from "../lib/pierCastCityReportPresentation";
+import { PIER_CAST_V3_CITY_IDS, PIER_CAST_V3_PAIR_CALIBRATIONS } from "../supabase/functions/_shared/pierCastEngine/config/v3Calibration";
+
+const CHINOOK = "chinook_salmon" as const;
 
 const GENERATED_AT = "2026-09-29T20:00:00.000Z";
 const CITY_IDS = [
@@ -76,7 +84,125 @@ test("all 254 admitted pairs resolve monthly through one opportunity evaluator",
   }
 });
 
-test("St. Joseph Chinook adds a modest fall peak without raising its annual ceiling", () => {
+test("perfect water fit cannot produce a summer Chinook peak across the catalog", () => {
+  for (const auditedTargets of [true, false]) {
+    const supported = PIER_CAST_V3_CITY_IDS.filter((cityId) =>
+      getPierCastOpportunityPairV5({ cityId, speciesId: CHINOOK, auditedTargets })
+    );
+    assert.equal(supported.length, auditedTargets ? 28 : 29);
+    for (const cityId of supported) {
+      for (const year of [2027, 2028]) {
+        for (let day = 1; day <= 81; day += 1) {
+          const localDate = new Date(Date.UTC(year, 5, day)).toISOString().slice(0, 10);
+          const key = `${cityId}/${localDate}/${auditedTargets}`;
+          const input = { cityId, localDate, speciesId: CHINOOK, auditedTargets };
+          const ideal = evaluatePierCastOpportunityV5({ ...input, thermalValue: 1 })!;
+          const poorFit = evaluatePierCastOpportunityV5({ ...input, thermalValue: 0 })!;
+          const unknownFit = evaluatePierCastOpportunityV5({ ...input, thermalValue: null })!;
+          assert.ok(poorFit.score! <= ideal.score! && ideal.score! <= 4, key);
+          assert.equal(unknownFit.score, null, key);
+          assert.equal(unknownFit.timing, ideal.timing, key);
+          assert.notEqual(ideal.timing, "peak", key);
+          assert.ok(ideal.band === "poor" || ideal.band === "usually_off", key);
+        }
+      }
+    }
+  }
+});
+
+test("Chinook windows preserve documented June, fill local July gaps, and keep fall staging local", () => {
+  function evaluate(cityId: string, localDate: string) {
+    const result = evaluatePierCastOpportunityV5({
+      cityId,
+      localDate: `2027-${localDate}`,
+      speciesId: CHINOOK,
+      thermalValue: 1,
+      auditedTargets: true,
+    });
+    assert.ok(result, cityId);
+    return result;
+  }
+  for (const city of ["manistee_mi", "ludington_mi", "charlevoix_mi"]) {
+    assert.equal(evaluate(city, "06-15").band, "poor", city);
+  }
+  for (const city of ["holland_mi", "muskegon_mi", "pentwater_mi", "south_haven_mi", "whitehall_mi"]) {
+    assert.equal(evaluate(city, "06-15").timing, "off", city);
+    assert.equal(evaluate(city, "07-15").modeId, "summer_creel", city);
+    assert.equal(evaluate(city, "07-15").band, "poor", city);
+  }
+  for (const city of ["alpena_mi", "harrisville_mi", "port_sanilac_mi", "rogers_city_mi"]) {
+    assert.equal(evaluate(city, "07-15").timing, "off", city);
+  }
+  assert.equal(evaluate("manistee_mi", "05-24").band, "fair");
+  assert.equal(evaluate("frankfort_elberta_mi", "07-23").band, "poor");
+  assert.equal(evaluate("frankfort_elberta_mi", "08-26").band, "good");
+  assert.equal(evaluate("kewaunee_wi", "09-08").band, "excellent");
+  assert.equal(evaluate("st_joseph_mi", "08-26").band, "poor");
+  assert.equal(evaluate("st_joseph_mi", "09-16").band, "fair");
+  assert.equal(evaluate("rogers_city_mi", "09-15").band, "fair");
+  assert.equal(evaluate("port_sanilac_mi", "10-01").band, "poor");
+  assert.equal(evaluatePierCastOpportunityV5({
+    cityId: "lexington_mi",
+    localDate: "2027-07-15",
+    speciesId: CHINOOK,
+    thermalValue: 1,
+    auditedTargets: true,
+  }), null);
+});
+
+test("Chinook summer limit reaches reports, five-day cards, leaderboard, and opted-in map frames", () => {
+  const generatedAt = "2027-07-26T18:00:00.000Z";
+  const source = {
+    ...outlook(),
+    generatedAt,
+    cities: (["frankfort_elberta_mi", "algoma_wi"] as const).map((cityId) => ({
+      cityId,
+      temperatureTimeline: Array.from({ length: 5 }, (_, day) => ({
+        validAt: new Date(Date.parse(generatedAt) + day * 86_400_000).toISOString(),
+        temperatureC: 12,
+      })),
+      dates: [{ localDate: "2027-07-26" }],
+    })),
+  };
+  const optedIn = buildPierCastConditionsV4Outlook(source, true);
+  const legacy = buildPierCastConditionsV4Outlook(source);
+  const map = projectPierCastConditionsMapV4(optedIn, CHINOOK);
+  const legacyMap = projectPierCastConditionsMapV4(legacy, CHINOOK);
+  const leaderboard = projectPierCastConditionsLeaderboardV4(optedIn, CHINOOK);
+  for (const city of optedIn.cities) {
+    const { cityId } = city;
+    const mapCity = map.cities.find((entry) => entry.cityId === cityId)!;
+    const legacyCity = legacyMap.cities.find((entry) => entry.cityId === cityId)!;
+    assert.deepEqual(mapCity.temperatureTimeline, legacyCity.temperatureTimeline);
+    assert.ok(mapCity.selectedSpecies!.frames.every(({ seasonalOutlook }) =>
+      seasonalOutlook.status === "available" && seasonalOutlook.band === "poor" &&
+      seasonalOutlook.profileId === PIER_CAST_OPPORTUNITY_V5_CANDIDATE_VERSION
+    ));
+    assert.ok(legacyCity.selectedSpecies!.frames.every(({ seasonalOutlook }) =>
+      seasonalOutlook.status === "available" &&
+      seasonalOutlook.profileId !== PIER_CAST_OPPORTUNITY_V5_CANDIDATE_VERSION
+    ));
+    const standing = leaderboard.cities.find((entry) => entry.cityId === cityId)!;
+    assert.equal(standing.seasonalOutlook.status, "available");
+    if (standing.seasonalOutlook.status === "available") {
+      assert.equal(standing.seasonalOutlook.band, "poor");
+    }
+    const serverReport = projectPierCastConditionsCityReportV4(optedIn, cityId, CHINOOK);
+    const appReport = projectPierCastCityReportLabelsV5(serverReport, true);
+    const card = buildPierCastCitySpeciesCards(appReport).find((row) => row.speciesId === CHINOOK)!;
+    assert.equal(card.band, "poor");
+    assert.notEqual(card.seasonLine, "Peak window");
+    assert.equal(card.waterLine, "Excellent fit");
+
+    const chinookOnly = { ...appReport, species: appReport.species.filter((row) => row.speciesId === CHINOOK) };
+    assert.equal(pierCastCityTopPick(chinookOnly.species, cityId, true)?.band, "poor");
+    const calendar = buildPierCastCityCalendar({ report: chinookOnly, weather: [], now: Date.parse(generatedAt) });
+    assert.equal(calendar.length, 5);
+    assert.ok(calendar.every((day) => day.best?.speciesId === CHINOOK && day.best.band === "poor"));
+  }
+});
+
+test("St. Joseph Chinook keeps its modest fall peak above transient summer opportunity", () => {
   const september16 = evaluatePierCastOpportunityV5({
     cityId: "st_joseph_mi",
     speciesId: "chinook_salmon",
@@ -130,10 +256,10 @@ test("St. Joseph Chinook adds a modest fall peak without raising its annual ceil
     assert.ok(scores[0]! >= 1, localDate);
     assert.ok(scores[0]! <= scores[1]!, localDate);
     assert.ok(scores[1]! <= scores[2]!, localDate);
-    assert.ok(scores[2]! <= 6.8, localDate);
+    assert.ok(scores[2]! <= 5.8, localDate);
     annualMaximum = Math.max(annualMaximum, scores[2]!);
   }
-  assert.equal(annualMaximum, 6.8);
+  assert.equal(annualMaximum, 5.8);
 });
 
 test("Batch 2 corrects Charlevoix Chinook timing without changing its annual ceiling", () => {
@@ -156,10 +282,10 @@ test("Batch 2 corrects Charlevoix Chinook timing without changing its annual cei
   });
   assert.ok(july15);
   assert.equal(july15.modeId, "summer_channel");
-  assert.equal(july15.availability, 1);
+  assert.equal(july15.availability, 0.7);
   assert.ok(july15.phaseAvailability < 0.75);
-  assert.equal(july15.score, 4.84);
-  assert.equal(july15.band, "fair");
+  assert.ok(Math.abs(july15.score! - 3.688) < 1e-10);
+  assert.equal(july15.band, "poor");
   assert.equal(july15.timing, "past");
 
   const september10 = evaluatePierCastOpportunityV5({

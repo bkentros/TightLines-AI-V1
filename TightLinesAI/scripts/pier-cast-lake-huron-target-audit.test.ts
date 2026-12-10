@@ -5,6 +5,7 @@ import {
   buildPierCastCityCalendar,
   buildPierCastCitySpeciesCards,
   pierCastCityTopPick,
+  pierCastSpeciesName,
   splitPierCastCitySpeciesCards,
 } from "../lib/pierCastCityReportPresentation";
 import type {
@@ -25,7 +26,8 @@ import {
   addAuditedPierStructures,
   getAuditedPierTargets,
   PIER_CAST_TARGET_AUDIT,
-} from "../supabase/functions/_shared/pierCastEngine/config/lakeHuronPierTargets";
+} from "../supabase/functions/_shared/pierCastEngine/config/pierTargetAudit";
+import { LAKE_HURON_PIER_TARGET_AUDIT } from "../supabase/functions/_shared/pierCastEngine/config/lakeHuronPierTargets";
 import { PIER_CAST_V4_CITY_REGIONS } from "../supabase/functions/_shared/pierCastEngine/config/conditionsV4";
 import type { PierCastCityId } from "../supabase/functions/_shared/pierCastEngine/types";
 import {
@@ -71,7 +73,6 @@ function outlook(
     },
     cities: [
       ...audit.cities.map(({ cityId }) => cityId),
-      "ludington_mi" as const,
     ]
       .map((cityId) => ({
         cityId,
@@ -105,7 +106,7 @@ function evaluate(
 test("every Lake Huron roster agrees with the evidence ledger", () => {
   const current = outlook("2027-12-12", 3);
   const legacy = outlook("2027-12-12", 3, false);
-  assert.equal(audit.version, PIER_CAST_TARGET_AUDIT);
+  assert.equal(audit.version, LAKE_HURON_PIER_TARGET_AUDIT);
   assert.deepEqual(
     audit.cities.map(({ cityId }) => cityId).sort(),
     PIER_CAST_V4_CITY_REGIONS.filter(({ lakeId }) => lakeId === "huron")
@@ -119,7 +120,6 @@ test("every Lake Huron roster agrees with the evidence ledger", () => {
       targets[0]!.speciesId,
     );
     const cards = buildPierCastCitySpeciesCards(report);
-    const groups = splitPierCastCitySpeciesCards(cards, cityId);
     assert.equal(report.targetAuditVersion, PIER_CAST_TARGET_AUDIT, cityId);
     assert.equal(
       new Set(cards.map((row) => row.speciesId)).size,
@@ -127,12 +127,12 @@ test("every Lake Huron roster agrees with the evidence ledger", () => {
       cityId,
     );
     assert.deepEqual(
-      groups.mainTargets.map((row) => row.name.toLowerCase()).sort(),
+      targets.filter((target) => target.tier === "primary").map(({ speciesId }) => pierCastSpeciesName(speciesId).toLowerCase()).sort(),
       primary.map((name) => name.toLowerCase()).sort(),
       cityId,
     );
     assert.deepEqual(
-      groups.otherSpecies.map((row) => row.name.toLowerCase()).sort(),
+      targets.filter((target) => target.tier === "secondary").map(({ speciesId }) => pierCastSpeciesName(speciesId).toLowerCase()).sort(),
       secondary.map((name) => name.toLowerCase()).sort(),
       cityId,
     );
@@ -144,10 +144,6 @@ test("every Lake Huron roster agrees with the evidence ledger", () => {
       }
     }
   }
-  assert.deepEqual(
-    current.cities.find((city) => city.cityId === "ludington_mi"),
-    legacy.cities.find((city) => city.cityId === "ludington_mi"),
-  );
   assert.doesNotThrow(() =>
     projectPierCastConditionsCityReportV4(legacy, "lexington_mi", "lake_trout")
   );
@@ -228,7 +224,7 @@ test("the rechecked pier catches have bounded seasons and tentative ratings stay
     ["lexington_mi", "yellow_perch", "2027-10-21", "excellent"],
     ["port_sanilac_mi", "brown_trout", "2027-04-24", "poor"],
     ["port_sanilac_mi", "chinook_salmon", "2027-10-01", "poor"],
-    ["port_sanilac_mi", "lake_trout", "2027-10-23", "poor"],
+    ["port_sanilac_mi", "lake_trout", "2027-11-08", "fair"],
     ["port_sanilac_mi", "white_bass", "2027-06-24", "poor"],
     ["port_sanilac_mi", "atlantic_salmon", "2027-05-21", "fair"],
     ["tawas_city_mi", "freshwater_drum", "2027-06-26", "fair"],
@@ -307,11 +303,10 @@ test("all audited pier targets replay across a full year and leap-year boundary"
               fair.score! <= ideal.score!,
             key,
           );
-          assert.ok(
-            Math.abs(ideal.score! - maximum) < 1e-9 &&
-              ideal.score! <= ceiling + 1e-9,
-            key,
-          );
+          assert.ok(ideal.score! <= Math.min(maximum, ceiling) + 1e-9, key);
+          if (speciesId !== "chinook_salmon") {
+            assert.ok(Math.abs(ideal.score! - maximum) < 1e-9, key);
+          }
         } else {
           assert.equal(ideal.score, null, key);
         }
@@ -336,14 +331,11 @@ test("Alpena lists Atlantic salmon and steelhead among its primary targets with 
     "alpena_mi",
     "steelhead",
   );
-  const groups = splitPierCastCitySpeciesCards(
-    buildPierCastCitySpeciesCards(report),
-    report.cityId,
-  );
-  const atlantic = groups.mainTargets.find((card) =>
+  const cards = buildPierCastCitySpeciesCards(report);
+  const atlantic = cards.find((card) =>
     card.speciesId === "atlantic_salmon"
   );
-  const steelhead = groups.mainTargets.find((card) =>
+  const steelhead = cards.find((card) =>
     card.speciesId === "steelhead"
   );
   assert.equal(atlantic?.rated, true);
@@ -483,7 +475,7 @@ test("the original Caseville report displays burbot after adapting an older Edge
   const updated = adaptPierCastCityReportToAuditedTargets(legacy);
   const report = projectPierCastCityReportLabelsV5(updated, true);
   const cards = buildPierCastCitySpeciesCards(report);
-  const burbot = splitPierCastCitySpeciesCards(cards, report.cityId).mainTargets
+  const burbot = splitPierCastCitySpeciesCards(cards).topSpecies
     .find((row) => row.speciesId === "burbot");
   assert.equal(report.targetAuditVersion, PIER_CAST_TARGET_AUDIT);
   assert.ok(burbot);
@@ -656,7 +648,7 @@ test("Lexington keeps the original Top Pick, species ratings, and five modeled d
   );
 });
 
-test("the report uses the original section copy and expansion control", () => {
+test("the report preserves the original species section and uses the daily expansion control", () => {
   const screen = readFileSync(
     new URL(
       "../components/pier-cast/PierCastConditionsUI.tsx",
@@ -670,7 +662,7 @@ test("the report uses the original section copy and expansion control", () => {
   );
   assert.match(
     screen,
-    /expanded \? "Show main targets" : `Show all \$\{cards\.length\} species`/,
+    /expanded \? "Show fewer species" : "Show all species"/,
   );
   assert.doesNotMatch(
     screen,
@@ -750,11 +742,8 @@ test("Oscoda burbot appear as a Limited secondary target in November", () => {
     "oscoda_mi",
     "burbot",
   );
-  const groups = splitPierCastCitySpeciesCards(
-    buildPierCastCitySpeciesCards(report),
-    report.cityId,
-  );
-  const burbot = groups.otherSpecies.find((card) =>
+  const cards = buildPierCastCitySpeciesCards(report);
+  const burbot = cards.find((card) =>
     card.speciesId === "burbot"
   );
   assert.equal(burbot?.seasonLine, "Peak window");
@@ -787,6 +776,6 @@ test("Oscoda lake whitefish are Limited in November and unavailable as a summer 
   assert.equal(evaluate("oscoda_mi", "round_whitefish", "2027-11-17", 1), null);
   assert.equal(
     evaluate("oscoda_mi", "lake_trout", "2027-11-08", 1)?.band,
-    "poor",
+    "fair",
   );
 });

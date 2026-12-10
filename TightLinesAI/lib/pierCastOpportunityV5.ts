@@ -8,6 +8,7 @@ import type {
 import type { PierCastSpeciesId } from "./pierCastContracts.ts";
 import {
   PIER_CAST_V3_PAIR_CALIBRATIONS,
+  type PierCastV3ModePotential,
   type PierCastV3PairCalibration,
 } from "../supabase/functions/_shared/pierCastEngine/config/v3Calibration.ts";
 import {
@@ -15,7 +16,7 @@ import {
   getAuditedPierTarget,
   getAuditedPierTargets,
   PIER_CAST_TARGET_AUDIT,
-} from "../supabase/functions/_shared/pierCastEngine/config/lakeHuronPierTargets.ts";
+} from "../supabase/functions/_shared/pierCastEngine/config/pierTargetAudit.ts";
 import {
   evaluatePierCastV3ModePotentials,
   pierCastV3RegulationClosureApplies,
@@ -24,12 +25,17 @@ import { calculatePierCastV3Opportunity } from "../supabase/functions/_shared/pi
 import { getPierCastLakeTroutV5Candidate } from "../supabase/functions/_shared/pierCastEngine/config/lakeTroutV5.candidate.ts";
 import { evaluatePierCastLakeTroutOpportunityV5 } from "./pierCastLakeTroutV5.ts";
 import {
+  PIER_CAST_LIMITED_MAX_SCORE,
   PIER_CAST_MAIN_WINDOW_MIN_AVAILABILITY,
   pierCastLegacyTimingCodeV5,
 } from "./pierCastOpportunityPresentationV5.ts";
 import { applyPierCastSalmonidBatch1V5 } from "./pierCastSalmonidBatch1V5.ts";
 import { applyPierCastSalmonidBatch2V5 } from "./pierCastSalmonidBatch2V5.ts";
 import { applyPierCastSalmonidSeasonalityV18 } from "./pierCastSalmonidSeasonalityV18.ts";
+import {
+  addPierCastChinookJulyOpportunity,
+  limitPierCastChinookMode,
+} from "./pierCastChinookSummer.ts";
 import {
   pierCastTemperatureSuitabilityV18,
   projectPierCastThermalMatchV18,
@@ -100,7 +106,7 @@ export function comparePierCastOpportunityCandidatesV5(
 function opportunityBand(score: number): PierCastSeasonalBandV4 {
   if (score > 8) return "excellent";
   if (score > 6) return "good";
-  if (score > 4) return "fair";
+  if (score > PIER_CAST_LIMITED_MAX_SCORE) return "fair";
   return "poor";
 }
 
@@ -117,23 +123,24 @@ function validLocalDate(localDate: string): boolean {
     instant.toISOString().slice(0, 10) === localDate;
 }
 
-function pairSeasonalAvailability(input: {
-  localDate: string;
-  pair: PierCastV3PairCalibration;
-  audited: boolean;
-}): number | null {
-  const modes = evaluatePierCastV3ModePotentials({
-    localDate: input.localDate,
-    modes: input.pair.modes,
-  });
-  if (modes.length !== input.pair.modes.length || modes.length === 0) {
-    return null;
-  }
-  if (input.audited) {
+function evaluateOpportunityModes(pair: PierCastV3PairCalibration, localDate: string, audited: boolean) {
+  const modes = evaluatePierCastV3ModePotentials({ localDate, modes: pair.modes });
+  return pair.speciesId === "chinook_salmon"
+    ? modes.map((mode) => limitPierCastChinookMode(pair.cityId, localDate, mode, audited))
+    : modes;
+}
+
+function pairSeasonalAvailability(
+  pair: PierCastV3PairCalibration,
+  modes: readonly PierCastV3ModePotential[],
+  audited: boolean,
+): number | null {
+  if (modes.length !== pair.modes.length || modes.length === 0) return null;
+  if (audited) {
     return Math.max(...modes.map((mode) => mode.seasonalAvailability));
   }
   const annualCeiling = Math.max(
-    ...input.pair.modes.map((mode) => mode.fisheryStrength),
+    ...pair.modes.map((mode) => mode.fisheryStrength),
   );
   const activePotential = Math.max(
     ...modes.map((mode) => mode.seasonalPotential),
@@ -150,14 +157,17 @@ function pairTrend(input: {
   pair: PierCastV3PairCalibration;
   audited: boolean;
 }): "building" | "steady" | "fading" {
-  const before = pairSeasonalAvailability({
-    ...input,
-    localDate: shiftedLocalDate(input.localDate, -7),
-  });
-  const after = pairSeasonalAvailability({
-    ...input,
-    localDate: shiftedLocalDate(input.localDate, 7),
-  });
+  const { pair, audited, localDate } = input;
+  const before = pairSeasonalAvailability(
+    pair,
+    evaluateOpportunityModes(pair, shiftedLocalDate(localDate, -7), audited),
+    audited,
+  );
+  const after = pairSeasonalAvailability(
+    pair,
+    evaluateOpportunityModes(pair, shiftedLocalDate(localDate, 7), audited),
+    audited,
+  );
   if (before === null || after === null) return "steady";
   const delta = after - before;
   return delta > 0.025 ? "building" : delta < -0.025 ? "fading" : "steady";
@@ -186,9 +196,8 @@ export function pierCastTemperatureSuitabilityV5(
 
 /**
  * Returns the effective app-local calibration after both reviewed salmonid
- * batches have been applied. Audit and presentation code use this accessor so
- * they cannot accidentally inspect the frozen v3 pair instead of the 1.18
- * candidate that the bundled app actually scores.
+ * batches have been applied. The evaluator also applies daily Chinook limits
+ * before choosing an active mode and computing the season phase.
  */
 export function getPierCastOpportunityPairV5(input: {
   cityId: string;
@@ -198,7 +207,7 @@ export function getPierCastOpportunityPairV5(input: {
   if (input.auditedTargets && getAuditedPierTargets(input.cityId)) {
     if (!getAuditedPierTarget(input.cityId, input.speciesId)) return null;
     const localPair = getAuditedPierPair(input.cityId, input.speciesId);
-    if (localPair) return localPair;
+    if (localPair) return addPierCastChinookJulyOpportunity(localPair);
   }
   if (input.speciesId === "lake_trout") return null;
   const basePair = PIER_CAST_V3_PAIR_CALIBRATIONS.find((candidate) =>
@@ -206,9 +215,9 @@ export function getPierCastOpportunityPairV5(input: {
     candidate.speciesId === input.speciesId
   );
   return basePair
-    ? applyPierCastSalmonidSeasonalityV18(
+    ? addPierCastChinookJulyOpportunity(applyPierCastSalmonidSeasonalityV18(
       applyPierCastSalmonidBatch2V5(applyPierCastSalmonidBatch1V5(basePair)),
-    )
+    ))
     : null;
 }
 
@@ -255,10 +264,7 @@ export function evaluatePierCastOpportunityV5(input: {
   }
   const pair = getPierCastOpportunityPairV5(input);
   if (!pair) return null;
-  const modes = evaluatePierCastV3ModePotentials({
-    localDate: input.localDate,
-    modes: pair.modes,
-  });
+  const modes = evaluateOpportunityModes(pair, input.localDate, audited);
   if (modes.length !== pair.modes.length) return null;
   const closed = pierCastV3RegulationClosureApplies({
     localDate: input.localDate,
@@ -282,11 +288,7 @@ export function evaluatePierCastOpportunityV5(input: {
     mode.modeCalibrationId === active.modeCalibrationId
   );
   if (!configuredMode) return null;
-  const phaseAvailability = pairSeasonalAvailability({
-    localDate: input.localDate,
-    pair,
-    audited,
-  });
+  const phaseAvailability = pairSeasonalAvailability(pair, modes, audited);
   if (phaseAvailability === null) return null;
   const trend = pairTrend({ localDate: input.localDate, pair, audited });
   const score = opportunity?.status === "available" && !closed
@@ -386,7 +388,8 @@ export function projectPierCastSpeciesConditionsV5(input: {
     (!v5OwnsGates && species.targetingEligibility === "restricted");
   const unknown = !v5OwnsGates && species.targetingEligibility === "unknown";
   const ranked = !restricted && !unknown && evaluation.score !== null;
-  const fallbackBand = species.seasonalOutlook.status === "available"
+  const fallbackBand = species.speciesId !== "chinook_salmon" &&
+      species.seasonalOutlook.status === "available"
     ? species.seasonalOutlook.band
     : "poor";
   return {
@@ -434,7 +437,8 @@ export function projectPierCastSpeciesConditionsV5(input: {
       reasonCodes: (() => {
         const base = v5OwnsGates
           ? species.reasonCodes.filter((code) =>
-            code !== "targeting_restricted" && code !== "targeting_unknown"
+            code !== "targeting_restricted" && code !== "targeting_unknown" &&
+            code !== "lake_trout_research_hold"
           )
           : species.reasonCodes;
         return evaluation.closed && !base.includes("targeting_restricted")
@@ -445,15 +449,15 @@ export function projectPierCastSpeciesConditionsV5(input: {
   };
 }
 
-/** Selects one city's best species with the exact shared 1.18 ranking rule. */
-export function selectPierCastTopSpeciesConditionsV5<
+/** Projects and orders one city's species by the shared opportunity score. */
+export function rankPierCastSpeciesConditionsV5<
   T extends PierCastSpeciesConditionsReadV4,
 >(input: {
   cityId: string;
   species: readonly T[];
   auditedTargets?: boolean;
-}): T | null {
-  const candidates = input.species.map((source) => {
+}) {
+  return input.species.map((source) => {
     const projected = projectPierCastSpeciesConditionsV5({
       cityId: input.cityId,
       species: source,
@@ -473,7 +477,22 @@ export function selectPierCastTopSpeciesConditionsV5<
   }).sort((left, right) =>
     comparePierCastOpportunityCandidatesV5(left.ranking, right.ranking)
   );
-  const leader = candidates[0];
+}
+
+/** Selects one city's best species with the exact shared 1.18 ranking rule. */
+export function selectPierCastTopSpeciesConditionsV5<
+  T extends PierCastSpeciesConditionsReadV4,
+>(input: {
+  cityId: string;
+  species: readonly T[];
+  auditedTargets?: boolean;
+  inWindowOnly?: boolean;
+}): T | null {
+  const candidates = rankPierCastSpeciesConditionsV5(input);
+  const leader = candidates.find(({ row }) =>
+    !input.inWindowOnly || (row.seasonalOutlook.status === "available" &&
+      row.seasonalOutlook.band !== "usually_off")
+  );
   return leader?.ranking.ranked && leader.ranking.score !== null &&
       Number.isFinite(leader.ranking.score)
     ? leader.row
@@ -652,40 +671,14 @@ export function projectPierCastCityReportLabelsV5(
   auditedTargets = false,
 ): PierCastCityReportReadV4 {
   const audited = auditedTargets && !!getAuditedPierTargets(report.cityId);
-  const evaluated = report.species.filter((species) =>
+  const supported = report.species.filter((species) =>
     !audited || !!getAuditedPierTarget(report.cityId, species.speciesId)
-  ).map((species) => {
-    const projected = projectPierCastSpeciesConditionsV5({
-      cityId: report.cityId,
-      species,
-      auditedTargets,
-    });
-    return {
-      species: projected.species,
-      score: projected.evaluation?.score ?? null,
-    };
-  });
-  evaluated.sort((left, right) =>
-    comparePierCastOpportunityCandidatesV5(
-      {
-        ranked: left.species.rankingDisposition === "ranked",
-        score: left.score,
-        thermalValue: left.species.thermalMatch.status === "available"
-          ? left.species.thermalMatch.value
-          : null,
-        stableId: left.species.speciesId,
-      },
-      {
-        ranked: right.species.rankingDisposition === "ranked",
-        score: right.score,
-        thermalValue: right.species.thermalMatch.status === "available"
-          ? right.species.thermalMatch.value
-          : null,
-        stableId: right.species.speciesId,
-      },
-    )
   );
-  const species = evaluated.map((row) => row.species);
+  const species = rankPierCastSpeciesConditionsV5({
+    cityId: report.cityId,
+    species: supported,
+    auditedTargets,
+  }).map(({ row }) => row);
   const selectedSpeciesId = species.some((row) => row.speciesId === report.selectedSpeciesId)
     ? report.selectedSpeciesId
     : species[0]?.speciesId ?? report.selectedSpeciesId;

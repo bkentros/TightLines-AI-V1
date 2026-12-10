@@ -1,0 +1,138 @@
+{
+  "version": "great-lakes-piers-v2",
+  "reviewedAt": "2026-12-09",
+  "scope": "Open-water angling from the covered public piers and immediate harbor edges. When a state report discusses boat, pier and tributary catches separately, only the pier or covered shore row supports the local score.",
+  "thermalPolicy": "Use the existing species-specific 1.18 nearshore surface fit. Lake whitefish has Excellent fit at 34–50°F, round whitefish at 34–46°F. The pier calendar uses species opportunity at each day's modeled temperature. Seasonal timing remains independent from temperature.",
+  "strengthPolicy": "Existing relative magnitude is retained when the same pier fishery is supported. Fish that are recurring but inconsistent from shore can remain secondary and Limited during a biological peak. June through August transient Chinook stays Limited, including Michigan City's documented mid-July lead-in. Date knots are estimates from monthly and dated fishing evidence.",
+  "cities": [
+    {
+      "cityId": "michigan_city_in",
+      "structures": "Washington Park East Pier and the immediate basin edge. The separate warmwater discharge, Portage, and upstream Trail Creek are outside scope.",
+      "primary": ["chinook_salmon", "coho_salmon", "steelhead", "lake_whitefish"],
+      "secondary": ["yellow_perch", "brown_trout", "lake_trout", "smallmouth_bass", "largemouth_bass"],
+      "findings": [
+        "Indiana's pier calendar and exact Washington Park sources support a March coho peak, June–August Skamania, a separate winter-run season, and a September Chinook peak after a Limited summer lead-in. Fall coho remains a smaller run.",
+        "Add lake whitefish as a cold-season primary target. Indiana DNR's local guidance calls the pier fishery excellent and the exact pier has dated November and February catches. The 6.2 ceiling recognizes the reliable local season while recent DNR reports describe modest pier catches. Preserve a December-to-spring shoulder and keep summer outside the window.",
+        "Add secondary lake trout for the late-October build, late-November peak and December taper. Site-specific DNR guidance and repeat pier reports supersede the older general guide's boat-only listing. The 4.4 ceiling is above nearby weaker limited Michigan pier fisheries and below the established strong sites. This replaces the earlier local research hold in the audited surfaces.",
+        "Keep bass in the immediate basin and summer yellow perch secondary. The Indiana DNR describes shore perch availability as intermittent, so the best recurring pier window remains Fair. Brown trout remains secondary around ice-out and in late fall."
+      ],
+      "held": "Walleye, drum and catfish evidence points chiefly to the separate discharge or tributary. No recurring site-resolved burbot, round whitefish, Atlantic salmon, northern pike, white perch, white bass or supported bluegill profile."
+    },
+    {
+      "cityId": "st_joseph_mi",
+      "structures": "South Pier via Silver Beach and North Pier via Tiscornia, plus the adjoining public pier-side water. Upstream river and Berrien Springs reports are outside scope.",
+      "primary": ["chinook_salmon", "coho_salmon", "steelhead", "brown_trout", "freshwater_drum", "lake_trout", "lake_whitefish"],
+      "secondary": ["channel_catfish", "yellow_perch"],
+      "findings": [
+        "Repeated 2026 pier reports give freshwater drum a real May–August fishery, with especially strong June reports. Add it as a primary warm-season target at 6.8, between South Haven's 6.5 and Grand Haven's 7.2. Add secondary channel catfish at 5.3 with species-confirmed pier reports in May and June 2022 plus repeated fresh catfish reports. The county independently recommends targeting catfish from both piers.",
+        "Spring coho and browns build in March. A separate fall coho period follows September pier catches. Steelhead now models winter/spring, the locally documented June-to-July fishery, and a separate late-fall period. Leave the established Fair September Chinook peak and Limited summer projection in place.",
+        "Both species become primary. DNR names the exact pier for lake trout. A firsthand November 28, 2026 catch confirms deliberate effort from the Silver Beach wall. Late November is the strongest window at 6.4, with a December taper, a lower open-water midwinter opportunity and a separate late-March window at 5.0. Recent spring source evidence is primarily qualitative or port-wide, so the spring ceiling remains below fall.",
+        "Lake whitefish reach 6.1 in late November based on multiple open-water pier reports and a local specialist describing fishable water into December. DNR documents spring pier catches in March 2024 and 2026, supporting a 3.9 spring window.",
+        "Yellow perch remains a summer secondary based on the named pier fishery and local mixed-mode reports."
+      ],
+      "held": "Smallmouth and walleye reports mostly describe river water. Round whitefish reports use generic whitefish names. Pike, largemouth, burbot, Atlantic salmon, white bass, white perch and bluegill lack a supported recurring pier fishery or profile."
+    },
+    {
+      "cityId": "south_haven_mi",
+      "structures": "North and South piers and the publicly accessible Black River mouth edges. Inland Black River and boat reports are outside scope.",
+      "primary": ["chinook_salmon", "coho_salmon", "steelhead", "brown_trout", "freshwater_drum", "lake_trout", "lake_whitefish"],
+      "secondary": ["yellow_perch", "walleye", "round_whitefish", "channel_catfish", "smallmouth_bass", "largemouth_bass", "northern_pike"],
+      "findings": [
+        "Port Pier/Dock catch positives place April coho and brown trout, June–July steelhead and drum, September Chinook/coho, and October steelhead. The recent September 23 pier report directly corroborates both salmon. Cool water can improve a summer bite without creating offshore opportunity.",
+        "Both species become primary. Lake trout have five October-positive Pier/Dock catch years through 2021, one September catch year and one May catch year. Use a 5.7 fall peak, a modest open-water winter taper and a separate 4.3 late-April/early-May window. DNR lists the pier for lake trout. Spring and winter trolling success sets no pier rating.",
+        "Lake whitefish reach 6.4 in November. Michigan DNR recorded pier whitefish in October and March 2024, and the November 2022 local report favored South Haven over St. Joseph. Taxon-specific pier creel supports a separate spring window at 4.6. Round whitefish keep their own calibration.",
+        "Walleye gets bounded spring and fall windows. Summer yellow perch stays modest and gets a smaller April window. Add Limited largemouth at 3.9 using the explicitly named pier in the DNR management inventory and July/August pier catch years. This is below the more recurrent direct Grand Haven fishery. Preserve smallmouth, channel catfish and pike as harbor-edge secondary targets with bounded seasons."
+      ],
+      "held": "Small isolated white bass and white perch estimates do not demonstrate a recurring target. Atlantic salmon and burbot lacked local pier evidence. Bluegill is not an app-supported target."
+    },
+    {
+      "cityId": "holland_mi",
+      "structures": "Public Holland State Park North Pier and the adjacent channel walkway. Big Red/South Pier fishing access is independently unresolved. Lake Macatawa interior, Port Sheldon, and charter evidence are outside scope.",
+      "primary": ["chinook_salmon", "coho_salmon", "steelhead", "brown_trout", "yellow_perch", "lake_trout"],
+      "secondary": ["lake_whitefish", "round_whitefish", "walleye", "freshwater_drum", "smallmouth_bass"],
+      "findings": [
+        "Pier/Dock data support April and May browns, summer perch and steelhead, and fall Chinook then coho and steelhead. Brown trout remain a smaller fall opportunity into December. September–October Chinook and the documented Limited July mode carry forward.",
+        "The named DNR pier inventory, park plan and specialist accounts support a primary fall-into-winter lake-trout window at 5.6. The spring window stays Limited. Lake whitefish remain secondary with a 5.0 fall peak. The local guide describes a pier fishery and 2026 DNR sampling between the piers confirms site and season. Sampling does not measure angler catches.",
+        "Limited round whitefish in April and October–November have the local guide and taxon-specific port Pier/Dock catches as evidence.",
+        "Walleye remains a lower-light channel option with an extended documented shoulder and a summer center. Drum and smallmouth remain warm-season secondary opportunities."
+      ],
+      "held": "Channel catfish is listed for the grouped ports and in Lake Macatawa but direct Holland pier evidence is sparse. Largemouth catches lack recurring selected-structure targeting. White bass, white perch, pike, burbot, Atlantic salmon and bluegill lack sufficient pier evidence or a supported species profile."
+    },
+    {
+      "cityId": "grand_haven_mi",
+      "structures": "South Pier and contiguous public state-park boardwalk by the Grand River mouth. North Pier is reported closed for construction with a projected reopening in 2028. It remains identifiable in the existing access card. November gear restrictions apply at the port from the outer pier head to northbound US-31.",
+      "primary": ["chinook_salmon", "coho_salmon", "steelhead", "brown_trout", "yellow_perch", "largemouth_bass", "freshwater_drum", "lake_trout", "lake_whitefish"],
+      "secondary": ["smallmouth_bass", "channel_catfish", "white_perch", "white_bass", "walleye", "round_whitefish"],
+      "findings": [
+        "Retain the spring and fall salmonid windows with a stronger mid-September coho crest and an October taper. Steelhead retains three distinct windows. Recent weak fall pier returns while the North Pier was closed support a Good ceiling for the current late-October to early-November fall window. Keep the historically strong early-summer cold-water window.",
+        "Primary warm-season targets include repeated direct freshwater drum and largemouth catches from pier access, including during the North Pier closure. Modern Pier/Dock yellow perch catches sustain an established summer window. Preserve documented white perch and episodic white bass as secondaries. The expansion audit found nine and seven modern positive catch years respectively.",
+        "Walleye remain Limited. Round whitefish retain distinct spring and fall windows.",
+        "Lake trout become primary with distinct spring and late-fall-to-winter opportunity. The fall ceiling is 5.7, informed by repeat September through November Pier/Dock catches and a local specialist. North Pier closure and November gear rules remain in effect.",
+        "Lake whitefish become primary with a 6.3 November ceiling and a separate, lower April window. The 2019–2021 targeted survey and pier reports establish the fishery. Historic pooled counts include catch under prior gear rules and are used for recurrence, not a present legal catch-rate estimate."
+      ],
+      "held": "No repeated, attributable public-pier target evidence for burbot, Atlantic salmon, northern pike or bluegill."
+    }
+  ],
+  "localRecords": [
+    "chicago-alpena-2026-09-pass1/species-decisions.json",
+    "st-joseph-harrisville-2026-09-pass1/michigan-creel-pier-dock-raw.json",
+    "st-joseph-harrisville-2026-09-pass2/lake-trout-due-diligence.json",
+    "remaining-species/michigan-monthly-evidence.csv",
+    "species-expansion-pass1/michigan-admission-creel-summary.csv",
+    "chinook-summer-shore-audit-2026-12.json"
+  ],
+  "sources": {
+    "SLM_IN_SHORE_GUIDE": "https://www.in.gov/dnr/fish-and-wildlife/files/fw-fishing_lake_michigan.pdf#page=15",
+    "SLM_IN_WEEKLY": "https://www.in.gov/dnr/fish-and-wildlife/fishing/indiana-fishing-reports",
+    "SLM_IN_COHO": "https://www.in.gov/dnr/fish-and-wildlife/files/fw-Spring_Coho_Shore_Fishing_101.pdf",
+    "SLM_IN_FALL_PIER": "https://www.gameandfishmag.com/editorial/fishing_salmon-steelhead-fishing_in_0908_02/243199",
+    "SLM_IN_SKAMANIA_PIER": "https://midwestoutdoors.com/fishing/lake-michigans-summertime-trophies-shore-fishermen/",
+    "SLM_IN_WHITEFISH_PIER": "https://spotlightonlake.com/posts/ready-set-shoot-hunt-dnr",
+    "SLM_IN_WHITEFISH_WINTER": "https://midwestoutdoors.com/news/indiana-news-3/",
+    "SLM_IN_LAKE_TROUT_PIER": "https://www.chestertonin.org/DocumentCenter/View/10958/Outstanding-fishing-opportunities-on-Lake-Michigan-in-November-and-December",
+    "SLM_IN_REGULATIONS": "https://www.eregulations.com/indiana/fishing/lake-michigan-regulations",
+    "SLM_MC_NOV_REPORT": "https://chicago.suntimes.com/2023/11/14/23959805/chicago-fishing-lakefront-perch-begins-pier-passes-burbot",
+    "SLM_MI_PIER_INVENTORY": "https://www.michigan.gov/dnr/things-to-do/fishing/where/better-fishing-waters",
+    "SLM_MI_MANAGEMENT_INVENTORY": "https://www.michigan.gov/dnr/-/media/Project/Websites/dnr/Documents/Fisheries/Mgt/BetterFishingWatersSLMMU.pdf#page=10",
+    "SLM_MI_CREEL": "https://www.michigan.gov/dnr/managing-resources/fisheries/creel",
+    "SLM_MI_ROADMAP": "https://www.michigan.gov/dnr/-/media/Project/Websites/dnr/Documents/Fisheries/Maps/LakeMichigaRoadmap.pdf",
+    "SLM_STJ_COUNTY_PIER": "https://www.berriencountymi.gov/1295/Silver-Beach-County-Park",
+    "SLM_STJ_SPRING_PIER": "https://chicago.suntimes.com/2016/3/23/18382019/living-amp-learning-fishing-amp-life-lessons-on-st-joseph-pier",
+    "SLM_SOUTH_HAVEN_ACCESS": "https://shaes.org/south-haven-beach-safety/",
+    "SLM_HOLLAND_PIER_GUIDE": "https://assets.simpleviewinc.com/simpleview/image/upload/v1/clients/hollandmi/Fishing_Brochure_Fish_Types_75c45177-fce3-4f01-b051-4f6342ffe9cc.pdf",
+    "SLM_HOLLAND_PARK_PLAN": "https://www.michigan.gov/dnr/-/media/Project/Websites/dnr/Documents/PRD/MgtPlans-archive/Holland_Phase2_GMP.pdf#page=15",
+    "SLM_HOLLAND_DNR_PARK": "https://www.michigan.gov/recsearch/parks/holland",
+    "SLM_GH_NOVEMBER_HOOK_RULE": "https://www.michigan.gov/dnr/-/media/Project/Websites/dnr/Documents/LED/digests/2026-Michigan-Fishing-Regulations_web_accessible.pdf?rev=757205538cf14691943cd322ed6bc9b2#page=33",
+    "SLM_GH_SOUTH_PIER": "https://www.michigan.gov/dnr/about/accessibility/fishing",
+    "SLM_GH_WHITE_PERCH_2017": "https://content.govdelivery.com/accounts/MIDNR/bulletins/1be6411",
+    "SLM_MI_APRIL_2022": "https://content.govdelivery.com/accounts/MIDNR/bulletins/31256af",
+    "SLM_MI_MAY18_2022": "https://content.govdelivery.com/accounts/MIDNR/bulletins/3186585",
+    "SLM_MI_JUNE15_2022": "https://content.govdelivery.com/accounts/MIDNR/bulletins/31c5025",
+    "SLM_MI_JUNE22_2022": "https://content.govdelivery.com/accounts/MIDNR/bulletins/31d4d6c",
+    "SLM_MI_OCT25_2023": "https://content.govdelivery.com/accounts/MIDNR/bulletins/3779d77",
+    "SLM_MI_MAY7_2025": "https://content.govdelivery.com/accounts/MIDNR/bulletins/3df50cf",
+    "SLM_MI_MAY6": "https://content.govdelivery.com/accounts/MIDNR/bulletins/4160ba5",
+    "SLM_MI_JUNE3": "https://content.govdelivery.com/accounts/MIDNR/bulletins/41a3a94",
+    "SLM_MI_JUNE10": "https://content.govdelivery.com/accounts/MIDNR/bulletins/41b62ae",
+    "SLM_MI_JUNE17": "https://content.govdelivery.com/accounts/MIDNR/bulletins/41c718b",
+    "SLM_MI_AUG5": "https://content.govdelivery.com/accounts/MIDNR/bulletins/423b34d",
+    "SLM_MI_AUG12": "https://content.govdelivery.com/accounts/MIDNR/bulletins/424a154",
+    "SLM_MI_SEP16": "https://content.govdelivery.com/accounts/MIDNR/bulletins/42aff44",
+    "SLM_MI_SEP23": "https://content.govdelivery.com/accounts/MIDNR/bulletins/42c1dbe",
+    "SLM_MI_SEP30": "https://content.govdelivery.com/accounts/MIDNR/bulletins/42d38b0",
+    "SLM_MI_OCT28": "https://content.govdelivery.com/accounts/MIDNR/bulletins/430c1d6",
+    "SLM_WHITEFISH_MAR_2024": "https://content.govdelivery.com/accounts/MIDNR/bulletins/3906204",
+    "SLM_WHITEFISH_MAR_2026": "https://content.govdelivery.com/accounts/MIDNR/bulletins/40fe68d",
+    "SLM_WHITEFISH_OCT_2024": "https://content.govdelivery.com/accounts/MIDNR/bulletins/3bdcabd",
+    "SLM_WHITEFISH_NOV_2022": "https://chicago.suntimes.com/2022/11/29/23481863/perch-southern-lake-michigan-chicago-need-we-say-more",
+    "SLM_WHITEFISH_PIER_ANGLER": "https://woods-n-waternews.com/2013/12/01/articles-in-this-issue-i-2013-12-01-217225-112113-great-lakes-whitefish-html/",
+    "SLM_STJ_LAKE_TROUT_NOV_2026": "https://www.reddit.com/r/MichiganFishing/comments/1y760sb/lake_trout_fishing_on_saint_joseph_river_near_pier/",
+    "SLM_STJ_COLDWATER_LOCAL": "https://www.reddit.com/r/MichiganFishing/comments/1mj7jvn/fishing_in_st_joe/",
+    "SLM_MI_LAKE_TROUT": "https://www.michigan.gov/dnr/education/michigan-species/fish-species/lake-trout",
+    "SLM_COLDWATER_PIER_LAKERS": "https://www.foresight-fishing.com/articles/pier-pressure-lake-trout-patterns-and-cold-season-tactics-from-shore",
+    "SLM_HOLLAND_WHITEFISH_CHANNEL": "https://content.govdelivery.com/accounts/USDHSCG/bulletins/4330972",
+    "SLM_GH_SPECIES_CREEL": "remaining-species/michigan-pier-estimates.csv",
+    "SLM_WHITEFISH_TARGETED_CREEL": "https://www.michigan.gov/dnr/-/media/Project/Websites/dnr/Documents/Boards/NRC/NRC-Archive/Oct_10_24_Approved_Orders.pdf#page=15"
+  },
+  "followupReviewedAt": "2026-12-10"
+}

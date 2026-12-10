@@ -1,0 +1,53 @@
+{
+  "reviewDate": "2026-12-09",
+  "scope": "Chinook in every active PierCast city and in the app's fallback city calibration. Pier and dock catches inform shore opportunity. Offshore reports are excluded from the shore ratings.",
+  "decisions": [
+    "Transient summer opportunity stays Limited at best, including in ideal water. It cannot produce a Peak window by itself.",
+    "Retain June opportunity for Manistee, Ludington and Charlevoix. Retain already-modeled Wisconsin June lead-ins at Limited based on Wisconsin shore guidance and pier-mode harvest. The regional records do not resolve individual Wisconsin piers.",
+    "Add a Limited July bridge at Holland, Muskegon, Pentwater, South Haven and Whitehall where Pier/Dock estimates are positive. Earlier and later boundaries are conservative interpolations from monthly records.",
+    "Preserve the local fall staging curves. The early lead-in remains Limited through August 20. The ceiling eases over August 21–27 as the local staging curve builds, which shifts the modeled Frankfort peak later than the former mid-August projection. Later-running ports still rise on their own local curves.",
+    "St. Joseph's September peak remains Fair in ideal water. Its old annual high came from the transient summer mode, which now stays Limited. No port roster or Chinook temperature curve was changed."
+  ],
+  "positiveMichiganPierDockCatchYears": {
+    "June": {
+      "charlevoix_mi": [2016],
+      "ludington_mi": "One positive catch year in 2012–2022",
+      "manistee_mi": "Five positive catch years in 2012–2022, plus direct pier catches in June 2026"
+    },
+    "JulyBridge": {
+      "holland_mi": [2005],
+      "muskegon_mi": [1999, 2005],
+      "pentwater_mi": [2009],
+      "south_haven_mi": [2002, 2012],
+      "whitehall_mi": [2005, 2009, 2015]
+    }
+  },
+  "localEvidenceFiles": [
+    "remaining-species/michigan-monthly-evidence.csv",
+    "chicago-alpena-2026-09-pass1/michigan-pier-dock-raw.csv",
+    "pentwater-caseville-2026-09-pass1/michigan-creel-pier-dock-raw.csv",
+    "st-joseph-harrisville-2026-09-pass1/michigan-creel-pier-dock-raw.json"
+  ],
+  "wisconsinPierEvidence": "Estimated June pier harvest was 22 in 2023 and zero in 2024. Both years had positive July and August pier estimates. The 2025 county table confirms pier harvest in every Wisconsin county covered by the current PierCast Chinook roster but does not give county-by-month timing.",
+  "sources": {
+    "MI_CREEL_DASHBOARD": "https://www.michigan.gov/dnr/managing-resources/fisheries/creel",
+    "MI_DNR_MANISTEE_JUNE_3": "https://content.govdelivery.com/accounts/MIDNR/bulletins/41a3a94",
+    "MI_DNR_MANISTEE_JUNE_10": "https://content.govdelivery.com/accounts/MIDNR/bulletins/41b62ae",
+    "WI_DNR_CHINOOK_SHORE_UPWELLING": "https://dnr.wisconsin.gov/sites/default/files/topic/Fishing/Species_chinooksalmon.pdf#page=2",
+    "WI_DNR_2023_PIER_HARVEST": "https://dnr.wisconsin.gov/sites/default/files/topic/Fishing/LM_LakeMichiganSportHarvestReport2023.pdf",
+    "WI_DNR_2024_PIER_HARVEST": "https://dnr.wisconsin.gov/sites/default/files/topic/Fishing/LM_LakeMichiganSportHarvestReport2024.pdf",
+    "WI_DNR_2025_COUNTY_PIER_HARVEST": "https://dnr.wisconsin.gov/sites/default/files/topic/Fishing/Creel%20harvest%20tables%20for%20website%202021-2025%20FINAL.pdf#page=5",
+    "FRANKFORT_JULY_PIER_REPORT": "https://www.michigansthumb.com/news/article/frankfort-pier-fishing-brings-king-salmon-early-20783950.php",
+    "MI_DNR_FRANKFORT_AUGUST_26": "https://content.govdelivery.com/accounts/MIDNR/bulletins/426de2b",
+    "MI_DNR_FRANKFORT_AUGUST_30": "https://content.govdelivery.com/accounts/MIDNR/bulletins/512162",
+    "MI_DNR_AUGUST_5_COOLER_PIERS": "https://content.govdelivery.com/accounts/MIDNR/bulletins/423b34d",
+    "MI_DNR_AUGUST_12_WARMER_PIERS": "https://content.govdelivery.com/accounts/MIDNR/bulletins/424a154",
+    "IN_DNR_LAKE_MICHIGAN_SHORE_AND_BOAT_SEASONS": "https://www.in.gov/dnr/fish-and-wildlife/fishing/lake-michigan-fishing/",
+    "SHEBOYGAN_HARBOR_HISTORICAL_SEASON": "https://widnr.widen.net/content/ewzyiulpvw/pdf/GW_SHE_RAP1989.pdf?u=chp45u#page=25"
+  },
+  "limitations": [
+    "Pier/Dock creel estimates pool structures within a sampled port and do not establish a daily catch probability.",
+    "August 21–27 is a conservative scoring transition. Exact staging dates and short-lived cold-water events vary annually.",
+    "Some summer adjustments rely on older records and the latest usable local reports. Outside the main window still leaves room for isolated catches."
+  ]
+}

@@ -1,5 +1,6 @@
 import type { PierCastSeasonalBandV4 } from "./pierCastConditionsV4.ts";
 import type { PierCastSpeciesId } from "./pierCastContracts.ts";
+import { limitPierCastChinookMode } from "./pierCastChinookSummer.ts";
 import {
   evaluatePierCastOpportunityV5,
   getPierCastOpportunityPairV5,
@@ -406,10 +407,13 @@ export function buildPierCastSalmonidCalibrationAuditV18(options: {
           ? descriptor.candidate.fisheryStrength
           : null;
       if (pair) {
-        const potentials = evaluatePierCastV3ModePotentials({
+        const rawPotentials = evaluatePierCastV3ModePotentials({
           localDate,
           modes: pair.modes,
         });
+        const potentials = pair.speciesId === "chinook_salmon"
+          ? rawPotentials.map((mode) => limitPierCastChinookMode(pair.cityId, localDate, mode))
+          : rawPotentials;
         if (
           potentials.length !== pair.modes.length || potentials.length === 0
         ) {

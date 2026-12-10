@@ -3,7 +3,7 @@ import {
   PierCastAccessError,
   temperatureMapOnly,
 } from "./reportAccess.ts";
-import { PIER_CAST_TARGET_AUDIT } from "../_shared/pierCastEngine/config/lakeHuronPierTargets.ts";
+import { PIER_CAST_TARGET_AUDIT } from "../_shared/pierCastEngine/config/pierTargetAudit.ts";
 import {
   buildPierCastCatalog,
   parsePierCastShadowOutcomeInput,

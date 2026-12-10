@@ -1,0 +1,93 @@
+{
+  "version": "great-lakes-piers-v2",
+  "reviewedAt": "2026-12-10",
+  "scope": "Final three of 32 city reports. Public pedestrian pier and covered shore access only. Historical creel earns recurrence; exact named shore reports anchor modern timing. Boat, noncovered tributary, stocking, and adjacent-port records do not establish an opportunity.",
+  "sources": {
+    "FINAL_CHICAGO_CREEL_2023": "https://www.ideals.illinois.edu/items/132104/bitstreams/438873/data.pdf",
+    "FINAL_CHICAGO_CREEL_2024": "https://www.ideals.illinois.edu/items/137450/bitstreams/448334/data.pdf",
+    "FINAL_IL_REGULATIONS": "https://ifishillinois.org/Waterbodies/Details/By-Code/00271",
+    "FINAL_CHICAGO_MONTROSE_2026": "https://parkbaitshop.com/fishing-report-285.html",
+    "FINAL_CHICAGO_JULY_2026": "https://parkbaitshop.com/3383.html",
+    "FINAL_CHICAGO_SEPTEMBER_2026": "https://parkbaitshop.com/fishing-report-287.html",
+    "FINAL_CHICAGO_DECEMBER_2026": "https://parkbaitshop.com/fishing-report-297.html",
+    "FINAL_CHICAGO_WINTER_LAKERS": "https://chicago.suntimes.com/2023/4/12/23680009/lake-trout-trending-upward-winter-chicago-lakefront",
+    "FINAL_CHICAGO_NAVY_DECEMBER_CATCH": "https://www.reddit.com/r/ChicagoFishing/comments/1hcati4/",
+    "FINAL_CHICAGO_NAVY_JANUARY_CATCH": "https://www.reddit.com/r/ChicagoFishing/comments/1htw2ns/",
+    "FINAL_CHICAGO_NORTH_SLIP_WORK": "https://navcen.uscg.gov/broadcast-notice-to-mariners-message?guid=70383919",
+    "FINAL_CHICAGO_MARCH_2025": "https://midwestoutdoors.com/wp-content/uploads/2025/03/3-25-MWO-Digital.pdf",
+    "FINAL_CHICAGO_FEBRUARY_2026": "https://midwestoutdoors.com/wp-content/uploads/2026/01/2-26-MWO-Digital.pdf",
+    "FINAL_CHICAGO_HARBOR_TROUT_2026": "https://midwestoutdoors.com/wp-content/uploads/2026/01/1-26-MWO-Digital-Edition.pdf",
+    "FINAL_CHICAGO_WINTER_PERCH": "https://chicago.suntimes.com/outdoors/2024/12/10/chicago-fishing-variable-ice-and-variable-perch",
+    "FINAL_CHICAGO_MONTROSE_SUMMER": "https://www.wbez.org/parks-nature/2025/08/10/fishing-with-kids-where-to-go-in-and-around-chicago",
+    "FINAL_CHICAGO_CPD": "https://www.chicagoparkdistrict.com/facilities/fishing-areas",
+    "FINAL_CHICAGO_NAVY_PASS": "https://navypiermarina.com/fishing-pass-application/",
+    "FINAL_MI_REGULATIONS": "https://www.michigan.gov/dnr/-/media/Project/Websites/dnr/Documents/LED/digests/2026-Michigan-Fishing-Regulations_web_accessible.pdf?hash=C407E2736B49DD06D15A244C26D39511&rev=099d9c7947924a5e922d7e6239b8f20f#page=23",
+    "FINAL_FRANKFORT_CREEL": "remaining-species/michigan-pier-estimates.csv",
+    "FINAL_FRANKFORT_MARCH_2025": "https://content.govdelivery.com/accounts/MIDNR/bulletins/3d86fc1",
+    "FINAL_FRANKFORT_JUNE_2025": "https://content.govdelivery.com/bulletins/gd/MIDNR-3e69eb7",
+    "FINAL_FRANKFORT_MAY_2026": "https://content.govdelivery.com/accounts/MIDNR/bulletins/41827ed",
+    "FINAL_FRANKFORT_JUNE_2026": "https://content.govdelivery.com/accounts/MIDNR/bulletins/41b62ae",
+    "FINAL_FRANKFORT_JULY_2026": "https://content.govdelivery.com/accounts/MIDNR/bulletins/41fa7c2",
+    "FINAL_FRANKFORT_AUGUST_2026": "https://content.govdelivery.com/accounts/MIDNR/bulletins/426de2b",
+    "FINAL_FRANKFORT_SEPTEMBER_2026": "https://content.govdelivery.com/accounts/MIDNR/bulletins/42d38b0",
+    "FINAL_FRANKFORT_OCTOBER_2026": "https://content.govdelivery.com/accounts/MIDNR/bulletins/42f1ac7",
+    "FINAL_FRANKFORT_NOVEMBER_2023": "https://content.govdelivery.com/accounts/MIDNR/bulletins/378d7b9",
+    "FINAL_FRANKFORT_MENOMINEE": "https://www.gameandfishmag.com/editorial/2018-michigan-fishing-calendar/190073",
+    "FINAL_FRANKFORT_PIKE_2014": "https://content.govdelivery.com/accounts/MIDNR/bulletins/cc5f29",
+    "FINAL_NORTH_MI_MENOMINEE": "https://www.leelanaunews.com/article/7195,grayling-and-menominee",
+    "FINAL_CHARLEVOIX_CREEL": "pentwater-caseville-2026-09-pass1/michigan-creel-pier-dock-raw.csv",
+    "FINAL_CHARLEVOIX_APRIL_2024": "https://content.govdelivery.com/accounts/MIDNR/bulletins/3987c22",
+    "FINAL_CHARLEVOIX_AUGUST_2025": "https://content.govdelivery.com/accounts/MIDNR/bulletins/3ecb2c3",
+    "FINAL_CHARLEVOIX_JUNE_2026": "https://content.govdelivery.com/accounts/MIDNR/bulletins/41b62ae",
+    "FINAL_CHARLEVOIX_OCTOBER_2026": "https://content.govdelivery.com/accounts/MIDNR/bulletins/430c1d6",
+    "FINAL_CHARLEVOIX_CISCO": "pentwater-caseville-2026-09-pass2/charlevoix-cisco-review.json",
+    "FINAL_CHARLEVOIX_TAGGING": "https://www2.dnr.state.mi.us/Publications/pdfs/DNRFishLibrary/FisheriesReports/FR011.pdf#page=20"
+  },
+  "cities": [
+    {
+      "cityId": "chicago_il",
+      "coveredStructures": ["chicago_montrose_harbor_pier", "chicago_navy_pier_north_fishing_area"],
+      "primary": ["coho_salmon", "chinook_salmon", "steelhead", "brown_trout", "yellow_perch", "smallmouth_bass"],
+      "secondary": ["lake_trout", "freshwater_drum", "northern_pike", "largemouth_bass"],
+      "notSupported": ["walleye", "lake_whitefish", "round_whitefish", "channel_catfish", "atlantic_salmon", "burbot", "white_perch", "white_bass", "bluegill"],
+      "findings": [
+        "April is the strongest pedestrian coho window; September–October is a genuine local second run. Horseshoe catches and September staging reports anchor Chinook. July upwelling provides only an occasional shore opportunity.",
+        "Keep separate spring and late-fall brown trout windows. Late-fall and early-winter fish remain possible as the harbor bite tapers. Summer shore steelhead is intermittent.",
+        "Montrose pedestrian creels support the post-closure summer perch window. Navy Pier winter sampling and dated shore reports support a separate late-November to winter window. Illinois closes yellow perch May 1–June 15 inclusive.",
+        "Chicago lake trout are an intentional cold-season shore target in some locations. Illinois DNR separates winter shore fish from offshore reef catch. Navy Pier reports verify reachability. With no calibrated effort denominator at the covered sites, cap at Limited and exclude summer offshore fish.",
+        "The Chicago profile is active every day from December through March and is strongest in January and February. Firsthand Navy Pier shore catches in December 2024 and January 2025 corroborate the timing, while the March 2025 specialist report documents regional catches before the mid-January cold blast. Site-specific dates corroborate reachability and do not estimate typical catch rates. The strongest exact-site evidence is at Navy Pier. The South Side North Slip also has documented shore catches and is outside this report's coverage. The Coast Guard lists remediation dredging there Nov. 16, 2026 through Feb. 16, 2027.",
+        "Summer bass and drum are supported at Montrose. Keep largemouth and pike conservative. The 2017 same-day record burbot and lake whitefish at Montrose support occurrence only. Recent Chicago Light walleye reporting described a boat catch. Broad city/lagoon records do not establish channel catfish, white bass, or bluegill at these structures.",
+        "Chicago's municipal winter dock pass and Navy Pier Marina's separate seasonal pass apply to their designated facilities. The Marina lists Nov. 20, 2026 to Feb. 28, 2027. The report retains the existing covered north-side Navy Pier and Montrose boundaries."
+      ]
+    },
+    {
+      "cityId": "frankfort_elberta_mi",
+      "coveredStructures": ["frankfort_north_breakwater", "elberta_south_breakwater"],
+      "primary": ["chinook_salmon", "coho_salmon", "steelhead", "brown_trout"],
+      "secondary": ["lake_trout", "round_whitefish", "smallmouth_bass", "northern_pike", "freshwater_drum"],
+      "notSupported": ["atlantic_salmon", "walleye", "yellow_perch", "lake_whitefish", "channel_catfish", "largemouth_bass", "burbot", "white_perch", "white_bass", "bluegill"],
+      "findings": [
+        "Matched direct north- and south-breakwall agency reports plus Pier/Dock estimates. Chinook appeared in 26 positive August and 32 positive September years. Keep the June and July cold-water opportunity Limited and allow the documented late-August to September staging window to rise. September 30, 2026 corroborates a substantial second push.",
+        "Coho: 18 positive August, 26 September and 25 October years, with direct south-breakwall fish Oct. 14, 2026. The narrow spring opportunity is Limited. Spring brown trout and spring/fall steelhead are distinct from the coho peak; March 2025 north-breakwall catches, the June 2025 north-pier brown trout, and November 2023 steelhead off both piers anchor the shoulders.",
+        "Lake trout: seven positive April years and nine May years support a Fair spring ceiling. January and February open water is a low-confidence Limited bridge from the cold spring evidence, with no local winter creel to quantify it. October creel proves reachability but cannot lift the Oct. 1–Dec. 31 Great Lakes possession gate in MM 1–5. The report follows the lake-facing target scope; inland Betsie Lake Type F waters have separate rules.",
+        "October round whitefish appeared in 17 positive years, last in 2009. A named-both-breakwalls source documents October–November targeting, with later DNR biologist context pointing to declining numbers. Keep this as Limited. The few spring lake whitefish records and general regional whitefish references do not support a separate lake whitefish rating.",
+        "Smallmouth bass, pike, and drum have repeated Pier/Dock catches; exact breakwall reports corroborate pike and drum. Two burbot spring-month rows in 1994 and two walleye months in 2014 do not establish repeatable access. The last positive yellow perch year was 2001 and are not supported by a modern direct pier series. Summer 2026 north-breakwall construction notice expired and DNR subsequently reported access on both sides."
+      ]
+    },
+    {
+      "cityId": "charlevoix_mi",
+      "coveredStructures": ["pine_river_channel_walkway", "municipal_marina_designated_areas", "south_navigation_pier"],
+      "primary": ["smallmouth_bass", "walleye"],
+      "secondary": ["yellow_perch", "freshwater_drum", "lake_trout", "chinook_salmon", "steelhead"],
+      "notSupported": ["coho_salmon", "brown_trout", "lake_whitefish", "round_whitefish", "channel_catfish", "largemouth_bass", "atlantic_salmon", "northern_pike", "burbot", "white_perch", "white_bass", "bluegill"],
+      "findings": [
+        "Public Bridge Park/Pine River walkway, designated marina spots, and south navigation pier remain in scope. The unresolved north navigation pier and the separate Medusa Creek area are outside scope.",
+        "Direct catches in the channel plus 24 positive July and 26 each August/September years support the summer bass window. October reports taper to occasional fish. Pier/Dock walleye and channel tagging/report records support May–June and a lower August window. The spring city rating starts in May to avoid confusing the earlier Great Lakes window with the inland walleye opener.",
+        "Lake trout are a real spring channel-and-pier opportunity. Four positive May and four June years, 2024 spring targeting, and the June 2026 channel catch confirm it. July offshore fish and sparse late-summer creel do not justify another peak. The Great Lakes MM 1–5 closure controls lake-facing ratings October–December. Inland Round Lake regulations are separate.",
+        "Chinook has a restrained September pier window supported by nine positive September years. Offshore and Medusa Creek catches supply no rating boost. Steelhead are a genuine but intermittent spring/summer catch by Pier/Dock creel, with no strong fall run in the reviewed covered structures. Perch and drum have recurring warm-month pedestrian catch.",
+        "Cisco (lake herring) is a verified late-spring to early-summer channel target and outside the app's current species catalog. The only lake whitefish positive was in June 2003; do not use cisco reports for it. Stocking/coastal Coho, Atlantic salmon, and isolated brown trout, bass, pike, or catfish records do not establish repeatable targeting. No recurring covered-shore burbot evidence."
+      ]
+    }
+  ],
+  "temperature": "All daily ratings use the existing NOAA nearshore surface model and shared species suitability curves. The nearshore cell is a proxy; it cannot establish bottom, marina, harbor, or channel water temperature. No winter ice or day-of access observation was inferred from water temperature."
+}

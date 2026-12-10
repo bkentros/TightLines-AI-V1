@@ -31,6 +31,7 @@ export type PierCastLegacyTimingCodeV5 =
 /** Seasonal availability is independent from today's opportunity rating. */
 export const PIER_CAST_PEAK_WINDOW_MIN_AVAILABILITY = 0.75;
 export const PIER_CAST_MAIN_WINDOW_MIN_AVAILABILITY = 0.05;
+export const PIER_CAST_LIMITED_MAX_SCORE = 4;
 
 /** Matches the existing internal opportunity rubric while using UI language. */
 export function pierCastOpportunityLabelV5(
@@ -43,7 +44,7 @@ export function pierCastOpportunityLabelV5(
   }
   if (internalScore > 8) return "Prime";
   if (internalScore > 6) return "Good";
-  if (internalScore > 4) return "Fair";
+  if (internalScore > PIER_CAST_LIMITED_MAX_SCORE) return "Fair";
   return "Limited";
 }
 

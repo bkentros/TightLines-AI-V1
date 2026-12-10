@@ -44,7 +44,7 @@
       "primary": ["Lake trout", "Burbot", "Walleye"],
       "secondary": ["Smallmouth bass"],
       "decisions": {
-        "Lake trout": "Keep the established 6.8 strong winter ceiling, anchored by December pier catches and repeated organized December shore outings. The DNR recorded an April pier catch, supporting a distinct and more modest spring mode at 5.1, above Oscoda's 4.6 spring secondary opportunity.",
+        "Lake trout": "Keep the established 6.8 strong winter ceiling, anchored by December pier catches and repeated organized December shore outings. The DNR recorded an April pier catch, supporting a distinct and more modest spring mode at 5.1. Oscoda has the better documented spring pier fishery.",
         "Burbot": "Primary late-fall and winter night target. A documented Pointe Park outing landed six fish while intentionally targeting the shallow channel at night. A fisheries biologist identified the Caseville breakwall as a fall hotspot, supporting a modest late-October shoulder and an earlier ramp in November. DNR recommends Caseville and describes December to February spawning aggregations in shallow tributaries. The December-centered peak and gradual late-winter taper are estimates. Older v4 reports that contain their original NOAA timeline can be rebuilt in the future app so the card also appears on compatible saved reports.",
         "Walleye and smallmouth bass": "Retain exact-pier catch support. Narrow the walleye curve around its warm-season opportunity and preserve the early May shoulder.",
         "Coho salmon and steelhead": "Hold. One documented coho catch and connected-water steelhead stocking are useful leads. Recurring covered-pier targeting is unresolved.",
@@ -62,7 +62,7 @@
         "Coho salmon and steelhead": "DNR reported pier/dock catches in April and exact breakwall catches in late September and October. Steelhead is primary based on repeated spring and fall records and exact breakwall reports. Both species retain separate windows.",
         "Atlantic salmon": "Promote to primary for the May–June opportunity. DNR confirms May 2024 catches on both breakwalls and repeated Pier/Dock estimates support spring. The separate October–November opportunity stays Limited.",
         "Walleye": "Retain as primary with exact breakwall targeting in October and the existing low-light shore calibration.",
-        "Lake trout": "Add a Limited fall window based on five positive Pier/Dock years, three in October, and the DNR's named local inventory. The deeper boat fishery does not set the shore window.",
+        "Lake trout": "Retain a secondary fall target based on five positive Pier/Dock years, three in October, and the DNR's named local inventory. A dated November 2024 pier catch identified as Port Sanilac by local commenters corroborates a Fair late-October/November window and conservative December taper. Deeper boat catches provide context only.",
         "Chinook salmon and brown trout": "Add as Limited secondary options. Chinook has repeated historical September–October Pier/Dock catches and a single spring 2022 result. Brown trout have repeated spring and fall catches and a direct 2013 pier report. Recent strength is uncertain.",
         "White bass": "Add a Limited summer target. Eleven positive Pier/Dock years through 2022 and state guidance support June–August. The 2015 weekly report combines both ports and does not allocate counts."
       }
@@ -102,12 +102,12 @@
       "cityId": "oscoda_mi",
       "structures": "Public Au Sable mouth pier and catwalk. River-only or offshore reports do not set these windows.",
       "inheritedReview": "lake-huron-expansion/candidate-decision-matrix.json",
-      "primary": ["Atlantic salmon", "Steelhead", "Walleye", "Smallmouth bass", "Channel catfish", "Freshwater drum"],
-      "secondary": ["Coho salmon", "Chinook salmon", "Brown trout", "Northern pike", "Lake trout", "Lake whitefish", "Burbot"],
+      "primary": ["Atlantic salmon", "Steelhead", "Walleye", "Smallmouth bass", "Channel catfish", "Freshwater drum", "Lake trout"],
+      "secondary": ["Coho salmon", "Chinook salmon", "Brown trout", "Northern pike", "Lake whitefish", "Burbot"],
       "decisions": {
         "Atlantic salmon and steelhead": "Retain stronger spring modes and move the smaller fall windows later, consistent with exact-pier October reports and the cold-water shore pattern.",
         "Walleye": "Direct reports repeatedly document pier catches in late May and June, plus September through early November. Preserve distinct spring to early summer and fall modes.",
-        "Lake trout": "Keep as a secondary target. Multiple DNR reports support a March shoulder and April–May fishery. Late October and November pier catches in 2024 and 2018 support a separate Limited fall window.",
+        "Lake trout": "Promote to primary. Repeat March–May DNR pier reports support a distinct Fair spring fishery. October and November pier catches in 2024 and 2018 and a newer pier specialist support Fair fall opportunity and a lower December taper.",
         "Lake whitefish": "Add as a secondary target with a short, Limited November peak. DNR lists lake whitefish for Oscoda and documents pier catches in November 2018 and 2019. Weekly reports use the general whitefish name. The named local inventory supports using the lake-whitefish profile and the small reported catches support the conservative ceiling. The run dates are estimates.",
         "Burbot": "Add as a Limited secondary target after the burbot-specific recheck. Michigan DNR reported catches from the pier in late November 2018, and an independent November 2020 nighttime outing documents multiple catches at the Au Sable mouth. Use a November-centered window with a late-October buildup and December taper. Evidence is too sparse to fit a broader winter window or claim typical catch rates. East Tawas State Dock and Port Austin breakwall reports establish separate local fisheries outside the nine existing city reports' covered structures.",
         "Smallmouth bass, channel catfish and freshwater drum": "Promote to warm-season primary targets based on more than 20 positive Pier/Dock years per species and recent exact pier and catwalk reports, including anglers successfully targeting catfish and drum.",
@@ -224,6 +224,9 @@
     "LH_TAWAS_GATEWAY_APR_2022": "https://www.upnorthvoice.com/outdoors/roscommon-outdoors/2022/04/weekly-fishing-report-april-20-2022/",
     "LH_TAWAS_GATEWAY_JUN_2022": "https://www.upnorthvoice.com/outdoors/roscommon-outdoors/2022/06/weekly-fishing-report-june-8-2022/",
     "LH_TAWAS_GATEWAY_SEP_2024": "https://content.govdelivery.com/accounts/MIDNR/bulletins/3b67fce",
+    "LH_SANILAC_LAKE_TROUT_NOV_2024": "https://www.reddit.com/r/Fishing/comments/1gtfl8t/what_pier_fishing_lake_huron_dawn_to_dusk_looks/",
+    "LH_OSCODA_MAR_2024_LAKE_TROUT": "https://bluewaterhealthyliving.com/news/local-news/weekly-fishing-report-march-20-2024/",
+    "LH_COLDWATER_PIER_LAKERS": "https://www.foresight-fishing.com/articles/pier-pressure-lake-trout-patterns-and-cold-season-tactics-from-shore",
     "LH_TAWAS_OCT_2024": "https://content.govdelivery.com/accounts/MIDNR/bulletins/3bf0cc8",
     "LH_TAWAS_NOV_2017": "https://content.govdelivery.com/accounts/MIDNR/bulletins/1c864eb",
     "LH_TAWAS_NOV_2018": "https://alconareview.com/images/Print/2018/Wednesday_November_28_2018.pdf#page=9",

@@ -39,7 +39,7 @@ import {
   getAuditedPierTarget,
   getAuditedPierTargets,
   PIER_CAST_TARGET_AUDIT,
-} from "../supabase/functions/_shared/pierCastEngine/config/lakeHuronPierTargets";
+} from "../supabase/functions/_shared/pierCastEngine/config/pierTargetAudit";
 import { adaptPierCastCityReportToAuditedTargets } from "../supabase/functions/_shared/pierCastEngine/pipeline/conditionsV4";
 
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
@@ -314,7 +314,8 @@ export async function fetchPierCastTargetConditionsForApp(
   const base = leaderboard.selectedSpeciesId === "lake_trout"
     ? projectPierCastLakeTroutStandingsV5({
       leaderboard,
-      map: pierCastLakeTroutV5NeedsMap(leaderboard) ? summaryMap : null,
+      map: pierCastLakeTroutV5NeedsMap(leaderboard, true) ? summaryMap : null,
+      auditedTargets: true,
     })
     : leaderboard;
   const projected = projectPierCastLeaderboardV5(base, true);
