@@ -23,6 +23,7 @@
  *     `/how-fishing` and `/recommender` keep their existing deep-link contracts.
  */
 
+import { homeEmblem } from "../../components/paper/homeEmblem";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
@@ -2112,14 +2113,10 @@ function BiteCtaWaveView() {
   );
 }
 
-/**
- * Dashboard-only FinFindr brand emblem. Other app surfaces intentionally
- * retain their existing branding until the wider logo rollout is approved.
- */
 function FinFindrEmblemView() {
   return (
     <Image
-      source={require("../../assets/images/finfindr-dashboard-logo-transparent.png")}
+      source={homeEmblem}
       style={styles.navLogo}
       resizeMode="cover"
     />
