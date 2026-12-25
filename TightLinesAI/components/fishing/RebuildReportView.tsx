@@ -1,3 +1,4 @@
+import { freshwaterTileHighlights } from "../../lib/freshwaterTimingTiles";
 import {
   alertMinutesForDate,
   type FishingWeatherAlert,
@@ -473,6 +474,16 @@ function formatLocalMinute(minute: number): string {
   return `${hour % 12 || 12}:${String(minute % 60).padStart(2, "0")} ${hour < 12 ? "AM" : "PM"}`;
 }
 
+function TimeWindowRow({ highlights }: { highlights: readonly boolean[] }) {
+  return (
+    <View style={styles.timingRow}>
+      {PERIOD_DEFS.map((def, i) => (
+        <TimeWindowTile key={def.label} {...def} isBest={Boolean(highlights[i])} />
+      ))}
+    </View>
+  );
+}
+
 function FreshwaterTiming({
   report,
   alerts,
@@ -517,6 +528,7 @@ function FreshwaterTiming({
   return (
     <View style={styles.timingSection}>
       <SectionMasthead title="WHEN TO GO" meta={`local time - ${shortTz(timezone)}`} />
+      <TimeWindowRow highlights={freshwaterTileHighlights(windows)} />
       <Text style={styles.daypartNote}>
         {windows.length
           ? windows.map((window) => `${formatLocalMinute(window.start)}–${formatLocalMinute(window.end)}`).join(" or ")
@@ -912,20 +924,7 @@ export function RebuildReportView({
                   ? `local time - ${shortTz(report.location.timezone)}`
                   : "local time"}
               />
-              <View style={styles.timingRow}>
-                {PERIOD_DEFS.map((def, i) => {
-                  const slot = timingPeriods[i];
-                  return (
-                    <TimeWindowTile
-                      key={def.label}
-                      label={def.label}
-                      subLabel={def.subLabel}
-                      icon={def.icon}
-                      isBest={Boolean(slot?.highlighted)}
-                    />
-                  );
-                })}
-              </View>
+              <TimeWindowRow highlights={timingPeriods.map((slot) => slot.highlighted)} />
               {report.timing_insight
                 ? (
                   <Text style={styles.daypartNote}>
