@@ -6,7 +6,7 @@
 
 **Created:** 2026-09-29
 
-**Status:** `release_authorized`
+**Status:** `released`
 
 **Current completed pass:** Pass 4 — implementation, QA, and owner acceptance complete
 
@@ -754,3 +754,7 @@ Scored 536 of 536 days with median 73 and p90 86. Controlled cold, favorable, gr
 ### Owner-review digest
 
 Direct public release authorized without a separate owner review. The subscriber report uses `north_umpqua-winter-return-v1`, `north_umpqua-winter-steelhead-activity-v2` and `north_umpqua_winter_steelhead-release-v1`. The coverage and access limits above apply to winter only. Both public client paths must show the same report and no extra Push signal. See the phase record for production results and rollback references.
+
+### Production verification · December 25, 2026
+
+Both legacy and current public catalogs listed this run. Both subscriber snapshot checks returned winter entry, a scored Activity and seasonal presence, with no direct Push score. Function v109 and the production iOS and Android 1.19 update are live. See the [Phase 2 release record](../../../audits/river-run-winter-steelhead-expansion.md#phase-2-production-verification).

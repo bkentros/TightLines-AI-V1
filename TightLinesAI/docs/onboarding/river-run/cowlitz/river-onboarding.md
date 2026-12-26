@@ -3,10 +3,10 @@
 **River ID:** `cowlitz`
 **State/region:** `WA` / `pacific_northwest`
 **Research date:** 2026-08-30
-**Status:** `release_authorized`
+**Status:** `released`
 **Guide:** `docs/river_run_onboarding.md`
 
-## 1. Decision and evidence record
+## 1. Decision and evidence record — historical fall scope
 
 - Foundation accepted for the continuous lower-river corridor from the mouth to Barrier Dam.
 - Supported now: fall Chinook and fall coho. Spring Chinook is a different run and is not merged.
@@ -89,7 +89,7 @@ The Cowlitz Salmon Hatchery adult separator is eligible as a `separator_recovery
 
 ## 8. Spot Finder
 
-Accepted for hidden owner review with all three canonical sections.
+All three sections remain supported. The December access recheck supersedes the original Olequa listing below.
 
 | Public section | Foundation reach | Access | Fishing/access proof | Release treatment |
 | --- | --- | --- | --- | --- |
@@ -257,3 +257,7 @@ Scored 686 of 686 days with median 58 and p90 65. Controlled cold, favorable, gr
 ### Owner-review digest
 
 Direct public release authorized without a separate owner review. The subscriber report uses `cowlitz-winter-return-v1`, `cowlitz-winter-steelhead-activity-v1` and `cowlitz_winter_steelhead-release-v1`. The coverage and access limits above apply to winter only. Both public client paths must show the same report and no extra Push signal. See the phase record for production results and rollback references.
+
+### Production verification · December 25, 2026
+
+Both legacy and current public catalogs listed this run. Both subscriber snapshot checks returned winter entry, a scored Activity and seasonal presence, with no direct Push score. Function v109 and the production iOS and Android 1.19 update are live. See the [Phase 2 release record](../../../audits/river-run-winter-steelhead-expansion.md#phase-2-production-verification).

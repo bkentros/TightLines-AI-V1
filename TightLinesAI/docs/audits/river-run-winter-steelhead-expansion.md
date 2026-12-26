@@ -1,6 +1,6 @@
 # River Run winter steelhead review · December 25, 2026
 
-The five Phase 1 winter reports are public. Phase 2 covers four supported Pacific Northwest corridors. Green and Puyallup remain excluded from winter scoring under the current reach boundaries. All nine supported dossiers include stage and daylight-block tables.
+The five Phase 1 winter reports are public. Phase 2 added four public winter reports in the Pacific Northwest. Green and Puyallup remain excluded from winter scoring under the current reach boundaries. All nine supported dossiers include stage and daylight-block tables.
 
 ## How to onboard a river
 
@@ -51,6 +51,8 @@ Version 1.19 iOS build 46 and Android build 28 use the production update channel
 
 ## Production verification
 
+### Phase 1
+
 - December 25, 2026 Eastern. Release revision `257c3c47` reached the production channel for iOS and Android 1.19 in group `582b50b1-7f9f-4f30-b339-8506620ce051`. App delivery was checked through EAS and live HTTP responses. No physical device test was performed.
 - Both capability sets retained all 86 earlier listings and added exactly five. The 91 seasonal listings can include a river in multiple states. The 108 configured public runs include other seasons. Authenticated reads verified the four previews and Trail Creek scoring. Oswego's flow and height were available without a current temperature.
 - Historical QA covered 1,991 Phase 1 river-days, 500 sampled dates, 42 access entries, 38,690 UI cases and 59 visual checks. Linked migrations matched through `20261209180000`. Static configuration required no database change.
@@ -58,3 +60,14 @@ Version 1.19 iOS build 46 and Android build 28 use the production update channel
 - Final function v108, revision `cad6654a`, remained active with JWT verification enabled. Refresh 4957 completed 84 of 84 targets in 11.468 seconds. Both public catalog comparisons and all ten Phase 1 snapshot checks passed again. The final automated engine and route suite passed 651 tests.
 - The 27-river audit and targeted rechecks passed 26 rivers, including all five here. USGS reported null discharge with ICE qualifiers for Bois Brule and Manitowoc. The parser now preserves missing values and the live cache rejects those spurious ice zeros. Both rivers passed on recheck. Pere Marquette had a current temperature but lacked a seasonal comparison before and after release. Retain the five-year evidence threshold and recheck the historical feed separately.
 - If a regression requires rollback, the prior 1.19 update group was `714068f4-70df-48ab-9678-48a04c9cfa40`. The pre-release function source is at `f60a62bc`. Reverify catalog and refresh outcomes after any rollback.
+
+## Phase 2 production verification
+
+On December 25, 2026 Eastern, commit `b0f02053` released Cowlitz, Clackamas, Umpqua mainstem and North Umpqua. Green and Puyallup have no supported winter corridor in this release. The earlier Bois Brule exclusion remains. This brings winter steelhead coverage to 24 of 27 public rivers.
+
+- Both public client paths returned 95 seasonal listings, preserving all 91 earlier listings and adding exactly four. All eight subscriber checks returned scores and the expected winter report. Normal subscription and trial rules still apply.
+- Function v109 ran engine 1.23.0 with JWT verification. Protected request 4958 refreshed 88 active targets in 24.233 seconds with no failures. Migration history matched through `20261209180000`. No database, secret or schedule changes were needed.
+- All 108 prior run profiles matched the previous revision apart from Phase 1 audit notes. The full configured catalog has 112 runs. The historical replay covered 2,434 days and 400 sampled dates. Tests passed for 652 engine and API cases, 39,055 UI cases, 59 visual states, TypeScript and review fixtures.
+- Access QA verified 23 live sources for 50 listed locations across these four rivers. Winter uses 39 locations. The Olequa Crossing source returned HTTP 404 so the mobile update removes this pin from all Cowlitz reports. This is an evidence decision, not a finding of closure.
+- Live condition checks passed on 26 of 27 rivers. The pre-existing Pere Marquette seasonal temperature comparison was still unavailable. Current temperature remained available.
+- Production group `93c62025-377b-4975-afb4-2cda1fa2e3d1` verified for both mobile platforms on runtime 1.19. No physical device test was conducted. For rollback reference, the preceding mobile group is `582b50b1-7f9f-4f30-b339-8506620ce051` and the prior function source is at `7cf9ba3b`. Repeat public catalog, subscriber and refresh checks after any rollback.
