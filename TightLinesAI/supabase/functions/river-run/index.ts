@@ -1,3 +1,4 @@
+import { refreshBatches } from "./refreshBatches.ts";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import {
   WINTER_PUBLIC_RUNS,
@@ -1446,7 +1447,9 @@ async function handleInternalRefresh(
       state.rivers.flatMap((river) => river.runs.map((run) => run.runId))
     ),
   );
+  const batch = new URL(req.url).searchParams.getAll("refreshRiver");
   const targets = deps.runs.flatMap((run) => {
+    if (batch.length && !batch.includes(run.riverId)) return [];
     if (!visibleRunIds.has(run.runId)) return [];
     const river = deps.rivers.find((item) => item.riverId === run.riverId);
     return river && isRunSeasonallyActive(
@@ -1456,6 +1459,32 @@ async function handleInternalRefresh(
       ? [{ river, run }]
       : [];
   });
+  if (!batch.length && new Set(targets.map(t => t.river.riverId)).size > 3) {
+    // Use only the project URL and anonymous gateway key from the runtime.
+    // Never forward the internal credential to a request-supplied host.
+    const root = Deno.env.get("SUPABASE_URL");
+    const key = Deno.env.get("SUPABASE_ANON_KEY");
+    if (root && key) {
+      const result = await refreshBatches(targets, async (ids) => {
+        const url = new URL("/functions/v1/river-run/internal/refresh", root);
+        for (const id of ids) url.searchParams.append("refreshRiver", id);
+        return await fetch(url, {
+          method: "POST",
+          redirect: "error",
+          headers: {
+            apikey: key,
+            Authorization: `Bearer ${key}`,
+            [INTERNAL_KEY_HEADER]: configuredSecret,
+          },
+          signal: AbortSignal.timeout(45000),
+        });
+      });
+      return jsonResponse(
+        { refreshedAt: now.toISOString(), ...result },
+        result.failedCount ? 503 : 200,
+      );
+    }
+  }
   const results: Array<Record<string, unknown>> = [];
   let failed = 0;
 

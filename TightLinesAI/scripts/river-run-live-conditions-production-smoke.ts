@@ -156,9 +156,19 @@ for (const target of targets) {
         }; expected ${expectedEngineVersion}.`,
       );
     }
+    // Bear Creek retries an unavailable flow on each request. The engine
+    // deliberately does not persist a slot with all sensor values missing.
+    const retriesMissingFlow = target.riverId === "bear_creek_manistee" &&
+      [firstConditions, secondConditions].every((conditions) =>
+        stringField(conditions, "status") === "unavailable" &&
+        arrayField(conditions, "metrics").length === 1 &&
+        arrayField(conditions, "metrics").map(asObject).every((metric) =>
+          metric.metric === "flow_cfs" && metric.value === null
+        )
+      );
     if (
-      stringField(firstConditions, "refreshedAt") !==
-        stringField(secondConditions, "refreshedAt") ||
+      (!retriesMissingFlow && stringField(firstConditions, "refreshedAt") !==
+          stringField(secondConditions, "refreshedAt")) ||
       stringField(firstConditions, "refreshSlot") !==
         stringField(secondConditions, "refreshSlot")
     ) {
@@ -166,7 +176,7 @@ for (const target of targets) {
         `${target.riverId} did not replay its river-level cache.`,
       );
     }
-    cacheReplayVerified = true;
+    cacheReplayVerified = !retriesMissingFlow;
   } else {
     firstConditions = latestStoredConditions(
       initialCurrentLiveRows,
