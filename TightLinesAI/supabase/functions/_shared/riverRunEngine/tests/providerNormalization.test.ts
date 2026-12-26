@@ -615,3 +615,24 @@ Deno.test("Forecast data does not affect scoring inputs", () => {
   assertEquals(withForecast.forecastDaily?.length, 1);
   assertEquals(withForecast.rainSignal, base.rainSignal);
 });
+
+Deno.test("USGS ice gaps and blank values stay missing while measured zero survives", () => {
+  for (const value of [null, "", "  ", false, 0, "0"]) {
+    const observations = parseUsgsInstantaneousValues({
+      features: [{
+        properties: {
+          monitoring_location_id: "USGS-04025500",
+          parameter_code: "00060",
+          time: "2026-12-26T01:00:00Z",
+          unit_of_measure: "ft^3/s",
+          qualifier: value === null ? ["ICE"] : [],
+          value,
+        },
+      }],
+    }, "04025500");
+    assertEquals(
+      observations.map((row) => row.flow_cfs),
+      value === 0 || value === "0" ? [0] : [],
+    );
+  }
+});

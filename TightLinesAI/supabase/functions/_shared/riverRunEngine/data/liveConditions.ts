@@ -29,6 +29,7 @@ import {
 import {
   computeGaugeFreshness,
   fetchUsgsInstantaneousValues,
+  hasIceAffectedQualifier,
   metricValue,
   type NormalizedGaugeObservation,
   parseUsgsInstantaneousValues,
@@ -85,6 +86,7 @@ export async function readOrBuildRiverLiveConditions(input: {
   });
   if (
     !cached.error && cached.data &&
+    !cached.data.metrics.some(isIceZero) &&
     !isRetryableUnavailableConditions(cached.data)
   ) return cached.data;
   if (cached.error) {
@@ -131,6 +133,13 @@ export async function readOrBuildRiverLiveConditions(input: {
   return stored.data ?? resolved;
 }
 
+// Earlier cache rows converted USGS ice-related nulls into zero discharge.
+// Refetch these slots and never recover the same artifact from recent history.
+function isIceZero(metric: RiverLiveConditionMetric): boolean {
+  return metric.metric === "flow_cfs" && metric.value === 0 &&
+    hasIceAffectedQualifier(metric.qualifier);
+}
+
 function isRetryableUnavailableConditions(
   conditions: RiverLiveConditions,
 ): boolean {
@@ -159,6 +168,7 @@ export function mergeRecentLiveConditionFallbacks(input: {
         const candidate = conditions.metrics.find((recentMetric) =>
           recentMetric.metric === metric.metric &&
           recentMetric.value != null &&
+          !isIceZero(recentMetric) &&
           typeof recentMetric.observedAt === "string"
         );
         if (!candidate?.observedAt) continue;

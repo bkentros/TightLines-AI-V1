@@ -255,6 +255,16 @@ Deno.test("transient provider gaps reuse only recent measurements with recalcula
     recovered.metrics.every((metric) => metric.freshness === "delayed"),
   );
 
+  const iced = structuredClone(recent);
+  Object.assign(iced.metrics[0], { value: 0, qualifier: "ICE" });
+  const partial = mergeRecentLiveConditionFallbacks({
+    current,
+    recent: [iced],
+    river: NORTH_UMPQUA_RIVER_PROFILE,
+    refreshAtUtc: current.refreshedAt,
+  });
+  assertEquals(partial.metrics.map((m) => m.value), [null, 1.79, 60.98]);
+
   const expired = mergeRecentLiveConditionFallbacks({
     current: {
       ...current,
