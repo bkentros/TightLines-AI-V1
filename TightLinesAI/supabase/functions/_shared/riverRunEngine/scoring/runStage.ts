@@ -85,7 +85,7 @@ export function resolveRunStage(
       label,
       headline: "Winter Steelhead · " + label,
       detail:
-        "The seasonal calendar tracks returning adults. It cannot confirm a fresh push, fish counts or open water.",
+        "This calendar follows returning adult winter steelhead. It cannot confirm new arrivals, fish counts or open water.",
       tip:
         "Check the current reach rules and access restrictions before planning a trip.",
       reasonCodes: [stageReasonCode(stage)],
@@ -146,7 +146,7 @@ export function resolveRunStage(
         label: "Not active yet",
         headline: `${riverName} ${winterName} has not started.`,
         detail:
-          "The fall pathway remains authoritative until its final date. Winter holding will activate at the exact handoff without overlapping scores.",
+          `Use the fall Steelhead report for current conditions. Winter holding scores begin on ${window.startDate}.`,
         tip: `Check back on ${window.startDate}.`,
         reason: "stage_pre_run" as const,
       }

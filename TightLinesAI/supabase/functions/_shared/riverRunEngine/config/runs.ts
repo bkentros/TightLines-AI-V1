@@ -1,3 +1,4 @@
+import { WINTER_PHASE_ONE, WINTER_PUBLIC_RUNS } from "./winterExpansion.ts";
 import type {
   AuditedObservedRiverRunProfile,
   AuditedRiverRunProfile,
@@ -2622,4 +2623,9 @@ export const RIVER_RUN_RUN_PROFILES: AuditedRiverRunProfile[] = [
   ...MIDWEST_DRAFT_RUNS,
   ...FALL_2026_DRAFT_RUNS,
   ...UMPQUA_RUNS,
-].map(withSeasonalZonePlan);
+  ...WINTER_PUBLIC_RUNS,
+].map((run) =>
+  WINTER_PHASE_ONE.find((d) => d.river.riverId === run.riverId)?.runs.find(
+    (r) => r.runId === run.runId,
+  ) ?? run
+).map(withSeasonalZonePlan);

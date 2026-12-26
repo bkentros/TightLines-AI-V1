@@ -28,7 +28,7 @@ Deno.test("all public primitive copy excludes retired primitives", () => {
   );
 
   assertEquals(RIVER_RUN_CONFIGURATION_DOCUMENTS.length, 27);
-  assertEquals(runs.length, 103);
+  assertEquals(runs.length, 108);
   assertEquals(
     new Set(runs.map((run) => run.species)),
     new Set([

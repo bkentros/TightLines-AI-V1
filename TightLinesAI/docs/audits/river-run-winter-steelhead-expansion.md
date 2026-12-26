@@ -1,13 +1,13 @@
 # River Run winter steelhead review · December 25, 2026
 
-Nine hidden candidates across two phases. The local owner-review catalog requires an authenticated admin and the winter-steelhead-review-v1 client capability. Public release lists are unchanged. Nothing was deployed. The two Puget Sound rivers remain research_incomplete. The nine implemented candidates remain at research_incomplete pending reconciliation of the provisional strength and timing estimates, access and in-season rules. Automated behavior checks alone do not establish biological accuracy or owner acceptance.
+The five Phase 1 winter reports are authorized for direct public release. Four Pacific Northwest profiles remain private and Green and Puyallup remain on research hold. The five public dossiers contain the final stage and block tables. No phase 2 report is authorized for release.
 
 ## How to onboard a river
 
 1. Establish adult winter returns separately from stocking, juvenile observations, summer fish and other species. Confirm each legal reach, barrier, access site and seasonal exception. Record a hold when biological evidence exceeds the available fishing corridor.
 2. Decide whether winter describes fish already inside the river or a distinct return. For retained fish, interpolate the last active fall day, carry its exact fraction and ceiling across midnight and check for overlap. For fresh arrivals, define the entry, building, peak and decline independently. Do not reuse Chinook or Coho abundance, terminal mortality, timing or Push thresholds.
 3. Resolve source IDs against the actual reach. Measured water uses temperature, trend, light and hydraulics at 45/20/20/15 percent. A flow and air proxy uses air pattern, flow and light at 50/25/25. Weather alone uses air and light at 60/40. Proxy confidence stays Limited. The score ceilings are 69 for flow plus air and 64 today or 62 tomorrow for weather alone. Rain earns no direct credit.
-4. Verify the preferred starts and alternatives for holding fish. For migration, show only approach direction at the beginning and use the audited inland sections as the return builds. Exclude off-corridor gauges, restricted access and unsupported movement claims. These candidates do not activate live Push or comparative Migration Timing.
+4. Verify the preferred starts and alternatives for holding fish. For migration, show only approach direction at the beginning and use the audited inland sections as the return builds. Exclude off-corridor gauges, restricted access and unsupported movement claims. No direct Push or comparative Migration Timing is scored. On compatible clients the existing Oak Orchard and Lower Genesee NOAA models show a separate fresh flow rise during winter holding.
 5. Test normal and leap years, stage copy, source outages, Spot Finder, public isolation, cold versus favorable conditions and warming versus large swings. Replay five seasons using hourly Open-Meteo weather and available daily USGS data. Review 100 distinct dates per river. Reconcile any model changes with the underlying biological evidence before publishing.
 
 ## Phase 1 · New York and Indiana
@@ -43,8 +43,8 @@ The 2021–22 through 2025–26 seasons produced 4,425 scored river-days. Oswego
 
 The initial measured-water formula produced a median of 77 on very high flows in both Oregon rivers. The revised candidate scales the response using each gauge's upper ideal, high-fishable and blowout thresholds. Very-high-flow medians fell to 39 on Clackamas and 43 on North Umpqua. The overall medians remain higher than on proxy rivers. Confirm the hydraulic boundaries and frequency of top ratings with local evidence. The five entry calendars share a provisional normalized shape with independent dates. Exact peaks and numerical ceilings require review against adult passage or creel records.
 
-## Before public release
+## Phase 1 delivery
 
-- Reconcile the private Oswego and Clackamas fall Push temperature metadata with the existing shared biology definitions. Public settings are unchanged. Integrate New York's paired fall profiles and verify Push Watch through the last fall day at promotion.
-- Confirm seasonal access, emergency orders, current provider reads and the rendered app experience with an authenticated owner build. The local review endpoint includes the candidates for capable admins. Installed builds have not been updated.
-- Keep the review gate closed until owner acceptance and separate release authorization. Recheck public catalogs and snapshots after deployment.
+Use the existing public subscription and trial rules. The New York winter listings open as previews on December 21. They show the handoff date and no winter scores before activation. Trail Creek models migration through March. The existing fall thresholds on Oswego remain hydraulic only. The temperature metadata matches the shared biology records. Phase 2 stays outside the public list.
+
+Version 1.19 iOS build 46 and Android build 28 use the production update channel. The server delivers the existing winter report contract and optional entry and weather-source flags. The client update distinguishes migration from holding, labels weather-only starts and filters winter access. Older installs can retain their bundled winter heading and access list. Preserve version 105 behavior from Git f60a62bc and mobile group 714068f4-70df-48ab-9678-48a04c9cfa40 as the rollback references. The linked migration histories agree and the static catalog needs no database change.

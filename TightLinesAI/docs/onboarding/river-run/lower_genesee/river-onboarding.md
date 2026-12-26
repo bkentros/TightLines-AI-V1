@@ -6,7 +6,7 @@
 
 **Research date:** 2026-08-31
 
-**Status:** `released`
+**Status:** `release_authorized`
 
 **Guide:** `docs/river_run_onboarding.md`
 
@@ -223,3 +223,42 @@ released runs.
 | 2026-09-01 | V1 hid early direction before the narrower staging date | V2 shows the sourced approach throughout Before Migration and Beginning as broad fishing direction, never as verified access |
 | 2026-09-01 | Building could retain Charlotte/Port/harbor geography | V3 universally removes every Beginning reach from all Building phases and shifts Lower Genesee recommendations into gorge/falls river water |
 | 2026-09-01 | Owner accepted New York and authorized public/store release | Rechecked current 2026 NYSDEC regulations, promoted exact public registries and runtime allowlist, deployed function v36, and verified all 11 NY snapshots while Washington remained hidden |
+
+
+## Phase 1 winter release · 2026-12-25
+
+This entry supersedes the historical fall-only scope above. The owner directly authorized public release without an owner-review step. Configuration lives in `config/winterExpansion.ts` under the shared River Run engine. The public run ID is `lower_genesee_winter_steelhead` and the annual score window is Dec 29 – Feb 28.
+
+Carry 91.25% of the existing 7/10 concentrated ceiling. Rochester weather supplies Activity. Ford Street above the falls cannot describe gorge conditions. Start in the gorge below Lower Falls. Check the Route 104 to Lower Falls restrictions and posted access. Each active phase retains the existing steelhead corridor. Fall remains the only scored report from the December 21 preview through the final fall day. The handoff occurs at local midnight.
+
+Checked [DEC steelhead fisheries](https://extapps.dec.ny.gov/docs/fish_marine_pdf/glfishing.pdf) and [tributary restrictions](https://dec.ny.gov/things-to-do/freshwater-fishing/regulations/great-lakes-tributaries). The calendar and strength are model estimates. Agency records support seasonal occurrence. Neither the dates nor the score grant access or establish a catch probability.
+
+### Activity tuning and fixed replay
+
+Air pattern 60%, light 40%. Maximum 64 today and 62 tomorrow. Confidence is Limited. Air cannot establish water temperature. No direct Push or comparative Migration Timing is scored. NOAA-capable clients show a modeled fresh flow rise separately from Activity. It says nothing about new fish.
+
+| Stage | Block | Usable days | Samples | Min | p10 | Mean | Median | p90 | Max |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| beginning | early | 50 | 50 | 15 | 18 | 37.56 | 38 | 57 | 62 |
+| beginning | middle | 50 | 50 | 13 | 18 | 36.92 | 35 | 56 | 62 |
+| beginning | late | 50 | 50 | 12 | 18 | 37.14 | 39 | 56 | 62 |
+| building | early | 190 | 190 | 10 | 14 | 27.67 | 22 | 51 | 59 |
+| building | middle | 190 | 190 | 8 | 14 | 27.14 | 21 | 51 | 59 |
+| building | late | 190 | 190 | 10 | 14 | 27.48 | 21 | 52 | 59 |
+| peak | early | 50 | 50 | 12 | 15 | 28.24 | 24 | 51 | 57 |
+| peak | middle | 50 | 50 | 13 | 14 | 27.92 | 24 | 49 | 57 |
+| peak | late | 50 | 50 | 11 | 14 | 27.86 | 23 | 50 | 55 |
+| tapering | early | 10 | 10 | 15 | 15 | 27 | 20 | 46 | 55 |
+| tapering | middle | 10 | 10 | 15 | 15 | 27.4 | 20 | 50 | 55 |
+| tapering | late | 10 | 10 | 15 | 15 | 27.7 | 20 | 51 | 52 |
+| ending | early | 10 | 10 | 17 | 17 | 30 | 25 | 45 | 58 |
+| ending | middle | 10 | 10 | 18 | 18 | 30.3 | 28 | 47 | 57 |
+| ending | late | 10 | 10 | 18 | 18 | 30.6 | 26 | 47 | 58 |
+
+| Iteration | Fields changed | Evidence and decision |
+|---|---|---|
+| Winter v1 | Calendar, source isolation, daylight response, corridor | 310 of 310 winter days scored. Five-season median 23. Retain the capped response after testing cold, mild, warming and abrupt swings. All replay invariants passed. |
+
+[Full replay](../../../audits/river-run-lower-genesee-winter-steelhead-activity-replay.json) · [100 sampled dates](../../../audits/river-run-lower-genesee-winter-steelhead-review-100.csv) · [Phase record](../../../audits/river-run-winter-steelhead-expansion.md)
+
+Recheck on a regulation change, changed access or barrier operation, loss of the scoped source, new adult-return data or altered client seasonal rendering. No schema or cron change.

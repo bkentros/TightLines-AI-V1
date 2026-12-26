@@ -1,10 +1,17 @@
-// Review-only configurations. Keep out of the public catalog until accepted.
+// Phase 1 is public. The Pacific Northwest remains isolated in the review registry.
 import type {
   AuditedRiverRunProfile,
   RiverRunConfigurationDocument,
   SpeciesBiologyProfile,
 } from "../types.ts";
-import { RIVER_RUN_CONFIGURATION_DOCUMENTS } from "./catalog.ts";
+import { withSeasonalZonePlans } from "./seasonalZonePlans.ts";
+import {
+  FALL_2026_DRAFT_CONFIGURATION_DOCUMENTS,
+  MIDWEST_DRAFT_CONFIGURATION_DOCUMENTS,
+  NEW_YORK_CONFIGURATION_DOCUMENTS,
+  UMPQUA_CONFIGURATION_DOCUMENTS,
+  WASHINGTON_DRAFT_CONFIGURATION_DOCUMENTS,
+} from "./onboarding/index.ts";
 import { getMovementEngineDefinition } from "./movementEngines.ts";
 import { GREAT_LAKES_STEELHEAD_WINTER_HOLDING_BIOLOGY_PROFILE as holding } from "./speciesBiology.ts";
 import {
@@ -48,7 +55,7 @@ const ny = [
   ],
 ] as const;
 
-// Dates and ceilings are review hypotheses. The agency sources establish
+// Dates and ceilings are modeling estimates. The agency sources establish
 // seasonality, not numerical strength, catch rates or exact peak dates.
 const entries = [
   {
@@ -62,7 +69,7 @@ const entries = [
     scope:
       "Springland discharge and local air cover the barrier corridor only. Temperature history is limited. Summer Skamania returns are separate.",
     basis:
-      "Indiana DNR places initial winter returns in mid to late October and most returns in February and March. Stop at the barrier for this review.",
+      "Indiana DNR places initial winter returns in mid to late October and most returns in February and March. Coverage stops at Springland. A sectional 6/10 reflects recurring stocked adult returns and limited public frontage without a complete adult count.",
   },
   {
     id: "cowlitz",
@@ -130,19 +137,26 @@ export const WINTER_RESEARCH_HOLDS = {
 };
 
 function base(id: string) {
-  const d = RIVER_RUN_CONFIGURATION_DOCUMENTS.find((d) =>
-    d.river.riverId === id
-  );
+  const d = [
+    ...NEW_YORK_CONFIGURATION_DOCUMENTS,
+    ...MIDWEST_DRAFT_CONFIGURATION_DOCUMENTS,
+    ...FALL_2026_DRAFT_CONFIGURATION_DOCUMENTS,
+    ...WASHINGTON_DRAFT_CONFIGURATION_DOCUMENTS,
+    ...UMPQUA_CONFIGURATION_DOCUMENTS,
+  ].find((d) => d.river.riverId === id);
   if (!d) throw new Error("Unknown river " + id);
-  return d;
+  return { ...d, runs: withSeasonalZonePlans(d.runs) };
 }
-function review(
+function winterDocument(
   d: RiverRunConfigurationDocument,
   run: AuditedRiverRunProfile,
   biology: SpeciesBiologyProfile,
 ): RiverRunConfigurationDocument {
-  // Two older documents used generic Push ranges. Reconcile only the
-  // private review copy with each run's existing shared biology.
+  const release = run.riverId === "trail_creek" ||
+    ny.some(([id]) => id === run.riverId);
+  // Oswego has disabled temperature triggers. Align its unused ranges with
+  // shared biology without changing hydraulic thresholds or enabling them.
+  // Clackamas is only reconciled in the private document.
   const runs = d.runs.map((r) => {
     if (!r.push || !["oswego", "clackamas"].includes(r.riverId)) return r;
     const profile = d.biologyProfiles.find((b) =>
@@ -150,7 +164,7 @@ function review(
     )!;
     return {
       ...r,
-      publicAudit: gate(r.runId),
+      publicAudit: release ? r.publicAudit : gate(r.runId),
       push: {
         ...r.push,
         temperature: {
@@ -162,11 +176,25 @@ function review(
   });
   return {
     ...d,
-    configVersion: "2026-12-25-" + run.riverId + "-winter-review-v1",
+    configVersion: "2026-12-25-" + run.riverId +
+      (release ? "-winter-v1" : "-winter-review-v1"),
     movementEngineVersion: d.movementEngineVersion + "+" +
       getMovementEngineDefinition(run.movementEngineId).version,
     biologyProfiles: [...d.biologyProfiles, biology],
-    runs: [...runs, run],
+    runs: [
+      ...runs,
+      release
+        ? {
+          ...run,
+          publicAudit: {
+            isEnabled: true,
+            auditVersion: run.runId + "-release-v1",
+            notes:
+              "Phase 1 winter steelhead. Five seasons replayed, source and reach boundaries verified. Conditional activity only.",
+          },
+        }
+        : run,
+    ],
   };
 }
 function gate(id: string) {
@@ -220,14 +248,17 @@ function retained([id, preferred, scopeCopy]: typeof ny[number]) {
     sourceNotes,
     auditPhase: "pass1",
   });
-  winter.publicAudit = gate(id);
+  winter.runWindow.preRunStart = "12-21";
   winter.researchNotes =
-    "New York winter holding candidate. Preserve the actual last active fall fraction. Retain the existing late tail as a conservative plateau pending review.";
+    "New York winter holding. The last active fall fraction connects to the existing late tail and levels out through February 28.";
   const anchors = fall.historicalPresence.anchors;
   const offset = daysBetween(window.startDate, window.endDate);
   const handoff: AuditedRiverRunProfile = {
     ...fall,
-    publicAudit: gate(fall.runId),
+    publicAudit: {
+      ...fall.publicAudit,
+      auditVersion: fall.runId + "-winter-handoff-v1",
+    },
     handoff: {
       type: "winter_holding",
       start: activation,
@@ -242,7 +273,7 @@ function retained([id, preferred, scopeCopy]: typeof ny[number]) {
       }],
     },
   };
-  return review(
+  return winterDocument(
     { ...d, runs: d.runs.map((r) => r === fall ? handoff : r) },
     winter,
     holding,
@@ -342,7 +373,7 @@ function returning(e: typeof entries[number]) {
       distributionScope: "sectional",
       curveVersion: e.id + "-winter-return-v1",
       evidenceNotes: e.basis +
-        " Provisional relative seasonal shape. No adult census.",
+        " Relative seasonal estimate. No adult census.",
       sourceNotes: e.source,
       anchors: [
         w.startDate,
@@ -365,9 +396,10 @@ function returning(e: typeof entries[number]) {
     sourceNotes: e.source,
     publicAudit: gate(e.id),
   };
-  return review(d, run, biology);
+  return winterDocument(d, run, biology);
 }
 export const WINTER_PHASE_ONE = [...ny.map(retained), returning(entries[0])];
 export const WINTER_PHASE_TWO = entries.slice(1).map(returning);
-export const WINTER_REVIEW_RUNS = [...WINTER_PHASE_ONE, ...WINTER_PHASE_TWO]
+export const WINTER_PUBLIC_RUNS = WINTER_PHASE_ONE.map((d) => d.runs.at(-1)!);
+export const WINTER_REVIEW_RUNS = WINTER_PHASE_TWO
   .map((d) => d.runs.at(-1)!);

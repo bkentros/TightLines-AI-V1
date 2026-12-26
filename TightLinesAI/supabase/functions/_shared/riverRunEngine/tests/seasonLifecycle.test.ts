@@ -103,7 +103,11 @@ Deno.test("all configured runs distinguish the upcoming cycle from the completed
 
       assertEquals(
         upcoming.daily.runStage.label,
-        run.runType === "holding" ? "Not active yet" : "Before migration",
+        run.runType === "winter_run"
+          ? "Before winter entry"
+          : run.runType === "holding"
+          ? "Not active yet"
+          : "Before migration",
         `${run.runId} upcoming Stage`,
       );
       assertEquals(
@@ -115,7 +119,11 @@ Deno.test("all configured runs distinguish the upcoming cycle from the completed
       );
       assertEquals(
         upcoming.daily.fishInRiver.label,
-        run.runType === "holding" ? "Not active yet" : "Not expected yet",
+        run.runType === "winter_run"
+          ? "Outside winter return"
+          : run.runType === "holding"
+          ? "Not active yet"
+          : "Not expected yet",
         `${run.runId} upcoming Presence`,
       );
       assertEquals(
@@ -148,7 +156,9 @@ Deno.test("all configured runs distinguish the upcoming cycle from the completed
         completed.daily.runStage.label === "Fall run complete" ||
           completed.daily.runStage.label === "Fall entry complete" ||
           completed.daily.runStage.label === "Fall migration complete" ||
-          completed.daily.runStage.label === "Winter holding complete",
+          completed.daily.runStage.label === "Winter holding complete" ||
+          (run.runType === "winter_run" &&
+            completed.daily.runStage.label === "Winter return complete"),
         `${run.runId} post-run Stage must remain complete immediately after its terminal window`,
       );
     }

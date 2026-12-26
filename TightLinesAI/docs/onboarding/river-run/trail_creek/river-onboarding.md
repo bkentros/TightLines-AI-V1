@@ -3,10 +3,10 @@
 **River ID:** `trail_creek`
 **State:** `IN`
 **Created/research cutoff:** 2026-09-01
-**Status:** `owner_review_ready`
-**Target gate:** `owner_review_ready`
+**Status:** `release_authorized`
+**Target gate:** `released`
 **Guide:** `docs/river_run_onboarding.md`
-**Public state:** hidden draft; `publicAudit.isEnabled=false`; deployed behind the protected admin-review gate; no public release or enablement authorized.
+**Public state:** Existing fall catalog live. The winter release record below supersedes earlier review notes.
 
 ## 1. Decisions and evidence ledger
 
@@ -169,7 +169,7 @@ Gauge Read offers Springland flow/height/temp; Fish Counts and historical-only t
 | Seasonal Zone/Spot Finder | 10/10 reconciled |
 | Remaining aggregate QA | command results recorded in final handoff |
 | Rendered owner acceptance | not granted; this is the review packet |
-| Public registry/deployment | hidden draft registry retained; protected admin-review function deployed; public release not authorized |
+| Public registry/deployment | Historical review milestone. Superseded by the public fall registry and winter release record below. |
 | Migration | existing migrations are in exact local/remote parity; no new schema migration required |
 | Commit/remote parity | completed in the final reconciliation pass on `develop/cross-platform-next` |
 
@@ -181,3 +181,42 @@ Gauge Read offers Springland flow/height/temp; Fish Counts and historical-only t
 | First weather request for the initial owner snapshot returned no hourly rows | added one bounded retry before failing the refresh slot closed | a single transient provider response must not strand a new review snapshot |
 | Weather-only correction discarded seven accepted flow seasons | replaced it with measured-flow v2 and retained weather only for block light/precipitation | an observed Activity contract may use weather plus one replayable measured river input |
 | “Fall steelhead” would combine two named Indiana life histories | rejected merged candidate | split strain/season before calibration |
+
+
+## Phase 1 winter release · 2026-12-25
+
+This entry supersedes the historical fall-only scope above. The owner directly authorized public release without an owner-review step. Configuration lives in `config/winterExpansion.ts` under the shared River Run engine. The public run ID is `trail_creek_winter_steelhead` and the annual score window is Oct 20 – Mar 31.
+
+DNR describes entry in mid to late October and most returns in February and March. Use October 20 for first entry, November 30 for the transition to building, February 1 through March 15 for the main return and March 31 for the end. February 25 is an interpolation anchor. Use a sectional 6/10 because adult returns recur but public frontage and passage are constrained and no complete adult series supports a higher rating. Summer Skamania are separate. Springland (04095300) flow and local air describe the middle corridor. The winter view omits the upper corridor, Forks and US 35. Confirm signed restrictions at the sea lamprey barrier and do not infer fish passage. Lower mouth direction during entry, middle corridor during building, lower and middle at peak and middle during decline.
+
+Checked [Indiana DNR winter returns](https://www.in.gov/dnr/fish-and-wildlife/fishing/lake-michigan-fishing/) and [Indiana closures](https://www.law.cornell.edu/regulations/indiana/312-IAC-9-6-6). The calendar and strength are model estimates. Agency records support seasonal occurrence. Neither the dates nor the score grant access or establish a catch probability.
+
+### Activity tuning and fixed replay
+
+Air pattern 50%, discharge 25%, light 25%. Maximum 69. Confidence is Limited. Air cannot establish water temperature. No direct Push or comparative Migration Timing is scored.
+
+| Stage | Block | Usable days | Samples | Min | p10 | Mean | Median | p90 | Max |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| beginning | early | 210 | 210 | 7 | 23 | 43.69 | 52 | 60 | 67 |
+| beginning | middle | 210 | 210 | 7 | 22 | 42.9 | 51 | 59 | 67 |
+| beginning | late | 210 | 210 | 7 | 23 | 43.49 | 51 | 60 | 67 |
+| building | early | 310 | 310 | 7 | 13 | 32.49 | 25 | 58 | 66 |
+| building | middle | 310 | 310 | 7 | 13 | 32.13 | 25 | 58 | 66 |
+| building | late | 310 | 310 | 7 | 13 | 32.31 | 25 | 58 | 66 |
+| peak | early | 216 | 216 | 7 | 7 | 23.88 | 22 | 48 | 60 |
+| peak | middle | 216 | 216 | 5 | 7 | 23.53 | 21 | 48 | 59 |
+| peak | late | 216 | 216 | 7 | 7 | 23.85 | 22 | 48 | 59 |
+| tapering | early | 45 | 45 | 7 | 7 | 23.53 | 22 | 50 | 57 |
+| tapering | middle | 45 | 45 | 7 | 7 | 23.22 | 21 | 49 | 57 |
+| tapering | late | 45 | 45 | 7 | 7 | 23.22 | 22 | 46 | 57 |
+| ending | early | 35 | 35 | 7 | 7 | 22.43 | 20 | 30 | 56 |
+| ending | middle | 35 | 35 | 7 | 7 | 22.11 | 20 | 31 | 57 |
+| ending | late | 35 | 35 | 7 | 7 | 22.09 | 20 | 31 | 56 |
+
+| Iteration | Fields changed | Evidence and decision |
+|---|---|---|
+| Winter v1 | Calendar, source isolation, daylight response, corridor | 816 of 816 winter days scored. Five-season median 26. Retain the capped response after testing cold, mild, warming and abrupt swings. All replay invariants passed. |
+
+[Full replay](../../../audits/river-run-trail-creek-winter-steelhead-activity-replay.json) · [100 sampled dates](../../../audits/river-run-trail-creek-winter-steelhead-review-100.csv) · [Phase record](../../../audits/river-run-winter-steelhead-expansion.md)
+
+Recheck on a regulation change, changed access or barrier operation, loss of the scoped source, new adult-return data or altered client seasonal rendering. No schema or cron change.

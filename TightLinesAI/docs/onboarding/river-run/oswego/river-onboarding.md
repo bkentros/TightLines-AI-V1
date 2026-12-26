@@ -3,9 +3,9 @@
 **River ID:** `oswego`
 **State:** `NY`
 **Research cutoff:** 2026-09-02
-**Status:** `owner_review_ready`
-**Target/stopping gate:** `owner_review_ready`
-**Public state:** disabled; owner acceptance and public enablement have not been authorized.
+**Status:** `release_authorized`
+**Target gate:** `released`
+**Public state:** Existing fall catalog live. The winter release record below supersedes earlier review notes.
 
 ## 1. Decisions and evidence ledger
 
@@ -128,3 +128,42 @@ Shortened corridor; separated Lock 7/Varick; excluded invalid live temperature w
 
 **Contradiction search completed by/date:** Codex / 2026-09-02
 **Independent falsification review by/date:** source-class, run-calendar, counter, temperature-history, and access audit / 2026-09-02
+
+
+## Phase 1 winter release · 2026-12-25
+
+This entry supersedes the historical fall-only scope above. The owner directly authorized public release without an owner-review step. Configuration lives in `config/winterExpansion.ts` under the shared River Run engine. The public run ID is `oswego_winter_steelhead` and the annual score window is Jan 11 – Feb 28.
+
+Carry 19.5% of the existing 7/10 sectional ceiling. The final active score is 14/100. The original curve declines to 15% of maximum, then holds. Keep this conservative lower bound until local winter adult observations support a revision. Lock 7 discharge (04249000) and local air represent a short regulated corridor with lake backwater. Favor the tailwater while respecting Utica Street to Varick Dam rules, PFD requirements, power operations and the Leto boundary. Temperature triggers remain disabled. Each active phase retains the existing steelhead corridor. Fall remains the only scored report from the December 21 preview through the final fall day. The handoff occurs at local midnight.
+
+Checked [DEC steelhead fisheries](https://extapps.dec.ny.gov/docs/fish_marine_pdf/glfishing.pdf) and [tributary restrictions](https://dec.ny.gov/things-to-do/freshwater-fishing/regulations/great-lakes-tributaries). The calendar and strength are model estimates. Agency records support seasonal occurrence. Neither the dates nor the score grant access or establish a catch probability.
+
+### Activity tuning and fixed replay
+
+Air pattern 50%, discharge 25%, light 25%. Maximum 69. Confidence is Limited. Air cannot establish water temperature. No direct Push or comparative Migration Timing is scored.
+
+| Stage | Block | Usable days | Samples | Min | p10 | Mean | Median | p90 | Max |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| beginning | early | 45 | 45 | 12 | 14 | 29.67 | 23 | 53 | 57 |
+| beginning | middle | 45 | 45 | 12 | 14 | 29.56 | 23 | 52 | 57 |
+| beginning | late | 45 | 45 | 12 | 15 | 29.53 | 22 | 53 | 57 |
+| building | early | 130 | 130 | 13 | 17 | 29.03 | 23 | 52 | 62 |
+| building | middle | 130 | 130 | 13 | 15 | 28.68 | 23 | 51 | 62 |
+| building | late | 130 | 130 | 13 | 17 | 28.92 | 23 | 51 | 61 |
+| peak | early | 50 | 50 | 7 | 17 | 34.52 | 26 | 58 | 63 |
+| peak | middle | 50 | 50 | 7 | 16 | 34.06 | 26 | 57 | 63 |
+| peak | late | 50 | 50 | 7 | 17 | 34.28 | 26 | 57 | 63 |
+| tapering | early | 10 | 10 | 7 | 7 | 27.6 | 24 | 55 | 58 |
+| tapering | middle | 10 | 10 | 7 | 7 | 27.2 | 24 | 52 | 58 |
+| tapering | late | 10 | 10 | 7 | 7 | 27.9 | 24 | 58 | 58 |
+| ending | early | 10 | 10 | 14 | 14 | 34.3 | 29 | 56 | 61 |
+| ending | middle | 10 | 10 | 14 | 14 | 34.4 | 29 | 56 | 61 |
+| ending | late | 10 | 10 | 14 | 14 | 34.7 | 29 | 56 | 61 |
+
+| Iteration | Fields changed | Evidence and decision |
+|---|---|---|
+| Winter v1 | Calendar, source isolation, daylight response, corridor | 245 of 245 winter days scored. Five-season median 24. Retain the capped response after testing cold, mild, warming and abrupt swings. All replay invariants passed. |
+
+[Full replay](../../../audits/river-run-oswego-winter-steelhead-activity-replay.json) · [100 sampled dates](../../../audits/river-run-oswego-winter-steelhead-review-100.csv) · [Phase record](../../../audits/river-run-winter-steelhead-expansion.md)
+
+Recheck on a regulation change, changed access or barrier operation, loss of the scoped source, new adult-return data or altered client seasonal rendering. No schema or cron change.

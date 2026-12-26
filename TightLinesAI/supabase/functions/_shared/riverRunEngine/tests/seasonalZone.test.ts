@@ -132,7 +132,7 @@ Deno.test("every catalog run carries audited approach and phase geography", () =
   }
 });
 
-Deno.test("Oak Orchard exposes Point Breeze direction before each run's staging window", () => {
+Deno.test("Oak Orchard exposes Point Breeze before migration and no approach before winter holding", () => {
   const oak = RIVER_RUN_CONFIGURATION_DOCUMENTS.find((document) =>
     document.river.riverId === "oak_orchard"
   )!;
@@ -145,6 +145,11 @@ Deno.test("Oak Orchard exposes Point Breeze direction before each run's staging 
       localDate,
     });
     assertEquals(result.status, "not_started", run.runId);
+    if (run.runType === "holding") {
+      assertEquals(result.earlyApproach, undefined);
+      assertEquals(result.foundationReachIds, []);
+      continue;
+    }
     assertEquals(result.earlyApproach?.phase, "before_migration", run.runId);
     assertEquals(
       result.earlyApproach?.label,

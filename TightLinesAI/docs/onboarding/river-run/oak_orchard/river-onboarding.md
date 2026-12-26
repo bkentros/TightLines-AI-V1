@@ -6,7 +6,7 @@
 
 **Research date:** 2026-08-31
 
-**Status:** `released`
+**Status:** `release_authorized`
 
 **Guide:** `docs/river_run_onboarding.md`
 
@@ -228,3 +228,42 @@ public audit gate enabled; Atlantic Salmon has no runtime profile.
 | 2026-09-01 | V1 hid Point Breeze direction for pre-staging Steelhead and Brown Trout | V2 shows Point Breeze/Lake Ontario/harbor/mouth throughout Before Migration and Beginning for all four runs, without fabricating a verified access point |
 | 2026-09-01 | Building could retain the Point Breeze/lower approach reach | V3 universally removes every Beginning reach from all Building phases and shifts Oak Orchard recommendations to middle/upstream creek water |
 | 2026-09-01 | Owner accepted New York and authorized public/store release | Rechecked current 2026 NYSDEC regulations, promoted exact public registries and runtime allowlist, deployed function v36, and verified all 11 NY snapshots while Washington remained hidden |
+
+
+## Phase 1 winter release · 2026-12-25
+
+This entry supersedes the historical fall-only scope above. The owner directly authorized public release without an owner-review step. Configuration lives in `config/winterExpansion.ts` under the shared River Run engine. The public run ID is `oak_orchard_winter_steelhead` and the annual score window is Dec 29 – Feb 28.
+
+Carry 91.25% of the existing 8/10 sectional ceiling. Waterport air and light supply Activity. Shelby flow above the reservoir cannot describe fishing water below the dam. Start in the middle corridor. Follow posted public fishing rights and the special rules up to Waterport Dam. Each active phase retains the existing steelhead corridor. Fall remains the only scored report from the December 21 preview through the final fall day. The handoff occurs at local midnight.
+
+Checked [DEC steelhead fisheries](https://extapps.dec.ny.gov/docs/fish_marine_pdf/glfishing.pdf) and [tributary restrictions](https://dec.ny.gov/things-to-do/freshwater-fishing/regulations/great-lakes-tributaries). The calendar and strength are model estimates. Agency records support seasonal occurrence. Neither the dates nor the score grant access or establish a catch probability.
+
+### Activity tuning and fixed replay
+
+Air pattern 60%, light 40%. Maximum 64 today and 62 tomorrow. Confidence is Limited. Air cannot establish water temperature. No direct Push or comparative Migration Timing is scored. NOAA-capable clients show a modeled fresh flow rise separately from Activity. It says nothing about new fish.
+
+| Stage | Block | Usable days | Samples | Min | p10 | Mean | Median | p90 | Max |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| beginning | early | 50 | 50 | 14 | 18 | 38.14 | 42 | 58 | 61 |
+| beginning | middle | 50 | 50 | 14 | 17 | 37.56 | 42 | 57 | 61 |
+| beginning | late | 50 | 50 | 14 | 18 | 38.08 | 42 | 57 | 61 |
+| building | early | 190 | 190 | 10 | 15 | 29.71 | 22 | 54 | 60 |
+| building | middle | 190 | 190 | 8 | 14 | 29.39 | 22 | 54 | 60 |
+| building | late | 190 | 190 | 10 | 14 | 29.53 | 22 | 54 | 60 |
+| peak | early | 50 | 50 | 14 | 14 | 27.62 | 24 | 46 | 57 |
+| peak | middle | 50 | 50 | 11 | 14 | 27.36 | 24 | 45 | 57 |
+| peak | late | 50 | 50 | 10 | 14 | 27.3 | 24 | 47 | 56 |
+| tapering | early | 10 | 10 | 19 | 19 | 27.5 | 22 | 41 | 53 |
+| tapering | middle | 10 | 10 | 19 | 19 | 27.4 | 21 | 46 | 52 |
+| tapering | late | 10 | 10 | 18 | 18 | 27.9 | 22 | 48 | 49 |
+| ending | early | 10 | 10 | 18 | 18 | 33.4 | 28 | 52 | 52 |
+| ending | middle | 10 | 10 | 18 | 18 | 33.6 | 28 | 52 | 52 |
+| ending | late | 10 | 10 | 18 | 18 | 33.7 | 26 | 51 | 52 |
+
+| Iteration | Fields changed | Evidence and decision |
+|---|---|---|
+| Winter v1 | Calendar, source isolation, daylight response, corridor | 310 of 310 winter days scored. Five-season median 24. Retain the capped response after testing cold, mild, warming and abrupt swings. All replay invariants passed. |
+
+[Full replay](../../../audits/river-run-oak-orchard-winter-steelhead-activity-replay.json) · [100 sampled dates](../../../audits/river-run-oak-orchard-winter-steelhead-review-100.csv) · [Phase record](../../../audits/river-run-winter-steelhead-expansion.md)
+
+Recheck on a regulation change, changed access or barrier operation, loss of the scoped source, new adult-return data or altered client seasonal rendering. No schema or cron change.

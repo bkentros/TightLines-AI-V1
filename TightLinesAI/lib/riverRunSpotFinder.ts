@@ -3841,21 +3841,33 @@ export function riverRunSpotFinderForRiver(
     )
     : finder.sections;
   if (species === "steelhead") {
-    const winterOnly = ["cowlitz","north_umpqua","umpqua_mainstem"].includes(riverId);
+    const winterOnly = ["cowlitz", "north_umpqua", "umpqua_mainstem"].includes(riverId);
     if (winterOnly && season !== "winter") return undefined;
     if (season === "winter") {
-      // The Upper Fly section ends November 30 under NYSDEC special rules.
-      // The Trail Creek review stops at the Springland barrier.
-      const winterSections = sections.filter(section => section.id !== "trail_creek_upper_access")
-        .map(section => ({...section, spots:section.spots.filter(spot => spot.id !== "salmon_ny_upper_fly")}))
-        .filter(section => section.spots.length > 0);
+      // Upper Fly ends November 30. Exclude Trail Creek Forks, the
+      // barrier-adjacent US 35 approach and the upper access corridor.
+      const excluded = new Set([
+        "salmon_ny_upper_fly",
+        "trail_creek_forks",
+        "trail_creek_us35",
+      ]);
+      const winterSections = sections
+        .filter((section) => section.id !== "trail_creek_upper_access")
+        .map((section) => ({
+          ...section,
+          ...(section.id === "trail_creek_barrier_corridor"
+            ? { rangeLabel: "U.S. 12 toward the Springland closure" }
+            : {}),
+          spots: section.spots.filter((spot) => !excluded.has(spot.id)),
+        }))
+        .filter((section) => section.spots.length > 0);
       if (!winterSections.length) return undefined;
       const note = riverId === "cowlitz"
         ? "Review the current WDFW emergency rules and posted hatchery and Barrier Dam boundaries before fishing."
         : riverId === "trail_creek"
-        ? "Winter coverage stops at Springland. Observe the barrier closure and signed public access."
+        ? "Avoid the closed stretch from 100 feet above the sea lamprey barrier downstream to the country club property line at Springland Avenue. Use signed public access and check current Indiana rules."
         : finder.orientationNote;
-      return {...finder, orientationNote:note, sections:winterSections};
+      return { ...finder, orientationNote: note, sections: winterSections };
     }
   }
   return sections.length > 0 ? { ...finder, sections } : undefined;

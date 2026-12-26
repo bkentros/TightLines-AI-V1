@@ -1,5 +1,8 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { WINTER_REVIEW_RUNS } from "../_shared/riverRunEngine/config/winterExpansion.ts";
+import {
+  WINTER_PUBLIC_RUNS,
+  WINTER_REVIEW_RUNS,
+} from "../_shared/riverRunEngine/config/winterExpansion.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import {
   assembleConditionInputs,
@@ -22,6 +25,7 @@ import {
   getRecentDailyPushConditions,
   getRunTemperatureSources,
   isPushWatchEndingDate,
+  isRunListed,
   isRunSeasonallyActive,
   type LastSupportivePushConditions,
   listPublishedConfigurations,
@@ -102,7 +106,7 @@ import {
 
 // Bump whenever response semantics change so hourly refresh rows built by an
 // older deployment cannot mask the corrected live behavior.
-const ENGINE_VERSION = "river-run-v1.21.0";
+const ENGINE_VERSION = "river-run-v1.22.0";
 const CONFIG_VERSION = PERE_MARQUETTE_CONFIGURATION_DOCUMENT.configVersion;
 const RIVER_RUN_SNAPSHOT_RATE_LIMITS = [
   { windowSeconds: 60, maxRequests: 60 },
@@ -246,6 +250,7 @@ export type RiverRunHandlerDeps = {
 // builds. Production expansion requires an explicit RIVER_RUN_RELEASED_RUN_IDS
 // update after client and backend release checks pass.
 const LEGACY_RELEASED_RUN_IDS = new Set([
+  ...WINTER_PUBLIC_RUNS.map((r) => r.runId),
   "pere_marquette_fall_chinook",
   "pere_marquette_fall_coho",
   "pere_marquette_fall_steelhead",
@@ -325,6 +330,7 @@ const LEGACY_RELEASED_RUN_IDS = new Set([
 // Keep this list limited to runs whose owner-authorized deployment must not
 // require replacing or reconstructing the existing environment value.
 const CODE_RELEASED_RUN_IDS = new Set([
+  ...WINTER_PUBLIC_RUNS.map((r) => r.runId),
   "umpqua_mainstem_fall_chinook",
   "umpqua_mainstem_fall_coho",
   "north_umpqua_fall_coho",
@@ -567,7 +573,7 @@ export async function handleRiverRunRequest(
       const river = rivers.find((candidate) =>
         candidate.riverId === run.riverId
       );
-      return river && isRunSeasonallyActive(
+      return river && isRunListed(
         run,
         localDateInTz(river.timezone, deps.now ?? new Date()),
       );
@@ -599,7 +605,7 @@ export async function handleRiverRunRequest(
     );
   }
   if (
-    !isRunSeasonallyActive(
+    !isRunListed(
       run,
       localDateInTz(river.timezone, deps.now ?? new Date()),
     )

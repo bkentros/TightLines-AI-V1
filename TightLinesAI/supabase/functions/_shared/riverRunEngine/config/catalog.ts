@@ -1,3 +1,4 @@
+import { WINTER_PHASE_ONE } from "./winterExpansion.ts";
 import { getMovementEngineDefinition } from "./movementEngines.ts";
 import { withSeasonalZonePlans } from "./seasonalZonePlans.ts";
 import { BIG_MANISTEE_FALL_BROWN_TROUT_RUN_PROFILE } from "./onboarding/bigManisteeBrown.ts";
@@ -206,7 +207,9 @@ export const RIVER_RUN_CONFIGURATION_DOCUMENTS:
       document.river.riverId !== "manitowoc"
     ),
     ...UMPQUA_CONFIGURATION_DOCUMENTS,
-  ].map((document) => ({
+  ].map((base) =>
+    WINTER_PHASE_ONE.find((d) => d.river.riverId === base.river.riverId) ?? base
+  ).map((document) => ({
     ...document,
     runs: withSeasonalZonePlans(document.runs),
   }));

@@ -22,7 +22,7 @@ import {
 } from "../../../../../lib/riverRunSpotFinder.ts";
 
 const docs = [...WINTER_PHASE_ONE, ...WINTER_PHASE_TWO];
-Deno.test("Every steelhead expansion candidate has one disposition and no public release", () => {
+Deno.test("Every steelhead expansion candidate has one phase-specific release decision", () => {
   assertEquals(WINTER_PHASE_ONE.length, 5);
   assertEquals(
     WINTER_PHASE_TWO.length + Object.keys(WINTER_RESEARCH_HOLDS).length,
@@ -37,7 +37,7 @@ Deno.test("Every steelhead expansion candidate has one disposition and no public
   assertEquals(
     remaining,
     new Set([
-      ...docs.map((d) => d.river.riverId),
+      ...WINTER_PHASE_TWO.map((d) => d.river.riverId),
       ...Object.keys(WINTER_RESEARCH_HOLDS),
       "bois_brule",
     ]),
@@ -47,7 +47,7 @@ for (const document of docs) {
   const river = document.river;
   const run = document.runs.at(-1)!;
   Deno.test(
-    run.runId + " validates privately with one supported source contract",
+    run.runId + " validates with one supported source contract",
     () => {
       assertEquals(
         validateConfigurationRevision({
@@ -60,7 +60,8 @@ for (const document of docs) {
         [],
       );
       const result = validateRunProfile(run, river);
-      assert(result.valid && !result.publicVisible);
+      assert(result.valid);
+      assertEquals(result.publicVisible, WINTER_PHASE_ONE.includes(document));
       assertEquals(run.push, undefined);
       assertEquals(run.conditionsSuggest, undefined);
       const reach = run.activity!.inputReach!;
@@ -142,7 +143,10 @@ for (const document of docs) {
       assert(finder);
       assert(
         !finder.sections.some((s) =>
-          s.spots.some((spot) => spot.id === "salmon_ny_upper_fly")
+          s.spots.some((spot) =>
+            ["salmon_ny_upper_fly", "trail_creek_forks", "trail_creek_us35"]
+              .includes(spot.id)
+          )
         ),
       );
       assert(!finder.sections.some((s) => s.id === "trail_creek_upper_access"));
@@ -196,6 +200,22 @@ Deno.test("five winter seasons reconcile to unique review dates and conservative
     assertEquals(report.rulesVersion, run.activity!.version);
     assertEquals(report.usableDays, report.expectedDays);
     assertEquals(report.reviewSampleSize, 100);
+    if (WINTER_PHASE_ONE.includes(document)) {
+      assertEquals(report.auditVersion, run.publicAudit.auditVersion);
+      assertEquals(report.stageBlocks.length, 15);
+      for (const block of ["early", "middle", "late"]) {
+        const stages = report.stageBlocks.filter((r: { block: string }) =>
+          r.block === block
+        );
+        assertEquals(
+          stages.reduce(
+            (n: number, r: { samples: number }) => n + r.samples,
+            0,
+          ),
+          report.usableDays,
+        );
+      }
+    }
     assertEquals(Object.values(report.invariants).filter(Boolean), []);
     assert(report.counterfactuals.favorable > report.counterfactuals.cold);
     assert(

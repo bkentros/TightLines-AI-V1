@@ -90359,18 +90359,35 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "copyVersion": "river-run-copy-v38"
             },
             "push": {
-              "score": null,
-              "label": "Winter holding",
-              "headline": "The season's fresh-movement read is complete.",
-              "detail": "Measured river flow is no longer scored for this completed seasonal Push window. This does not indicate current fish presence or absence.",
-              "tip": "Use the winter fishery read for activity and presentation decisions. Do not treat a muted Push as evidence that steelhead left the river.",
+              "score": 50,
+              "label": "Neutral",
+              "headline": "Water signals are neutral for a fresh movement event.",
+              "detail": "No elevated direct water signal is currently detected. This estimates movement-supporting conditions, not fish entry or abundance.",
+              "tip": "Keep Migration Stage primary and watch the next four-hour update for a developing event.",
               "reasonCodes": [
-                "push_tracking_complete"
+                "gauge_fresh",
+                "push_normal_flow_context"
               ],
-              "rulesVersion": "grand-fall-steelhead-direct-push-v1",
-              "copyVersion": "river-run-copy-v38",
+              "components": {
+                "hydraulicBase": 0,
+                "hydraulicAdjustment": 0,
+                "temperatureModifier": 0,
+                "rainModifier": 0,
+                "hydraulicState": "normal",
+                "temperatureState": "transitional_warm",
+                "rainRole": "missing",
+                "appliedCaps": []
+              },
               "model": "direct_event_state",
-              "evidenceConfidence": "Standard"
+              "evidenceConfidence": "Standard",
+              "directSignals": {
+                "hydraulic": {
+                  "level": 0,
+                  "phase": "neutral"
+                }
+              },
+              "rulesVersion": "grand-fall-steelhead-direct-push-v1",
+              "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
               "status": "none_recorded",
@@ -90926,18 +90943,35 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "copyVersion": "river-run-copy-v38"
             },
             "push": {
-              "score": null,
-              "label": "Winter holding",
-              "headline": "The season's fresh-movement read is complete.",
-              "detail": "Measured river flow is no longer scored for this completed seasonal Push window. This does not indicate current fish presence or absence.",
-              "tip": "Use the winter fishery read for activity and presentation decisions. Do not treat a muted Push as evidence that steelhead left the river.",
+              "score": 50,
+              "label": "Neutral",
+              "headline": "Water signals are neutral for a fresh movement event.",
+              "detail": "No elevated direct water signal is currently detected. This estimates movement-supporting conditions, not fish entry or abundance.",
+              "tip": "Keep Migration Stage primary and watch the next four-hour update for a developing event.",
               "reasonCodes": [
-                "push_tracking_complete"
+                "gauge_fresh",
+                "push_normal_flow_context"
               ],
-              "rulesVersion": "grand-fall-steelhead-direct-push-v1",
-              "copyVersion": "river-run-copy-v38",
+              "components": {
+                "hydraulicBase": 0,
+                "hydraulicAdjustment": 0,
+                "temperatureModifier": 0,
+                "rainModifier": 0,
+                "hydraulicState": "normal",
+                "temperatureState": "transitional_warm",
+                "rainRole": "missing",
+                "appliedCaps": []
+              },
               "model": "direct_event_state",
-              "evidenceConfidence": "Standard"
+              "evidenceConfidence": "Standard",
+              "directSignals": {
+                "hydraulic": {
+                  "level": 0,
+                  "phase": "neutral"
+                }
+              },
+              "rulesVersion": "grand-fall-steelhead-direct-push-v1",
+              "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
               "status": "none_recorded",
@@ -103512,18 +103546,35 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "copyVersion": "river-run-copy-v38"
             },
             "push": {
-              "score": null,
-              "label": "Winter holding",
-              "headline": "The season's fresh-movement read is complete.",
-              "detail": "Measured river flow is no longer scored for this completed seasonal Push window. This does not indicate current fish presence or absence.",
-              "tip": "Use the winter fishery read for activity and presentation decisions. Do not treat a muted Push as evidence that steelhead left the river.",
+              "score": 50,
+              "label": "Neutral",
+              "headline": "Water signals are neutral for a fresh movement event.",
+              "detail": "No elevated direct water signal is currently detected. This estimates movement-supporting conditions, not fish entry or abundance.",
+              "tip": "Keep Migration Stage primary and watch the next four-hour update for a developing event.",
               "reasonCodes": [
-                "push_tracking_complete"
+                "gauge_fresh",
+                "push_normal_flow_context"
               ],
-              "rulesVersion": "grand-fall-steelhead-direct-push-v1",
-              "copyVersion": "river-run-copy-v38",
+              "components": {
+                "hydraulicBase": 0,
+                "hydraulicAdjustment": 0,
+                "temperatureModifier": 0,
+                "rainModifier": 0,
+                "hydraulicState": "normal",
+                "temperatureState": "transitional_warm",
+                "rainRole": "missing",
+                "appliedCaps": []
+              },
               "model": "direct_event_state",
-              "evidenceConfidence": "Standard"
+              "evidenceConfidence": "Standard",
+              "directSignals": {
+                "hydraulic": {
+                  "level": 0,
+                  "phase": "neutral"
+                }
+              },
+              "rulesVersion": "grand-fall-steelhead-direct-push-v1",
+              "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
               "status": "none_recorded",
@@ -225489,18 +225540,35 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "copyVersion": "river-run-copy-v38"
             },
             "push": {
-              "score": null,
-              "label": "Winter holding",
-              "headline": "The season's fresh-movement read is complete.",
-              "detail": "Measured river flow is no longer scored for this completed seasonal Push window. This does not indicate current fish presence or absence.",
-              "tip": "Use the winter fishery read for activity and presentation decisions. Do not treat a muted Push as evidence that steelhead left the river.",
+              "score": 50,
+              "label": "Neutral",
+              "headline": "Water signals are neutral for a fresh movement event.",
+              "detail": "No elevated direct water signal is currently detected. This estimates movement-supporting conditions, not fish entry or abundance.",
+              "tip": "Keep Migration Stage primary and watch the next four-hour update for a developing event.",
               "reasonCodes": [
-                "push_tracking_complete"
+                "gauge_fresh",
+                "push_normal_flow_context"
               ],
-              "rulesVersion": "white-fall-steelhead-direct-push-v1",
-              "copyVersion": "river-run-copy-v38",
+              "components": {
+                "hydraulicBase": 0,
+                "hydraulicAdjustment": 0,
+                "temperatureModifier": 0,
+                "rainModifier": 0,
+                "hydraulicState": "normal",
+                "temperatureState": "transitional_warm",
+                "rainRole": "missing",
+                "appliedCaps": []
+              },
               "model": "direct_event_state",
-              "evidenceConfidence": "Standard"
+              "evidenceConfidence": "Standard",
+              "directSignals": {
+                "hydraulic": {
+                  "level": 0,
+                  "phase": "neutral"
+                }
+              },
+              "rulesVersion": "white-fall-steelhead-direct-push-v1",
+              "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
               "status": "none_recorded",
@@ -226017,18 +226085,35 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "copyVersion": "river-run-copy-v38"
             },
             "push": {
-              "score": null,
-              "label": "Winter holding",
-              "headline": "The season's fresh-movement read is complete.",
-              "detail": "Measured river flow is no longer scored for this completed seasonal Push window. This does not indicate current fish presence or absence.",
-              "tip": "Use the winter fishery read for activity and presentation decisions. Do not treat a muted Push as evidence that steelhead left the river.",
+              "score": 50,
+              "label": "Neutral",
+              "headline": "Water signals are neutral for a fresh movement event.",
+              "detail": "No elevated direct water signal is currently detected. This estimates movement-supporting conditions, not fish entry or abundance.",
+              "tip": "Keep Migration Stage primary and watch the next four-hour update for a developing event.",
               "reasonCodes": [
-                "push_tracking_complete"
+                "gauge_fresh",
+                "push_normal_flow_context"
               ],
-              "rulesVersion": "white-fall-steelhead-direct-push-v1",
-              "copyVersion": "river-run-copy-v38",
+              "components": {
+                "hydraulicBase": 0,
+                "hydraulicAdjustment": 0,
+                "temperatureModifier": 0,
+                "rainModifier": 0,
+                "hydraulicState": "normal",
+                "temperatureState": "transitional_warm",
+                "rainRole": "missing",
+                "appliedCaps": []
+              },
               "model": "direct_event_state",
-              "evidenceConfidence": "Standard"
+              "evidenceConfidence": "Standard",
+              "directSignals": {
+                "hydraulic": {
+                  "level": 0,
+                  "phase": "neutral"
+                }
+              },
+              "rulesVersion": "white-fall-steelhead-direct-push-v1",
+              "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
               "status": "none_recorded",
@@ -238287,18 +238372,35 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "copyVersion": "river-run-copy-v38"
             },
             "push": {
-              "score": null,
-              "label": "Winter holding",
-              "headline": "The season's fresh-movement read is complete.",
-              "detail": "Measured river flow is no longer scored for this completed seasonal Push window. This does not indicate current fish presence or absence.",
-              "tip": "Use the winter fishery read for activity and presentation decisions. Do not treat a muted Push as evidence that steelhead left the river.",
+              "score": 50,
+              "label": "Neutral",
+              "headline": "Water signals are neutral for a fresh movement event.",
+              "detail": "No elevated direct water signal is currently detected. This estimates movement-supporting conditions, not fish entry or abundance.",
+              "tip": "Keep Migration Stage primary and watch the next four-hour update for a developing event.",
               "reasonCodes": [
-                "push_tracking_complete"
+                "gauge_fresh",
+                "push_normal_flow_context"
               ],
-              "rulesVersion": "white-fall-steelhead-direct-push-v1",
-              "copyVersion": "river-run-copy-v38",
+              "components": {
+                "hydraulicBase": 0,
+                "hydraulicAdjustment": 0,
+                "temperatureModifier": 0,
+                "rainModifier": 0,
+                "hydraulicState": "normal",
+                "temperatureState": "transitional_warm",
+                "rainRole": "missing",
+                "appliedCaps": []
+              },
               "model": "direct_event_state",
-              "evidenceConfidence": "Standard"
+              "evidenceConfidence": "Standard",
+              "directSignals": {
+                "hydraulic": {
+                  "level": 0,
+                  "phase": "neutral"
+                }
+              },
+              "rulesVersion": "white-fall-steelhead-direct-push-v1",
+              "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
               "status": "none_recorded",
@@ -305146,18 +305248,40 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "copyVersion": "river-run-copy-v38"
             },
             "push": {
-              "score": null,
-              "label": "Winter holding",
-              "headline": "The season's fresh-movement read is complete.",
-              "detail": "Measured river flow is no longer scored for this completed seasonal Push window. This does not indicate current fish presence or absence.",
-              "tip": "Use the winter fishery read for activity and presentation decisions. Do not treat a muted Push as evidence that steelhead left the river.",
+              "score": 50,
+              "label": "Neutral",
+              "headline": "Water signals are neutral for a fresh movement event.",
+              "detail": "No elevated direct water signal is currently detected. This estimates movement-supporting conditions, not fish entry or abundance.",
+              "tip": "Keep Migration Stage primary and watch the next four-hour update for a developing event.",
               "reasonCodes": [
-                "push_tracking_complete"
+                "gauge_fresh",
+                "push_normal_flow_context",
+                "push_temperature_transitional"
               ],
-              "rulesVersion": "milwaukee-fall-steelhead-direct-push-v1",
-              "copyVersion": "river-run-copy-v38",
+              "components": {
+                "hydraulicBase": 0,
+                "hydraulicAdjustment": 0,
+                "temperatureModifier": 0,
+                "rainModifier": 0,
+                "hydraulicState": "normal",
+                "temperatureState": "transitional_warm",
+                "rainRole": "missing",
+                "appliedCaps": []
+              },
               "model": "direct_event_state",
-              "evidenceConfidence": "Standard"
+              "evidenceConfidence": "Standard",
+              "directSignals": {
+                "hydraulic": {
+                  "level": 0,
+                  "phase": "neutral"
+                },
+                "temperature": {
+                  "level": 0,
+                  "phase": "neutral"
+                }
+              },
+              "rulesVersion": "milwaukee-fall-steelhead-direct-push-v1",
+              "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
               "status": "none_recorded",
@@ -305674,18 +305798,40 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "copyVersion": "river-run-copy-v38"
             },
             "push": {
-              "score": null,
-              "label": "Winter holding",
-              "headline": "The season's fresh-movement read is complete.",
-              "detail": "Measured river flow is no longer scored for this completed seasonal Push window. This does not indicate current fish presence or absence.",
-              "tip": "Use the winter fishery read for activity and presentation decisions. Do not treat a muted Push as evidence that steelhead left the river.",
+              "score": 50,
+              "label": "Neutral",
+              "headline": "Water signals are neutral for a fresh movement event.",
+              "detail": "No elevated direct water signal is currently detected. This estimates movement-supporting conditions, not fish entry or abundance.",
+              "tip": "Keep Migration Stage primary and watch the next four-hour update for a developing event.",
               "reasonCodes": [
-                "push_tracking_complete"
+                "gauge_fresh",
+                "push_normal_flow_context",
+                "push_temperature_transitional"
               ],
-              "rulesVersion": "milwaukee-fall-steelhead-direct-push-v1",
-              "copyVersion": "river-run-copy-v38",
+              "components": {
+                "hydraulicBase": 0,
+                "hydraulicAdjustment": 0,
+                "temperatureModifier": 0,
+                "rainModifier": 0,
+                "hydraulicState": "normal",
+                "temperatureState": "transitional_warm",
+                "rainRole": "missing",
+                "appliedCaps": []
+              },
               "model": "direct_event_state",
-              "evidenceConfidence": "Standard"
+              "evidenceConfidence": "Standard",
+              "directSignals": {
+                "hydraulic": {
+                  "level": 0,
+                  "phase": "neutral"
+                },
+                "temperature": {
+                  "level": 0,
+                  "phase": "neutral"
+                }
+              },
+              "rulesVersion": "milwaukee-fall-steelhead-direct-push-v1",
+              "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
               "status": "none_recorded",
@@ -316352,18 +316498,40 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "copyVersion": "river-run-copy-v38"
             },
             "push": {
-              "score": null,
-              "label": "Winter holding",
-              "headline": "The season's fresh-movement read is complete.",
-              "detail": "Measured river flow is no longer scored for this completed seasonal Push window. This does not indicate current fish presence or absence.",
-              "tip": "Use the winter fishery read for activity and presentation decisions. Do not treat a muted Push as evidence that steelhead left the river.",
+              "score": 50,
+              "label": "Neutral",
+              "headline": "Water signals are neutral for a fresh movement event.",
+              "detail": "No elevated direct water signal is currently detected. This estimates movement-supporting conditions, not fish entry or abundance.",
+              "tip": "Keep Migration Stage primary and watch the next four-hour update for a developing event.",
               "reasonCodes": [
-                "push_tracking_complete"
+                "gauge_fresh",
+                "push_normal_flow_context",
+                "push_temperature_transitional"
               ],
-              "rulesVersion": "milwaukee-fall-steelhead-direct-push-v1",
-              "copyVersion": "river-run-copy-v38",
+              "components": {
+                "hydraulicBase": 0,
+                "hydraulicAdjustment": 0,
+                "temperatureModifier": 0,
+                "rainModifier": 0,
+                "hydraulicState": "normal",
+                "temperatureState": "transitional_warm",
+                "rainRole": "missing",
+                "appliedCaps": []
+              },
               "model": "direct_event_state",
-              "evidenceConfidence": "Standard"
+              "evidenceConfidence": "Standard",
+              "directSignals": {
+                "hydraulic": {
+                  "level": 0,
+                  "phase": "neutral"
+                },
+                "temperature": {
+                  "level": 0,
+                  "phase": "neutral"
+                }
+              },
+              "rulesVersion": "milwaukee-fall-steelhead-direct-push-v1",
+              "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
               "status": "none_recorded",
@@ -329702,18 +329870,40 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "copyVersion": "river-run-copy-v38"
             },
             "push": {
-              "score": null,
-              "label": "Migration complete",
-              "headline": "The season's fresh-movement read is complete.",
-              "detail": "Measured river flow is no longer scored for this completed seasonal Push window. This does not indicate current fish presence or absence.",
-              "tip": "Stop searching lower travel lanes for a new wave. Fish only established late-season holding water supported by Fish In River, or shift to another seasonal species.",
+              "score": 50,
+              "label": "Neutral",
+              "headline": "Water signals are neutral for a fresh movement event.",
+              "detail": "No elevated direct water signal is currently detected. This estimates movement-supporting conditions, not fish entry or abundance.",
+              "tip": "Keep Migration Stage primary and watch the next four-hour update for a developing event.",
               "reasonCodes": [
-                "push_tracking_complete"
+                "gauge_fresh",
+                "push_normal_flow_context",
+                "push_temperature_supportive"
               ],
-              "rulesVersion": "milwaukee-fall-brown-direct-push-v1",
-              "copyVersion": "river-run-copy-v38",
+              "components": {
+                "hydraulicBase": 0,
+                "hydraulicAdjustment": 0,
+                "temperatureModifier": 0,
+                "rainModifier": 0,
+                "hydraulicState": "normal",
+                "temperatureState": "supportive",
+                "rainRole": "missing",
+                "appliedCaps": []
+              },
               "model": "direct_event_state",
-              "evidenceConfidence": "Standard"
+              "evidenceConfidence": "Standard",
+              "directSignals": {
+                "hydraulic": {
+                  "level": 0,
+                  "phase": "neutral"
+                },
+                "temperature": {
+                  "level": 0,
+                  "phase": "neutral"
+                }
+              },
+              "rulesVersion": "milwaukee-fall-brown-direct-push-v1",
+              "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
               "status": "none_recorded",
@@ -330230,18 +330420,40 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "copyVersion": "river-run-copy-v38"
             },
             "push": {
-              "score": null,
-              "label": "Migration complete",
-              "headline": "The season's fresh-movement read is complete.",
-              "detail": "Measured river flow is no longer scored for this completed seasonal Push window. This does not indicate current fish presence or absence.",
-              "tip": "Stop searching lower travel lanes for a new wave. Fish only established late-season holding water supported by Fish In River, or shift to another seasonal species.",
+              "score": 50,
+              "label": "Neutral",
+              "headline": "Water signals are neutral for a fresh movement event.",
+              "detail": "No elevated direct water signal is currently detected. This estimates movement-supporting conditions, not fish entry or abundance.",
+              "tip": "Keep Migration Stage primary and watch the next four-hour update for a developing event.",
               "reasonCodes": [
-                "push_tracking_complete"
+                "gauge_fresh",
+                "push_normal_flow_context",
+                "push_temperature_supportive"
               ],
-              "rulesVersion": "milwaukee-fall-brown-direct-push-v1",
-              "copyVersion": "river-run-copy-v38",
+              "components": {
+                "hydraulicBase": 0,
+                "hydraulicAdjustment": 0,
+                "temperatureModifier": 0,
+                "rainModifier": 0,
+                "hydraulicState": "normal",
+                "temperatureState": "supportive",
+                "rainRole": "missing",
+                "appliedCaps": []
+              },
               "model": "direct_event_state",
-              "evidenceConfidence": "Standard"
+              "evidenceConfidence": "Standard",
+              "directSignals": {
+                "hydraulic": {
+                  "level": 0,
+                  "phase": "neutral"
+                },
+                "temperature": {
+                  "level": 0,
+                  "phase": "neutral"
+                }
+              },
+              "rulesVersion": "milwaukee-fall-brown-direct-push-v1",
+              "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
               "status": "none_recorded",
@@ -341572,18 +341784,40 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "copyVersion": "river-run-copy-v38"
             },
             "push": {
-              "score": null,
-              "label": "Migration complete",
-              "headline": "The season's fresh-movement read is complete.",
-              "detail": "Measured river flow is no longer scored for this completed seasonal Push window. This does not indicate current fish presence or absence.",
-              "tip": "Stop searching lower travel lanes for a new wave. Fish only established late-season holding water supported by Fish In River, or shift to another seasonal species.",
+              "score": 50,
+              "label": "Neutral",
+              "headline": "Water signals are neutral for a fresh movement event.",
+              "detail": "No elevated direct water signal is currently detected. This estimates movement-supporting conditions, not fish entry or abundance.",
+              "tip": "Keep Migration Stage primary and watch the next four-hour update for a developing event.",
               "reasonCodes": [
-                "push_tracking_complete"
+                "gauge_fresh",
+                "push_normal_flow_context",
+                "push_temperature_supportive"
               ],
-              "rulesVersion": "milwaukee-fall-brown-direct-push-v1",
-              "copyVersion": "river-run-copy-v38",
+              "components": {
+                "hydraulicBase": 0,
+                "hydraulicAdjustment": 0,
+                "temperatureModifier": 0,
+                "rainModifier": 0,
+                "hydraulicState": "normal",
+                "temperatureState": "supportive",
+                "rainRole": "missing",
+                "appliedCaps": []
+              },
               "model": "direct_event_state",
-              "evidenceConfidence": "Standard"
+              "evidenceConfidence": "Standard",
+              "directSignals": {
+                "hydraulic": {
+                  "level": 0,
+                  "phase": "neutral"
+                },
+                "temperature": {
+                  "level": 0,
+                  "phase": "neutral"
+                }
+              },
+              "rulesVersion": "milwaukee-fall-brown-direct-push-v1",
+              "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
               "status": "none_recorded",
@@ -342100,18 +342334,40 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "copyVersion": "river-run-copy-v38"
             },
             "push": {
-              "score": null,
-              "label": "Migration complete",
-              "headline": "The season's fresh-movement read is complete.",
-              "detail": "Measured river flow is no longer scored for this completed seasonal Push window. This does not indicate current fish presence or absence.",
-              "tip": "Stop searching lower travel lanes for a new wave. Fish only established late-season holding water supported by Fish In River, or shift to another seasonal species.",
+              "score": 50,
+              "label": "Neutral",
+              "headline": "Water signals are neutral for a fresh movement event.",
+              "detail": "No elevated direct water signal is currently detected. This estimates movement-supporting conditions, not fish entry or abundance.",
+              "tip": "Keep Migration Stage primary and watch the next four-hour update for a developing event.",
               "reasonCodes": [
-                "push_tracking_complete"
+                "gauge_fresh",
+                "push_normal_flow_context",
+                "push_temperature_supportive"
               ],
-              "rulesVersion": "milwaukee-fall-brown-direct-push-v1",
-              "copyVersion": "river-run-copy-v38",
+              "components": {
+                "hydraulicBase": 0,
+                "hydraulicAdjustment": 0,
+                "temperatureModifier": 0,
+                "rainModifier": 0,
+                "hydraulicState": "normal",
+                "temperatureState": "supportive",
+                "rainRole": "missing",
+                "appliedCaps": []
+              },
               "model": "direct_event_state",
-              "evidenceConfidence": "Standard"
+              "evidenceConfidence": "Standard",
+              "directSignals": {
+                "hydraulic": {
+                  "level": 0,
+                  "phase": "neutral"
+                },
+                "temperature": {
+                  "level": 0,
+                  "phase": "neutral"
+                }
+              },
+              "rulesVersion": "milwaukee-fall-brown-direct-push-v1",
+              "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
               "status": "none_recorded",
@@ -398242,18 +398498,35 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "copyVersion": "river-run-copy-v38"
             },
             "push": {
-              "score": null,
-              "label": "Winter holding",
-              "headline": "The season's fresh-movement read is complete.",
-              "detail": "Measured river flow is no longer scored for this completed seasonal Push window. This does not indicate current fish presence or absence.",
-              "tip": "Use the winter fishery read for activity and presentation decisions. Do not treat a muted Push as evidence that steelhead left the river.",
+              "score": 50,
+              "label": "Neutral",
+              "headline": "Water signals are neutral for a fresh movement event.",
+              "detail": "No elevated direct water signal is currently detected. This estimates movement-supporting conditions, not fish entry or abundance.",
+              "tip": "Keep Migration Stage primary and watch the next four-hour update for a developing event.",
               "reasonCodes": [
-                "push_tracking_complete"
+                "gauge_fresh",
+                "push_normal_flow_context"
               ],
-              "rulesVersion": "sheboygan-fall-steelhead-direct-push-v1",
-              "copyVersion": "river-run-copy-v38",
+              "components": {
+                "hydraulicBase": 0,
+                "hydraulicAdjustment": 0,
+                "temperatureModifier": 0,
+                "rainModifier": 0,
+                "hydraulicState": "normal",
+                "temperatureState": "supportive",
+                "rainRole": "missing",
+                "appliedCaps": []
+              },
               "model": "direct_event_state",
-              "evidenceConfidence": "Standard"
+              "evidenceConfidence": "Standard",
+              "directSignals": {
+                "hydraulic": {
+                  "level": 0,
+                  "phase": "neutral"
+                }
+              },
+              "rulesVersion": "sheboygan-fall-steelhead-direct-push-v1",
+              "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
               "status": "none_recorded",
@@ -398712,18 +398985,35 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "copyVersion": "river-run-copy-v38"
             },
             "push": {
-              "score": null,
-              "label": "Winter holding",
-              "headline": "The season's fresh-movement read is complete.",
-              "detail": "Measured river flow is no longer scored for this completed seasonal Push window. This does not indicate current fish presence or absence.",
-              "tip": "Use the winter fishery read for activity and presentation decisions. Do not treat a muted Push as evidence that steelhead left the river.",
+              "score": 50,
+              "label": "Neutral",
+              "headline": "Water signals are neutral for a fresh movement event.",
+              "detail": "No elevated direct water signal is currently detected. This estimates movement-supporting conditions, not fish entry or abundance.",
+              "tip": "Keep Migration Stage primary and watch the next four-hour update for a developing event.",
               "reasonCodes": [
-                "push_tracking_complete"
+                "gauge_fresh",
+                "push_normal_flow_context"
               ],
-              "rulesVersion": "sheboygan-fall-steelhead-direct-push-v1",
-              "copyVersion": "river-run-copy-v38",
+              "components": {
+                "hydraulicBase": 0,
+                "hydraulicAdjustment": 0,
+                "temperatureModifier": 0,
+                "rainModifier": 0,
+                "hydraulicState": "normal",
+                "temperatureState": "supportive",
+                "rainRole": "missing",
+                "appliedCaps": []
+              },
               "model": "direct_event_state",
-              "evidenceConfidence": "Standard"
+              "evidenceConfidence": "Standard",
+              "directSignals": {
+                "hydraulic": {
+                  "level": 0,
+                  "phase": "neutral"
+                }
+              },
+              "rulesVersion": "sheboygan-fall-steelhead-direct-push-v1",
+              "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
               "status": "none_recorded",
@@ -406853,18 +407143,35 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "copyVersion": "river-run-copy-v38"
             },
             "push": {
-              "score": null,
-              "label": "Winter holding",
-              "headline": "The season's fresh-movement read is complete.",
-              "detail": "Measured river flow is no longer scored for this completed seasonal Push window. This does not indicate current fish presence or absence.",
-              "tip": "Use the winter fishery read for activity and presentation decisions. Do not treat a muted Push as evidence that steelhead left the river.",
+              "score": 50,
+              "label": "Neutral",
+              "headline": "Water signals are neutral for a fresh movement event.",
+              "detail": "No elevated direct water signal is currently detected. This estimates movement-supporting conditions, not fish entry or abundance.",
+              "tip": "Keep Migration Stage primary and watch the next four-hour update for a developing event.",
               "reasonCodes": [
-                "push_tracking_complete"
+                "gauge_fresh",
+                "push_normal_flow_context"
               ],
-              "rulesVersion": "sheboygan-fall-steelhead-direct-push-v1",
-              "copyVersion": "river-run-copy-v38",
+              "components": {
+                "hydraulicBase": 0,
+                "hydraulicAdjustment": 0,
+                "temperatureModifier": 0,
+                "rainModifier": 0,
+                "hydraulicState": "normal",
+                "temperatureState": "supportive",
+                "rainRole": "missing",
+                "appliedCaps": []
+              },
               "model": "direct_event_state",
-              "evidenceConfidence": "Standard"
+              "evidenceConfidence": "Standard",
+              "directSignals": {
+                "hydraulic": {
+                  "level": 0,
+                  "phase": "neutral"
+                }
+              },
+              "rulesVersion": "sheboygan-fall-steelhead-direct-push-v1",
+              "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
               "status": "none_recorded",
@@ -418240,18 +418547,35 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "copyVersion": "river-run-copy-v38"
             },
             "push": {
-              "score": null,
-              "label": "Migration complete",
-              "headline": "The season's fresh-movement read is complete.",
-              "detail": "Measured river flow is no longer scored for this completed seasonal Push window. This does not indicate current fish presence or absence.",
-              "tip": "Stop searching lower travel lanes for a new wave. Fish only established late-season holding water supported by Fish In River, or shift to another seasonal species.",
+              "score": 50,
+              "label": "Neutral",
+              "headline": "Water signals are neutral for a fresh movement event.",
+              "detail": "No elevated direct water signal is currently detected. This estimates movement-supporting conditions, not fish entry or abundance.",
+              "tip": "Keep Migration Stage primary and watch the next four-hour update for a developing event.",
               "reasonCodes": [
-                "push_tracking_complete"
+                "gauge_fresh",
+                "push_normal_flow_context"
               ],
-              "rulesVersion": "sheboygan-fall-brown-direct-push-v1",
-              "copyVersion": "river-run-copy-v38",
+              "components": {
+                "hydraulicBase": 0,
+                "hydraulicAdjustment": 0,
+                "temperatureModifier": 0,
+                "rainModifier": 0,
+                "hydraulicState": "normal",
+                "temperatureState": "supportive",
+                "rainRole": "missing",
+                "appliedCaps": []
+              },
               "model": "direct_event_state",
-              "evidenceConfidence": "Standard"
+              "evidenceConfidence": "Standard",
+              "directSignals": {
+                "hydraulic": {
+                  "level": 0,
+                  "phase": "neutral"
+                }
+              },
+              "rulesVersion": "sheboygan-fall-brown-direct-push-v1",
+              "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
               "status": "none_recorded",
@@ -418710,18 +419034,35 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "copyVersion": "river-run-copy-v38"
             },
             "push": {
-              "score": null,
-              "label": "Migration complete",
-              "headline": "The season's fresh-movement read is complete.",
-              "detail": "Measured river flow is no longer scored for this completed seasonal Push window. This does not indicate current fish presence or absence.",
-              "tip": "Stop searching lower travel lanes for a new wave. Fish only established late-season holding water supported by Fish In River, or shift to another seasonal species.",
+              "score": 50,
+              "label": "Neutral",
+              "headline": "Water signals are neutral for a fresh movement event.",
+              "detail": "No elevated direct water signal is currently detected. This estimates movement-supporting conditions, not fish entry or abundance.",
+              "tip": "Keep Migration Stage primary and watch the next four-hour update for a developing event.",
               "reasonCodes": [
-                "push_tracking_complete"
+                "gauge_fresh",
+                "push_normal_flow_context"
               ],
-              "rulesVersion": "sheboygan-fall-brown-direct-push-v1",
-              "copyVersion": "river-run-copy-v38",
+              "components": {
+                "hydraulicBase": 0,
+                "hydraulicAdjustment": 0,
+                "temperatureModifier": 0,
+                "rainModifier": 0,
+                "hydraulicState": "normal",
+                "temperatureState": "supportive",
+                "rainRole": "missing",
+                "appliedCaps": []
+              },
               "model": "direct_event_state",
-              "evidenceConfidence": "Standard"
+              "evidenceConfidence": "Standard",
+              "directSignals": {
+                "hydraulic": {
+                  "level": 0,
+                  "phase": "neutral"
+                }
+              },
+              "rulesVersion": "sheboygan-fall-brown-direct-push-v1",
+              "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
               "status": "none_recorded",
@@ -427454,18 +427795,35 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "copyVersion": "river-run-copy-v38"
             },
             "push": {
-              "score": null,
-              "label": "Migration complete",
-              "headline": "The season's fresh-movement read is complete.",
-              "detail": "Measured river flow is no longer scored for this completed seasonal Push window. This does not indicate current fish presence or absence.",
-              "tip": "Stop searching lower travel lanes for a new wave. Fish only established late-season holding water supported by Fish In River, or shift to another seasonal species.",
+              "score": 50,
+              "label": "Neutral",
+              "headline": "Water signals are neutral for a fresh movement event.",
+              "detail": "No elevated direct water signal is currently detected. This estimates movement-supporting conditions, not fish entry or abundance.",
+              "tip": "Keep Migration Stage primary and watch the next four-hour update for a developing event.",
               "reasonCodes": [
-                "push_tracking_complete"
+                "gauge_fresh",
+                "push_normal_flow_context"
               ],
-              "rulesVersion": "sheboygan-fall-brown-direct-push-v1",
-              "copyVersion": "river-run-copy-v38",
+              "components": {
+                "hydraulicBase": 0,
+                "hydraulicAdjustment": 0,
+                "temperatureModifier": 0,
+                "rainModifier": 0,
+                "hydraulicState": "normal",
+                "temperatureState": "supportive",
+                "rainRole": "missing",
+                "appliedCaps": []
+              },
               "model": "direct_event_state",
-              "evidenceConfidence": "Standard"
+              "evidenceConfidence": "Standard",
+              "directSignals": {
+                "hydraulic": {
+                  "level": 0,
+                  "phase": "neutral"
+                }
+              },
+              "rulesVersion": "sheboygan-fall-brown-direct-push-v1",
+              "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
               "status": "none_recorded",
@@ -427924,18 +428282,35 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "copyVersion": "river-run-copy-v38"
             },
             "push": {
-              "score": null,
-              "label": "Migration complete",
-              "headline": "The season's fresh-movement read is complete.",
-              "detail": "Measured river flow is no longer scored for this completed seasonal Push window. This does not indicate current fish presence or absence.",
-              "tip": "Stop searching lower travel lanes for a new wave. Fish only established late-season holding water supported by Fish In River, or shift to another seasonal species.",
+              "score": 50,
+              "label": "Neutral",
+              "headline": "Water signals are neutral for a fresh movement event.",
+              "detail": "No elevated direct water signal is currently detected. This estimates movement-supporting conditions, not fish entry or abundance.",
+              "tip": "Keep Migration Stage primary and watch the next four-hour update for a developing event.",
               "reasonCodes": [
-                "push_tracking_complete"
+                "gauge_fresh",
+                "push_normal_flow_context"
               ],
-              "rulesVersion": "sheboygan-fall-brown-direct-push-v1",
-              "copyVersion": "river-run-copy-v38",
+              "components": {
+                "hydraulicBase": 0,
+                "hydraulicAdjustment": 0,
+                "temperatureModifier": 0,
+                "rainModifier": 0,
+                "hydraulicState": "normal",
+                "temperatureState": "supportive",
+                "rainRole": "missing",
+                "appliedCaps": []
+              },
               "model": "direct_event_state",
-              "evidenceConfidence": "Standard"
+              "evidenceConfidence": "Standard",
+              "directSignals": {
+                "hydraulic": {
+                  "level": 0,
+                  "phase": "neutral"
+                }
+              },
+              "rulesVersion": "sheboygan-fall-brown-direct-push-v1",
+              "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
               "status": "none_recorded",
@@ -433980,7 +434355,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -434411,7 +434786,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -434912,7 +435287,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -435429,7 +435804,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -435946,7 +436321,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -436463,7 +436838,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -436980,7 +437355,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -437497,7 +437872,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -438014,7 +438389,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -438531,7 +438906,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -439049,7 +439424,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -439567,7 +439942,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -440068,7 +440443,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -440569,7 +440944,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -441076,7 +441451,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -441583,7 +441958,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -442014,7 +442389,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -442445,7 +442820,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -442877,7 +443252,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         }
       ]
@@ -443400,7 +443775,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -443917,7 +444292,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -444434,7 +444809,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -444725,7 +445100,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -445243,7 +445618,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         }
       ]
@@ -445750,7 +446125,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -446267,7 +446642,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -446784,7 +447159,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -447301,7 +447676,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -447818,7 +448193,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -448335,7 +448710,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -448852,7 +449227,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -449370,7 +449745,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -449871,7 +450246,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -450378,7 +450753,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -450809,7 +451184,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -451240,7 +451615,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         }
       ]
@@ -451763,7 +452138,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         }
       ]
@@ -452286,7 +452661,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -452775,7 +453150,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -453272,7 +453647,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -453789,7 +454164,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         }
       ]
@@ -454228,7 +454603,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -454659,7 +455034,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -455160,7 +455535,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -455677,7 +456052,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -456194,7 +456569,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -456711,7 +457086,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -457228,7 +457603,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -457745,7 +458120,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -458262,7 +458637,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -458779,7 +459154,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -459297,7 +459672,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -459815,7 +460190,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -460316,7 +460691,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -460817,7 +461192,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -461324,7 +461699,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -461831,7 +462206,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -462262,7 +462637,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -462693,7 +463068,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -463125,7 +463500,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         }
       ]
@@ -463648,7 +464023,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -464165,7 +464540,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -464682,7 +465057,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -464973,7 +465348,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -465491,7 +465866,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         }
       ]
@@ -465998,7 +466373,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -466515,7 +466890,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -467032,7 +467407,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -467549,7 +467924,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -468066,7 +468441,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -468583,7 +468958,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -469100,7 +469475,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -469618,7 +469993,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -470119,7 +470494,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -470626,7 +471001,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -471057,7 +471432,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -471488,7 +471863,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         }
       ]
@@ -472011,7 +472386,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         }
       ]
@@ -472534,7 +472909,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -473023,7 +473398,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -473520,7 +473895,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -474037,7 +474412,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         }
       ]
@@ -474129,7 +474504,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "reasonCodes": [
                 "push_tracking_not_started"
               ],
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38",
               "model": "direct_event_state",
               "evidenceConfidence": "Lower"
@@ -474476,7 +474851,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -474560,7 +474935,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "reasonCodes": [
                 "push_tracking_not_started"
               ],
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38",
               "model": "direct_event_state",
               "evidenceConfidence": "Lower"
@@ -474907,7 +475282,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -474992,7 +475367,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "reasonCodes": [
                 "push_tracking_not_started"
               ],
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38",
               "model": "direct_event_state",
               "evidenceConfidence": "Lower"
@@ -475408,7 +475783,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -475511,7 +475886,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
                   "phase": "neutral"
                 }
               },
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
@@ -475925,7 +476300,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -476028,7 +476403,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
                   "phase": "neutral"
                 }
               },
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
@@ -476442,7 +476817,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -476545,7 +476920,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
                   "phase": "neutral"
                 }
               },
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
@@ -476959,7 +477334,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -477062,7 +477437,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
                   "phase": "neutral"
                 }
               },
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
@@ -477476,7 +477851,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -477579,7 +477954,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
                   "phase": "neutral"
                 }
               },
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
@@ -477993,7 +478368,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -478096,7 +478471,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
                   "phase": "neutral"
                 }
               },
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
@@ -478510,7 +478885,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -478613,7 +478988,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
                   "phase": "neutral"
                 }
               },
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
@@ -479027,7 +479402,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -479130,7 +479505,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
                   "phase": "neutral"
                 }
               },
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
@@ -479544,7 +479919,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -479647,7 +480022,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
                   "phase": "neutral"
                 }
               },
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
@@ -480061,7 +480436,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -480137,18 +480512,35 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "copyVersion": "river-run-copy-v38"
             },
             "push": {
-              "score": null,
-              "label": "Winter holding",
-              "headline": "The season's fresh-movement read is complete.",
-              "detail": "Measured river flow is no longer scored for this completed seasonal Push window. This does not indicate current fish presence or absence. The Horlick gauge is upstream of the supported corridor and the operated Steelhead Facility, so lower-river timing and magnitude may differ; treat this as directional context only.",
-              "tip": "Use the winter fishery read for activity and presentation decisions. Do not treat a muted Push as evidence that steelhead left the river.",
+              "score": 50,
+              "label": "Neutral",
+              "headline": "The lower-confidence upstream flow proxy is neutral.",
+              "detail": "No elevated direct water signal is currently detected. The Horlick gauge is upstream of the supported corridor and the operated Steelhead Facility, so lower-river timing and magnitude may differ; treat this as directional context only. This estimates movement-supporting conditions, not fish entry or abundance.",
+              "tip": "Keep Migration Stage primary and watch the next four-hour update for a developing event.",
               "reasonCodes": [
-                "push_tracking_complete"
+                "gauge_fresh",
+                "push_normal_flow_context"
               ],
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
-              "copyVersion": "river-run-copy-v38",
+              "components": {
+                "hydraulicBase": 0,
+                "hydraulicAdjustment": 0,
+                "temperatureModifier": 0,
+                "rainModifier": 0,
+                "hydraulicState": "normal",
+                "temperatureState": "transitional_warm",
+                "rainRole": "missing",
+                "appliedCaps": []
+              },
               "model": "direct_event_state",
-              "evidenceConfidence": "Lower"
+              "evidenceConfidence": "Lower",
+              "directSignals": {
+                "hydraulic": {
+                  "level": 0,
+                  "phase": "neutral"
+                }
+              },
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
+              "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
               "status": "none_recorded",
@@ -480561,7 +480953,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -480637,18 +481029,35 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "copyVersion": "river-run-copy-v38"
             },
             "push": {
-              "score": null,
-              "label": "Winter holding",
-              "headline": "The season's fresh-movement read is complete.",
-              "detail": "Measured river flow is no longer scored for this completed seasonal Push window. This does not indicate current fish presence or absence. The Horlick gauge is upstream of the supported corridor and the operated Steelhead Facility, so lower-river timing and magnitude may differ; treat this as directional context only.",
-              "tip": "Use the winter fishery read for activity and presentation decisions. Do not treat a muted Push as evidence that steelhead left the river.",
+              "score": 50,
+              "label": "Neutral",
+              "headline": "The lower-confidence upstream flow proxy is neutral.",
+              "detail": "No elevated direct water signal is currently detected. The Horlick gauge is upstream of the supported corridor and the operated Steelhead Facility, so lower-river timing and magnitude may differ; treat this as directional context only. This estimates movement-supporting conditions, not fish entry or abundance.",
+              "tip": "Keep Migration Stage primary and watch the next four-hour update for a developing event.",
               "reasonCodes": [
-                "push_tracking_complete"
+                "gauge_fresh",
+                "push_normal_flow_context"
               ],
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
-              "copyVersion": "river-run-copy-v38",
+              "components": {
+                "hydraulicBase": 0,
+                "hydraulicAdjustment": 0,
+                "temperatureModifier": 0,
+                "rainModifier": 0,
+                "hydraulicState": "normal",
+                "temperatureState": "transitional_warm",
+                "rainRole": "missing",
+                "appliedCaps": []
+              },
               "model": "direct_event_state",
-              "evidenceConfidence": "Lower"
+              "evidenceConfidence": "Lower",
+              "directSignals": {
+                "hydraulic": {
+                  "level": 0,
+                  "phase": "neutral"
+                }
+              },
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
+              "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
               "status": "none_recorded",
@@ -481061,7 +481470,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -481146,7 +481555,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "reasonCodes": [
                 "push_tracking_complete"
               ],
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38",
               "model": "direct_event_state",
               "evidenceConfidence": "Lower"
@@ -481510,7 +481919,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -481595,7 +482004,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "reasonCodes": [
                 "push_tracking_complete"
               ],
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38",
               "model": "direct_event_state",
               "evidenceConfidence": "Lower"
@@ -481959,7 +482368,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -482044,7 +482453,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "reasonCodes": [
                 "push_tracking_complete"
               ],
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38",
               "model": "direct_event_state",
               "evidenceConfidence": "Lower"
@@ -482391,7 +482800,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -482476,7 +482885,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "reasonCodes": [
                 "push_tracking_complete"
               ],
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38",
               "model": "direct_event_state",
               "evidenceConfidence": "Lower"
@@ -482823,7 +483232,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -482908,7 +483317,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "reasonCodes": [
                 "push_tracking_complete"
               ],
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38",
               "model": "direct_event_state",
               "evidenceConfidence": "Lower"
@@ -483255,7 +483664,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         }
       ]
@@ -483364,7 +483773,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
                   "phase": "neutral"
                 }
               },
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
@@ -483778,7 +484187,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -483881,7 +484290,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
                   "phase": "neutral"
                 }
               },
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
@@ -484295,7 +484704,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -484398,7 +484807,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
                   "phase": "neutral"
                 }
               },
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
@@ -484812,7 +485221,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -484915,7 +485324,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
                   "phase": "neutral"
                 }
               },
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
@@ -485103,7 +485512,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -485206,7 +485615,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
                   "phase": "neutral"
                 }
               },
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
@@ -485621,7 +486030,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         }
       ]
@@ -485712,7 +486121,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "reasonCodes": [
                 "push_tracking_not_started"
               ],
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38",
               "model": "direct_event_state",
               "evidenceConfidence": "Lower"
@@ -486128,7 +486537,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -486231,7 +486640,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
                   "phase": "neutral"
                 }
               },
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
@@ -486645,7 +487054,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -486748,7 +487157,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
                   "phase": "neutral"
                 }
               },
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
@@ -487162,7 +487571,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -487265,7 +487674,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
                   "phase": "neutral"
                 }
               },
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
@@ -487679,7 +488088,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -487782,7 +488191,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
                   "phase": "neutral"
                 }
               },
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
@@ -488196,7 +488605,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -488299,7 +488708,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
                   "phase": "neutral"
                 }
               },
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
@@ -488713,7 +489122,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -488816,7 +489225,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
                   "phase": "neutral"
                 }
               },
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
@@ -489230,7 +489639,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -489306,18 +489715,35 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "copyVersion": "river-run-copy-v38"
             },
             "push": {
-              "score": null,
-              "label": "Winter holding",
-              "headline": "The season's fresh-movement read is complete.",
-              "detail": "Measured river flow is no longer scored for this completed seasonal Push window. This does not indicate current fish presence or absence. The Horlick gauge is upstream of the supported corridor and the operated Steelhead Facility, so lower-river timing and magnitude may differ; treat this as directional context only.",
-              "tip": "Use the winter fishery read for activity and presentation decisions. Do not treat a muted Push as evidence that steelhead left the river.",
+              "score": 50,
+              "label": "Neutral",
+              "headline": "The lower-confidence upstream flow proxy is neutral.",
+              "detail": "No elevated direct water signal is currently detected. The Horlick gauge is upstream of the supported corridor and the operated Steelhead Facility, so lower-river timing and magnitude may differ; treat this as directional context only. This estimates movement-supporting conditions, not fish entry or abundance.",
+              "tip": "Keep Migration Stage primary and watch the next four-hour update for a developing event.",
               "reasonCodes": [
-                "push_tracking_complete"
+                "gauge_fresh",
+                "push_normal_flow_context"
               ],
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
-              "copyVersion": "river-run-copy-v38",
+              "components": {
+                "hydraulicBase": 0,
+                "hydraulicAdjustment": 0,
+                "temperatureModifier": 0,
+                "rainModifier": 0,
+                "hydraulicState": "normal",
+                "temperatureState": "transitional_warm",
+                "rainRole": "missing",
+                "appliedCaps": []
+              },
               "model": "direct_event_state",
-              "evidenceConfidence": "Lower"
+              "evidenceConfidence": "Lower",
+              "directSignals": {
+                "hydraulic": {
+                  "level": 0,
+                  "phase": "neutral"
+                }
+              },
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
+              "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
               "status": "none_recorded",
@@ -489730,7 +490156,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -489815,7 +490241,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "reasonCodes": [
                 "push_tracking_complete"
               ],
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38",
               "model": "direct_event_state",
               "evidenceConfidence": "Lower"
@@ -490162,7 +490588,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         }
       ]
@@ -490271,7 +490697,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
                   "phase": "neutral"
                 }
               },
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
@@ -490685,7 +491111,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         }
       ]
@@ -490794,7 +491220,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
                   "phase": "neutral"
                 }
               },
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
@@ -491208,7 +491634,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -491292,7 +491718,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "reasonCodes": [
                 "gauge_missing"
               ],
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38",
               "model": "direct_event_state",
               "evidenceConfidence": "Lower"
@@ -491697,7 +492123,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -491800,7 +492226,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
                   "phase": "neutral"
                 }
               },
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
@@ -492194,7 +492620,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -492297,7 +492723,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
                   "phase": "neutral"
                 }
               },
-              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v3",
+              "rulesVersion": "root-fall-steelhead-upstream-proxy-direct-push-v4",
               "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
@@ -492711,7 +493137,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         }
       ]
@@ -493150,7 +493576,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -493581,7 +494007,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -494082,7 +494508,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -494599,7 +495025,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -495116,7 +495542,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -495633,7 +496059,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -496150,7 +496576,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -496667,7 +497093,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -497184,7 +497610,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -497701,7 +498127,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -498218,7 +498644,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -498735,7 +499161,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -498811,18 +499237,35 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "copyVersion": "river-run-copy-v38"
             },
             "push": {
-              "score": null,
-              "label": "Migration complete",
-              "headline": "The season's fresh-movement read is complete.",
-              "detail": "Measured river flow is no longer scored for this completed seasonal Push window. This does not indicate current fish presence or absence. The Horlick gauge is upstream of the supported corridor and the operated Steelhead Facility, so lower-river timing and magnitude may differ; treat this as directional context only.",
-              "tip": "Stop searching lower travel lanes for a new wave. Fish only established late-season holding water supported by Fish In River, or shift to another seasonal species.",
+              "score": 50,
+              "label": "Neutral",
+              "headline": "The lower-confidence upstream flow proxy is neutral.",
+              "detail": "No elevated direct water signal is currently detected. The Horlick gauge is upstream of the supported corridor and the operated Steelhead Facility, so lower-river timing and magnitude may differ; treat this as directional context only. This estimates movement-supporting conditions, not fish entry or abundance.",
+              "tip": "Keep Migration Stage primary and watch the next four-hour update for a developing event.",
               "reasonCodes": [
-                "push_tracking_complete"
+                "gauge_fresh",
+                "push_normal_flow_context"
               ],
-              "rulesVersion": "root-fall-brown-upstream-proxy-direct-push-v3",
-              "copyVersion": "river-run-copy-v38",
+              "components": {
+                "hydraulicBase": 0,
+                "hydraulicAdjustment": 0,
+                "temperatureModifier": 0,
+                "rainModifier": 0,
+                "hydraulicState": "normal",
+                "temperatureState": "supportive",
+                "rainRole": "missing",
+                "appliedCaps": []
+              },
               "model": "direct_event_state",
-              "evidenceConfidence": "Lower"
+              "evidenceConfidence": "Lower",
+              "directSignals": {
+                "hydraulic": {
+                  "level": 0,
+                  "phase": "neutral"
+                }
+              },
+              "rulesVersion": "root-fall-brown-upstream-proxy-direct-push-v3",
+              "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
               "status": "none_recorded",
@@ -499235,7 +499678,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -499311,18 +499754,35 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "copyVersion": "river-run-copy-v38"
             },
             "push": {
-              "score": null,
-              "label": "Migration complete",
-              "headline": "The season's fresh-movement read is complete.",
-              "detail": "Measured river flow is no longer scored for this completed seasonal Push window. This does not indicate current fish presence or absence. The Horlick gauge is upstream of the supported corridor and the operated Steelhead Facility, so lower-river timing and magnitude may differ; treat this as directional context only.",
-              "tip": "Stop searching lower travel lanes for a new wave. Fish only established late-season holding water supported by Fish In River, or shift to another seasonal species.",
+              "score": 50,
+              "label": "Neutral",
+              "headline": "The lower-confidence upstream flow proxy is neutral.",
+              "detail": "No elevated direct water signal is currently detected. The Horlick gauge is upstream of the supported corridor and the operated Steelhead Facility, so lower-river timing and magnitude may differ; treat this as directional context only. This estimates movement-supporting conditions, not fish entry or abundance.",
+              "tip": "Keep Migration Stage primary and watch the next four-hour update for a developing event.",
               "reasonCodes": [
-                "push_tracking_complete"
+                "gauge_fresh",
+                "push_normal_flow_context"
               ],
-              "rulesVersion": "root-fall-brown-upstream-proxy-direct-push-v3",
-              "copyVersion": "river-run-copy-v38",
+              "components": {
+                "hydraulicBase": 0,
+                "hydraulicAdjustment": 0,
+                "temperatureModifier": 0,
+                "rainModifier": 0,
+                "hydraulicState": "normal",
+                "temperatureState": "supportive",
+                "rainRole": "missing",
+                "appliedCaps": []
+              },
               "model": "direct_event_state",
-              "evidenceConfidence": "Lower"
+              "evidenceConfidence": "Lower",
+              "directSignals": {
+                "hydraulic": {
+                  "level": 0,
+                  "phase": "neutral"
+                }
+              },
+              "rulesVersion": "root-fall-brown-upstream-proxy-direct-push-v3",
+              "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
               "status": "none_recorded",
@@ -499735,7 +500195,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -500236,7 +500696,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -500737,7 +501197,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -501169,7 +501629,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -501601,7 +502061,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -502033,7 +502493,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         }
       ]
@@ -502556,7 +503016,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -503073,7 +503533,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -503590,7 +504050,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -503881,7 +504341,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -504399,7 +504859,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         }
       ]
@@ -504906,7 +505366,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -505423,7 +505883,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -505940,7 +506400,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -506457,7 +506917,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -506974,7 +507434,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -507491,7 +507951,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -508008,7 +508468,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -508525,7 +508985,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -508601,18 +509061,35 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "copyVersion": "river-run-copy-v38"
             },
             "push": {
-              "score": null,
-              "label": "Migration complete",
-              "headline": "The season's fresh-movement read is complete.",
-              "detail": "Measured river flow is no longer scored for this completed seasonal Push window. This does not indicate current fish presence or absence. The Horlick gauge is upstream of the supported corridor and the operated Steelhead Facility, so lower-river timing and magnitude may differ; treat this as directional context only.",
-              "tip": "Stop searching lower travel lanes for a new wave. Fish only established late-season holding water supported by Fish In River, or shift to another seasonal species.",
+              "score": 50,
+              "label": "Neutral",
+              "headline": "The lower-confidence upstream flow proxy is neutral.",
+              "detail": "No elevated direct water signal is currently detected. The Horlick gauge is upstream of the supported corridor and the operated Steelhead Facility, so lower-river timing and magnitude may differ; treat this as directional context only. This estimates movement-supporting conditions, not fish entry or abundance.",
+              "tip": "Keep Migration Stage primary and watch the next four-hour update for a developing event.",
               "reasonCodes": [
-                "push_tracking_complete"
+                "gauge_fresh",
+                "push_normal_flow_context"
               ],
-              "rulesVersion": "root-fall-brown-upstream-proxy-direct-push-v3",
-              "copyVersion": "river-run-copy-v38",
+              "components": {
+                "hydraulicBase": 0,
+                "hydraulicAdjustment": 0,
+                "temperatureModifier": 0,
+                "rainModifier": 0,
+                "hydraulicState": "normal",
+                "temperatureState": "supportive",
+                "rainRole": "missing",
+                "appliedCaps": []
+              },
               "model": "direct_event_state",
-              "evidenceConfidence": "Lower"
+              "evidenceConfidence": "Lower",
+              "directSignals": {
+                "hydraulic": {
+                  "level": 0,
+                  "phase": "neutral"
+                }
+              },
+              "rulesVersion": "root-fall-brown-upstream-proxy-direct-push-v3",
+              "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
               "status": "none_recorded",
@@ -509025,7 +509502,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -509457,7 +509934,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         }
       ]
@@ -509980,7 +510457,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         }
       ]
@@ -510503,7 +510980,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -510992,7 +511469,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -511489,7 +511966,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         },
         {
@@ -512006,7 +512483,7 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "activityDisclaimer": "River Migration is not a wading, boating, floating, or personal-safety rating."
             },
             "engineVersion": "river-run-v1.14.0-onboarding-review",
-            "configVersion": "2026-09-03-root-upstream-proxy-direct-push-v3+seasonal-zone-v3-review"
+            "configVersion": "2026-12-08-root-december-steelhead-push+seasonal-zone-v3-review"
           }
         }
       ]
@@ -830959,18 +831436,40 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "copyVersion": "river-run-copy-v38"
             },
             "push": {
-              "score": null,
-              "label": "Migration complete",
-              "headline": "The season's fresh-movement read is complete.",
-              "detail": "Measured river flow is no longer scored for this completed seasonal Push window. This does not indicate current fish presence or absence.",
-              "tip": "Stop searching lower travel lanes for a new wave. Fish only established late-season holding water supported by Fish In River, or shift to another seasonal species.",
+              "score": 50,
+              "label": "Neutral",
+              "headline": "Water signals are neutral for a fresh movement event.",
+              "detail": "No elevated direct water signal is currently detected. This estimates movement-supporting conditions, not fish entry or abundance.",
+              "tip": "Keep Migration Stage primary and watch the next four-hour update for a developing event.",
               "reasonCodes": [
-                "push_tracking_complete"
+                "gauge_fresh",
+                "push_normal_flow_context",
+                "push_temperature_supportive"
               ],
-              "rulesVersion": "kewaunee-fall-brown-direct-push-v1",
-              "copyVersion": "river-run-copy-v38",
+              "components": {
+                "hydraulicBase": 0,
+                "hydraulicAdjustment": 0,
+                "temperatureModifier": 0,
+                "rainModifier": 0,
+                "hydraulicState": "normal",
+                "temperatureState": "supportive",
+                "rainRole": "missing",
+                "appliedCaps": []
+              },
               "model": "direct_event_state",
-              "evidenceConfidence": "Standard"
+              "evidenceConfidence": "Standard",
+              "directSignals": {
+                "hydraulic": {
+                  "level": 0,
+                  "phase": "neutral"
+                },
+                "temperature": {
+                  "level": 0,
+                  "phase": "neutral"
+                }
+              },
+              "rulesVersion": "kewaunee-fall-brown-direct-push-v1",
+              "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
               "status": "none_recorded",
@@ -831467,18 +831966,40 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "copyVersion": "river-run-copy-v38"
             },
             "push": {
-              "score": null,
-              "label": "Migration complete",
-              "headline": "The season's fresh-movement read is complete.",
-              "detail": "Measured river flow is no longer scored for this completed seasonal Push window. This does not indicate current fish presence or absence.",
-              "tip": "Stop searching lower travel lanes for a new wave. Fish only established late-season holding water supported by Fish In River, or shift to another seasonal species.",
+              "score": 50,
+              "label": "Neutral",
+              "headline": "Water signals are neutral for a fresh movement event.",
+              "detail": "No elevated direct water signal is currently detected. This estimates movement-supporting conditions, not fish entry or abundance.",
+              "tip": "Keep Migration Stage primary and watch the next four-hour update for a developing event.",
               "reasonCodes": [
-                "push_tracking_complete"
+                "gauge_fresh",
+                "push_normal_flow_context",
+                "push_temperature_supportive"
               ],
-              "rulesVersion": "kewaunee-fall-brown-direct-push-v1",
-              "copyVersion": "river-run-copy-v38",
+              "components": {
+                "hydraulicBase": 0,
+                "hydraulicAdjustment": 0,
+                "temperatureModifier": 0,
+                "rainModifier": 0,
+                "hydraulicState": "normal",
+                "temperatureState": "supportive",
+                "rainRole": "missing",
+                "appliedCaps": []
+              },
               "model": "direct_event_state",
-              "evidenceConfidence": "Standard"
+              "evidenceConfidence": "Standard",
+              "directSignals": {
+                "hydraulic": {
+                  "level": 0,
+                  "phase": "neutral"
+                },
+                "temperature": {
+                  "level": 0,
+                  "phase": "neutral"
+                }
+              },
+              "rulesVersion": "kewaunee-fall-brown-direct-push-v1",
+              "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
               "status": "none_recorded",
@@ -840987,18 +841508,40 @@ export const RIVER_RUN_ONBOARDING_REVIEW_GROUPS_BY_RUN_ID: Record<string, RiverR
               "copyVersion": "river-run-copy-v38"
             },
             "push": {
-              "score": null,
-              "label": "Migration complete",
-              "headline": "The season's fresh-movement read is complete.",
-              "detail": "Measured river flow is no longer scored for this completed seasonal Push window. This does not indicate current fish presence or absence.",
-              "tip": "Stop searching lower travel lanes for a new wave. Fish only established late-season holding water supported by Fish In River, or shift to another seasonal species.",
+              "score": 50,
+              "label": "Neutral",
+              "headline": "Water signals are neutral for a fresh movement event.",
+              "detail": "No elevated direct water signal is currently detected. This estimates movement-supporting conditions, not fish entry or abundance.",
+              "tip": "Keep Migration Stage primary and watch the next four-hour update for a developing event.",
               "reasonCodes": [
-                "push_tracking_complete"
+                "gauge_fresh",
+                "push_normal_flow_context",
+                "push_temperature_supportive"
               ],
-              "rulesVersion": "kewaunee-fall-brown-direct-push-v1",
-              "copyVersion": "river-run-copy-v38",
+              "components": {
+                "hydraulicBase": 0,
+                "hydraulicAdjustment": 0,
+                "temperatureModifier": 0,
+                "rainModifier": 0,
+                "hydraulicState": "normal",
+                "temperatureState": "supportive",
+                "rainRole": "missing",
+                "appliedCaps": []
+              },
               "model": "direct_event_state",
-              "evidenceConfidence": "Standard"
+              "evidenceConfidence": "Standard",
+              "directSignals": {
+                "hydraulic": {
+                  "level": 0,
+                  "phase": "neutral"
+                },
+                "temperature": {
+                  "level": 0,
+                  "phase": "neutral"
+                }
+              },
+              "rulesVersion": "kewaunee-fall-brown-direct-push-v1",
+              "copyVersion": "river-run-copy-v38"
             },
             "pushHistory": {
               "status": "none_recorded",

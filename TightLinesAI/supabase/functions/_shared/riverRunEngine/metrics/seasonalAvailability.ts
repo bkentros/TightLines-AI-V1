@@ -19,6 +19,10 @@ const FALL_TO_WINTER_RUN_IDS = new Set([
   ...MICHIGAN_WINTER_STEELHEAD_RIVERS.map((riverId) =>
     `${riverId}_fall_steelhead`
   ),
+  "salmon_ny_fall_steelhead",
+  "oak_orchard_fall_steelhead",
+  "lower_genesee_fall_steelhead",
+  "oswego_fall_steelhead",
   "milwaukee_fall_steelhead",
   "milwaukee_fall_brown_trout",
   "sheboygan_fall_steelhead",
@@ -74,4 +78,18 @@ export function isRunSeasonallyActive(
     return compareLocalDates(localDate, stage.window.endDate) <= 0;
   }
   return true;
+}
+
+// New York has a short public preview while fall remains the sole scored
+// report. Keep previews out of the background refresh and scoring windows.
+export function isRunListed(run: RiverRunProfile, localDate: string) {
+  if (isRunSeasonallyActive(run, localDate)) return true;
+  if (
+    !["salmon_ny", "lower_genesee", "oak_orchard", "oswego"].includes(
+      run.riverId,
+    ) || run.runType !== "holding" || run.species !== "steelhead" ||
+    run.season !== "winter"
+  ) return false;
+  const { window } = resolveRunStage(run, localDate);
+  return localDate >= window.preRunStartDate && localDate < window.startDate;
 }

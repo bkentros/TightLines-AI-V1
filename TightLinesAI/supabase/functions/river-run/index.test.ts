@@ -1106,7 +1106,7 @@ Deno.test("Betsie NOAA pilot is hidden on public, unauthorized, and older client
   }
 });
 
-Deno.test("NOAA reports cover every ungauged corridor and all 29 fall and winter profiles", async () => {
+Deno.test("NOAA reports cover every ungauged corridor and all 31 fall and winter profiles", async () => {
   const ungauged = RIVER_RUN_RIVER_PROFILES.filter((river) =>
     river.foundation?.reaches.length &&
     river.foundation.reaches.every((reach) => !reach.gaugeRepresented)
@@ -1236,7 +1236,7 @@ Deno.test("NOAA reports cover every ungauged corridor and all 29 fall and winter
       checked++;
     }
   }
-  assertEquals(checked, 29);
+  assertEquals(checked, 31);
 });
 
 Deno.test("NOAA rollout keeps authentication, release, and trial gates ahead of provider reads", async () => {
@@ -1437,7 +1437,7 @@ Deno.test("Every released fall report with a winter handoff keeps Push active th
     }
   }
   assertEquals(handoffs.size, winterRuns.length);
-  assertEquals(handoffs.size, 20);
+  assertEquals(handoffs.size, 24);
 });
 
 Deno.test("A stale completed Push refresh rebuilds during the handoff without invalidating a free replay", async () => {
@@ -1820,7 +1820,7 @@ Deno.test("owner-review catalog is admin-only and includes every released river"
     indiana.rivers.find((river: { riverId: string }) =>
       river.riverId === "trail_creek"
     ).runs.map((run: { species: string }) => run.species).sort(),
-    ["chinook_salmon", "coho_salmon"],
+    ["chinook_salmon", "coho_salmon", "steelhead"],
   );
   assertEquals(
     washington.rivers.map((river: { riverId: string }) => river.riverId)
@@ -1847,7 +1847,7 @@ Deno.test("owner-review catalog is admin-only and includes every released river"
         river.runs.length,
       ],
     ).sort(),
-    [["lower_genesee", 3], ["oak_orchard", 4], ["oswego", 4], ["salmon_ny", 4]],
+    [["lower_genesee", 4], ["oak_orchard", 5], ["oswego", 5], ["salmon_ny", 5]],
   );
 });
 
@@ -3991,7 +3991,7 @@ Deno.test("thrown provider failures degrade to unavailable inputs", async () => 
   assertEquals(body.fishability.label, "Unavailable");
 });
 
-Deno.test("winter candidates require owner review, client support and authentication", async () => {
+Deno.test("winter phase one is public while phase two requires supported owner access", async () => {
   const clientCapabilities = "winter-steelhead-review-v1";
   const createAdminClient = () =>
     new MockClient({ email: "brandonkentros@icloud.com" });
@@ -4021,7 +4021,11 @@ Deno.test("winter candidates require owner review, client support and authentica
     assertEquals(response.status, 200);
     const body = await response.text();
     for (const id of ids) {
-      assertEquals(body.includes(id + "_winter_steelhead"), expected, id);
+      assertEquals(
+        body.includes(id + "_winter_steelhead"),
+        ids.indexOf(id) < 5 || expected,
+        id,
+      );
     }
   }
   const path =
@@ -4057,5 +4061,61 @@ Deno.test("winter candidates require owner review, client support and authentica
     assertEquals(body.activity.score, null);
     assertEquals(body.push.score, null);
     assertEquals(body.runStage.winterHoldingContext, ids.indexOf(id) < 4);
+  }
+});
+
+Deno.test("Phase 1 public release on both client paths preserves active fall reads until winter starts", async () => {
+  const now = new Date("2026-12-25T18:00:00Z");
+  for (
+    const clientCapabilities of ["", "river-run-noaa-v1,river-turbidity-v1"]
+  ) {
+    const catalog = await handleRiverRunRequestBase(
+      request("/rivers", { clientCapabilities }),
+      { publicEnabled: true, now, releasedRunIds: "all" },
+    );
+    const body = await catalog.text();
+    for (
+      const riverId of [
+        "salmon_ny",
+        "lower_genesee",
+        "oak_orchard",
+        "oswego",
+        "trail_creek",
+      ]
+    ) {
+      const runId = riverId + "_winter_steelhead";
+      assert(body.includes(runId), runId);
+      const trail = riverId === "trail_creek";
+      if (!trail) assert(body.includes(riverId + "_fall_steelhead"));
+      const response = await handleRiverRunRequestBase(
+        request(
+          "/snapshot?riverId=" + riverId + "&runId=" + runId +
+            "&presentationState=" + (trail ? "IN" : "NY"),
+          { clientCapabilities },
+        ),
+        {
+          publicEnabled: true,
+          now,
+          createAdminClient: () => new MockClient(),
+          weatherSnapshot: {},
+          gaugeObservations: [],
+          waterTemperatureObservationsBySource: {},
+          fetchFn: async () => new Response(null, { status: 503 }),
+        },
+      );
+      assertEquals(response.status, 200, runId);
+      const data = await json(response);
+      assertEquals(data.accessTier, "angler");
+      assertEquals(data.runStage.stage, trail ? "building" : "pre_run");
+      assertEquals(data.fishInRiver.score !== null, trail);
+      if (!trail) {
+        assertEquals(data.activity, null);
+        assert(
+          data.runStage.detail.includes(
+            riverId === "oswego" ? "2027-01-11" : "2026-12-29",
+          ),
+        );
+      }
+    }
   }
 });

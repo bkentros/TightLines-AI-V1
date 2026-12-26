@@ -63,19 +63,25 @@ const expectedSpeciesCounts = new Map([
   ["sheboygan", 6],
   ["root", 6],
   ["bois_brule", 4],
-  ["salmon_ny", 4],
-  ["oak_orchard", 4],
-  ["lower_genesee", 3],
+  ["salmon_ny", 5],
+  ["oak_orchard", 5],
+  ["lower_genesee", 4],
   ["green", 2],
   ["puyallup", 2],
   ["cowlitz", 2],
-  ["trail_creek", 2],
+  ["trail_creek", 3],
   ["kewaunee_river", 6],
   ["clackamas", 2],
   ["manitowoc", 6],
-  ["oswego", 4],
+  ["oswego", 5],
 ]);
 const expectedRunIds = new Set([
+  "salmon_ny_winter_steelhead",
+  "oak_orchard_winter_steelhead",
+  "lower_genesee_winter_steelhead",
+  "oswego_winter_steelhead",
+  "trail_creek_winter_steelhead",
+
   "pere_marquette_fall_chinook",
   "pere_marquette_fall_coho",
   "pere_marquette_fall_steelhead",
@@ -195,8 +201,8 @@ assert(
   `Expected 27 rivers, received ${report.riverCount}.`,
 );
 assert(
-  report.runCount === 103,
-  `Expected 103 runs, received ${report.runCount}.`,
+  report.runCount === 108,
+  `Expected 108 runs, received ${report.runCount}.`,
 );
 for (const river of report.rivers) {
   assert(

@@ -268,7 +268,9 @@ const invariants = {
 };
 const counterfactuals = deterministicCounterfactuals();
 const report = {
-  auditVersion: !existing
+  auditVersion: existing?.publicAudit.auditVersion.endsWith("-release-v1")
+    ? existing.publicAudit.auditVersion
+    : !existing
     ? `${runId}-winter-review-v1`
     : `${runId}-wisconsin-winter-pass2-replay-v1`,
   runId,
@@ -299,6 +301,23 @@ const report = {
     rows.flatMap((row) => row.blocks.map((block) => block.score)),
   ),
   dayLabels: counts(rows.map((row) => row.label)),
+  ...(existing?.publicAudit.auditVersion.endsWith("-release-v1")
+    ? {
+      stageBlocks: [...new Set(rows.map((r) => r.stage))].flatMap((stage) => {
+        const days = rows.filter((r) => r.stage === stage);
+        return ["early", "middle", "late"].map((block, index) => {
+          const scores = days.map((r) => r.blocks[index].score);
+          return {
+            stage,
+            block,
+            days: days.length,
+            samples: scores.length,
+            ...summary(scores),
+          };
+        });
+      }),
+    }
+    : {}),
   byMonth: groupBy(rows, (row) => row.date.slice(5, 7)),
   byAirPattern: airProxy ? groupBy(rows, (row) => row.airPattern) : null,
   byFlowBand: usesRiver ? groupBy(rows, (row) => row.flowBand) : null,
