@@ -194,7 +194,11 @@ export function parseUsgsWaterTemperature(input: {
       continue;
     }
     const observedAt = normalizeIso(properties.time);
-    const value = Number(properties.value);
+    const raw = properties.value;
+    const value =
+      typeof raw === "number" || (typeof raw === "string" && raw.trim())
+        ? Number(raw)
+        : NaN;
     const unit = String(properties.unit_of_measure ?? "").toLowerCase();
     if (!observedAt || !Number.isFinite(value)) {
       rejectedObservationCount++;

@@ -71,6 +71,15 @@ Deno.test("USGS water-temperature parser enforces site/parameter/unit and conver
           properties: {
             monitoring_location_id: "USGS-04122500",
             parameter_code: "00010",
+            time: "2026-09-20T19:15:00Z",
+            value: null,
+            unit_of_measure: "degC",
+          },
+        },
+        {
+          properties: {
+            monitoring_location_id: "USGS-04122500",
+            parameter_code: "00010",
             time: "2026-09-20T19:30:00Z",
             value: 15,
             unit_of_measure: "degC",
@@ -90,7 +99,7 @@ Deno.test("USGS water-temperature parser enforces site/parameter/unit and conver
   });
   assertEquals(parsed.observations.length, 1);
   assertEquals(parsed.observations[0].waterTempF, 59);
-  assertEquals(parsed.rejectedObservationCount, 1);
+  assertEquals(parsed.rejectedObservationCount, 2);
 });
 
 Deno.test("fresh primary measured temperature wins and uses a three-hour median", () => {

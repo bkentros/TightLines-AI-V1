@@ -148,6 +148,33 @@ for (const target of targets) {
     const second = await readSnapshot(target, userToken);
     firstConditions = objectField(first.body, "riverConditions");
     const secondConditions = objectField(second.body, "riverConditions");
+    const gauge = objectField(second.body, "gauge");
+    const sameSourceFresh = arrayField(secondConditions, "metrics").map(
+      asObject,
+    ).some((m) =>
+      m.siteId && m.siteId === gauge.siteId &&
+      m.metric === gauge.primaryMetric &&
+      m.freshness === "fresh" && numberOrNull(m.value) != null
+    );
+    if (
+      sameSourceFresh && numberOrNull(gauge.value) == null &&
+      objectField(second.body, "fishability").label === "Unavailable"
+    ) {
+      throw new Error(
+        target.riverId +
+          " has a fresh station reading but scoring has no gauge input.",
+      );
+    }
+    if (
+      target.riverId === "pere_marquette" &&
+      arrayField(secondConditions, "metrics").map(asObject).some((m) =>
+        m.metric === "water_temp_f" && m.value != null &&
+        ["pm_bowman_temperature", "pm_m37_temperature"].includes(
+          String(m.sourceId),
+        )
+      ) &&
+      !String(secondConditions.limitation).includes("backup station")
+    ) throw new Error("Missing backup temperature context warning");
     const engineVersion = stringField(first.body, "engineVersion");
     if (engineVersion !== expectedEngineVersion) {
       throw new Error(
@@ -361,7 +388,20 @@ function auditMetric(
   } else {
     warning.push("current reading unavailable");
   }
-  if (id === "turbidity_fnu") {
+  const pmBackup = riverId === "pere_marquette" && id === "water_temp_f" &&
+    ["pm_bowman_temperature", "pm_m37_temperature"].includes(
+      requiredString(metric, "sourceId"),
+    );
+  if (pmBackup && value != null) {
+    if (Object.keys(seasonal).length) {
+      throw new Error(
+        "Pere Marquette backup must not inherit the Maple Leaf baseline.",
+      );
+    }
+    warning.push(
+      "No verified five-year seasonal context for this backup station.",
+    );
+  } else if (id === "turbidity_fnu") {
     if (stringField(metric, "unit") !== "FNU") {
       throw new Error(`${riverId} turbidity must retain the FNU unit.`);
     }

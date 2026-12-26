@@ -4171,3 +4171,99 @@ Deno.test("Phase 2 public subscriber snapshots work without review and retain co
     }
   }
 });
+
+Deno.test("a missing winter score retries in the same slot after cooldown without changing the slot", async () => {
+  const client = new MockClient();
+  const run = RIVER_RUN_RUN_PROFILES.find((r) =>
+    r.runId === "big_manistee_winter_steelhead"
+  )!;
+  const river = RIVER_RUN_RIVER_PROFILES.find((r) =>
+    r.riverId === run.riverId
+  )!;
+  const query = "/snapshot?riverId=big_manistee&runId=" + run.runId;
+  const read = async (
+    minute: string,
+    gaugeObservations: NormalizedGaugeObservation[],
+  ) => {
+    const response = await handleRiverRunRequest(request(query), {
+      createAdminClient: () => client,
+      now: new Date("2026-12-26T17:" + minute + ":00Z"),
+      gaugeObservations,
+      weatherSnapshot: {},
+      seasonalContextsByMetric: { flow_cfs: null, water_temp_f: null },
+      fetchFn: async () => new Response(null, { status: 503 }),
+    });
+    assertEquals(response.status, 200);
+    return json(response);
+  };
+  const healthy = [{
+    ...gaugeObservation,
+    siteId: river.hydraulicSources[0].siteId,
+    observedAt: "2026-12-26T17:00:00Z",
+    flow_cfs: 1820,
+    gage_height_ft: 8.84,
+  }];
+  const first = await read("01", []);
+  assertEquals(first.fishability.score, null);
+  assertEquals((await read("02", healthy)).fishability.score, null);
+  const recovered = await read("07", healthy);
+  assert(recovered.fishability.score > 0);
+  assertEquals(first.refreshSlot, recovered.refreshSlot);
+  const writes = client.upserts.filter((w) =>
+    w.table === "river_run_condition_refreshes"
+  );
+  assertEquals(writes.length, 1);
+  assertEquals(client.rows.river_run_condition_refreshes.length, 1);
+  assertEquals(
+    client.rows.river_run_condition_refreshes[0].condition_refresh_at,
+    "2026-12-26T17:07:00.000Z",
+  );
+  const degraded = await read("15", []);
+  assertEquals(degraded.fishability.score, recovered.fishability.score);
+});
+
+Deno.test("internal refresh detects unavailable scoring alongside fresh matching Gauge Read", async () => {
+  const client = new MockClient();
+  const run = RIVER_RUN_RUN_PROFILES.find((r) =>
+    r.runId === "clackamas_fall_coho"
+  )!;
+  const river = RIVER_RUN_RIVER_PROFILES.find((r) =>
+    r.riverId === run.riverId
+  )!;
+  const invoke = async (
+    minute: string,
+    gaugeObservations: NormalizedGaugeObservation[],
+  ) =>
+    await handleRiverRunRequest(
+      request("/internal/refresh", {
+        method: "POST",
+        internalKey: "correct-internal-secret",
+      }),
+      {
+        createAdminClient: () => client,
+        internalSecret: "correct-internal-secret",
+        runs: [run],
+        now: new Date("2026-12-26T17:" + minute + ":00Z"),
+        gaugeObservations,
+        weatherSnapshot: {},
+        seasonalContextsByMetric: { flow_cfs: null, water_temp_f: null },
+        fetchFn: async () => new Response(null, { status: 503 }),
+      },
+    );
+  await invoke("01", []);
+  const observations = [{
+    ...gaugeObservation,
+    siteId: river.hydraulicSources[0].siteId,
+    observedAt: "2026-12-26T17:00:00Z",
+    flow_cfs: 4790,
+    gage_height_ft: 26.67,
+  }];
+  const second = await invoke("02", observations);
+  const report = await json(second);
+  assertEquals(report.failedCount, 1);
+  assertEquals(second.status, 503);
+  assert(report.results[0].missingScores.includes("fishability"));
+  const repaired = await invoke("08", observations);
+  assertEquals(repaired.status, 200);
+  assertEquals((await json(repaired)).results[0].missingScores, []);
+});

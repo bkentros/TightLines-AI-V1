@@ -27,6 +27,7 @@ export type SupabaseLikeClient = {
 };
 
 export type SupabaseLikeQuery = {
+  update?(values: Record<string, unknown>): SupabaseLikeQuery;
   select(columns?: string): SupabaseLikeQuery;
   upsert(
     row: Record<string, unknown>,

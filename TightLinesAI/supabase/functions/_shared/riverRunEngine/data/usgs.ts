@@ -87,7 +87,7 @@ export async function fetchUsgsInstantaneousValues(input: {
     return await fetchUsgsContinuousPages({
       fetchFn: input.fetchFn,
       initialUrl: `${USGS_CONTINUOUS_URL}?${params.toString()}`,
-    });
+    }).catch(() => null);
   }));
   if (payloads.every((payload) => payload == null)) return null;
   return {

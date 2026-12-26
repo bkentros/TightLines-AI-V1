@@ -1,3 +1,9 @@
+import {
+  retryDue,
+  scoreHealth,
+  sharedObservations,
+  wouldLoseScore,
+} from "./scoreRecovery.ts";
 import { refreshBatches } from "./refreshBatches.ts";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import {
@@ -146,6 +152,20 @@ function riverConditionsForClient(
   req: Request,
   conditions: RiverLiveConditions,
 ): RiverLiveConditions {
+  if (conditions.riverId === "pere_marquette") {
+    const temperature = conditions.metrics.find((m) =>
+      m.metric === "water_temp_f"
+    );
+    if (temperature?.value != null && !temperature.seasonalContext) {
+      const reason = temperature.sourceId === "pm_maple_leaf_temperature"
+        ? "A five-year seasonal comparison is unavailable for this date."
+        : "This backup station has no verified five-year seasonal comparison. Maple Leaf averages apply only to Maple Leaf.";
+      conditions = {
+        ...conditions,
+        limitation: [conditions.limitation, reason].filter(Boolean).join(" "),
+      };
+    }
+  }
   if (clientHasCapability(req, TURBIDITY_CLIENT_CAPABILITY)) return conditions;
   const metrics = conditions.metrics.filter((metric) =>
     metric.metric !== "turbidity_fnu"
@@ -711,7 +731,7 @@ export async function handleRiverRunRequest(
     return rateLimitExceededResponse(rateLimit, corsHeaders());
   }
   try {
-    const providerFetch = deps.fetchFn ?? fetch;
+    const providerFetch = sharedObservations(deps.fetchFn ?? fetch);
     const [result, riverConditions, fishCounts, modeled] = await Promise.all([
       readOrBuildSnapshot({
         client,
@@ -960,7 +980,7 @@ async function handleOwnerReviewSnapshot(
     (document) => document.river.riverId === riverId,
   )?.configVersion ?? staticConfigurationVersionForRun(runId);
   const engineVersion = deps.engineVersion ?? ENGINE_VERSION;
-  const providerFetch = deps.fetchFn ?? fetch;
+  const providerFetch = sharedObservations(deps.fetchFn ?? fetch);
 
   try {
     const [result, riverConditions, fishCounts, modeled] = await Promise.all([
@@ -1444,7 +1464,7 @@ async function handleInternalRefresh(
       ? [{ river, run }]
       : [];
   });
-  if (!batch.length && new Set(targets.map(t => t.river.riverId)).size > 3) {
+  if (!batch.length && new Set(targets.map((t) => t.river.riverId)).size > 3) {
     // Use only the project URL and anonymous gateway key from the runtime.
     // Never forward the internal credential to a request-supplied host.
     const root = Deno.env.get("SUPABASE_URL");
@@ -1485,7 +1505,7 @@ async function handleInternalRefresh(
       });
     }
   }
-  const providerFetch = deps.fetchFn ?? fetch;
+  const providerFetch = sharedObservations(deps.fetchFn ?? fetch);
   const fishCountResults: Array<Record<string, unknown>> = [];
   for (const target of fishCountSources.values()) {
     try {
@@ -1535,7 +1555,6 @@ async function handleInternalRefresh(
       allowTestOverrides: false,
     });
     try {
-      const providerFetch = deps.fetchFn ?? fetch;
       const [snapshot, riverConditions] = await Promise.all([
         readOrBuildSnapshot({
           client,
@@ -1568,7 +1587,20 @@ async function handleInternalRefresh(
           seasonalContextsByMetric: deps.seasonalContextsByMetric,
         }),
       ]);
+      const health = scoreHealth(
+        target.run,
+        snapshot.condition,
+        riverConditions,
+      );
+      if (health.missingScores.length) {
+        console.warn("[river-run] scoring inputs incomplete", {
+          runId: target.run.runId,
+          ...health,
+        });
+      }
+      if (health.inconsistent) failed++;
       results.push({
+        ...health,
         riverId: target.river.riverId,
         runId: target.run.runId,
         localDate: timing.localDate,
@@ -1600,6 +1632,10 @@ async function handleInternalRefresh(
     {
       refreshedAt: now.toISOString(),
       targetCount: targets.length,
+      incompleteScoreCount:
+        results.filter((r) =>
+          Array.isArray(r.missingScores) && r.missingScores.length > 0
+        ).length,
       fishCountSourceCount: fishCountSources.size,
       failedCount: failed,
       results,
@@ -1877,7 +1913,11 @@ async function readOrBuildConditionRefresh(input: {
       input.dailySnapshot.runStage.window,
       input.localDate,
     );
-  if (cached.data && !needsPushRefresh) {
+  const retry = cached.data && !needsPushRefresh &&
+      retryDue(input.run, cached.data, input.refreshAtUtc)
+    ? cached.data
+    : null;
+  if (cached.data && !needsPushRefresh && !retry) {
     const timingObservation = await upsertTimingObservationFromConditionRefresh(
       input.client,
       cached.data,
@@ -2126,7 +2166,7 @@ async function readOrBuildConditionRefresh(input: {
       engineVersion: input.engineVersion,
       configVersion: input.configVersion,
     });
-    return await storeConditionRefresh(input, built);
+    return await storeConditionRefresh(input, built, retry);
   }
 
   const observedRun = requireObservedRun(input.run);
@@ -2243,7 +2283,7 @@ async function readOrBuildConditionRefresh(input: {
     engineVersion: input.engineVersion,
     configVersion: input.configVersion,
   });
-  return await storeConditionRefresh(input, built);
+  return await storeConditionRefresh(input, built, retry);
 }
 
 async function storeConditionRefresh(
@@ -2252,12 +2292,19 @@ async function storeConditionRefresh(
     refreshAtUtc: string;
   },
   built: RiverRunConditionRefresh,
+  retry: StoredConditionRefresh | null,
 ): Promise<StoredConditionRefresh> {
   const stored: StoredConditionRefresh = {
     ...built,
     conditionRefreshAt: input.refreshAtUtc,
   };
-  const upserted = await upsertConditionRefresh(input.client, stored);
+  // Never trade a valid score for a different provider outage on a retry.
+  if (retry && wouldLoseScore(retry, stored)) return retry;
+  const upserted = await upsertConditionRefresh(
+    input.client,
+    stored,
+    retry?.conditionRefreshAt,
+  );
   throwOnStorageError("store condition refresh", upserted.error);
   const resolved = upserted.data ?? stored;
   const timingObservation = await upsertTimingObservationFromConditionRefresh(

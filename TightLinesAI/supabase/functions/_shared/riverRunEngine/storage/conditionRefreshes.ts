@@ -92,14 +92,29 @@ export function deserializeConditionRefresh(
 export async function upsertConditionRefresh(
   client: SupabaseLikeClient,
   refresh: StoredConditionRefresh,
+  previousRefreshAt?: string,
 ): Promise<RiverRunStorageResult<StoredConditionRefresh>> {
-  const response = await client
-    .from(CONDITION_REFRESH_TABLE)
-    .upsert(serializeConditionRefresh(refresh), {
-      onConflict: CONDITION_REFRESH_ON_CONFLICT,
-    })
-    .select()
-    .maybeSingle();
+  const query = client.from(CONDITION_REFRESH_TABLE);
+  const row = serializeConditionRefresh(refresh);
+  // A concurrent user or the hourly job may already have repaired this slot.
+  // Only replace the exact incomplete row we read.
+  if (previousRefreshAt && !query.update) {
+    throw new Error("Conditional updates unavailable");
+  }
+  const write = previousRefreshAt
+    ? query.update!(row)
+      .eq("river_id", row.river_id).eq("run_id", row.run_id)
+      .eq("local_date", row.local_date).eq("refresh_slot", row.refresh_slot)
+      .eq("engine_version", row.engine_version).eq(
+        "config_version",
+        row.config_version,
+      )
+      .eq("condition_refresh_at", previousRefreshAt)
+    : query.upsert(row, { onConflict: CONDITION_REFRESH_ON_CONFLICT });
+  const response = await write.select().maybeSingle();
+  if (previousRefreshAt && !response.error && !response.data) {
+    return await getConditionRefresh(client, refresh);
+  }
 
   const error = storageError(response.error);
   if (error) return { data: null, found: false, error };

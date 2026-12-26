@@ -50,6 +50,10 @@ export async function refreshBatches(
   await Promise.all([worker(), worker(), worker()]);
   return {
     targetCount: targets.length,
+    incompleteScoreCount:
+      results.filter((r) =>
+        Array.isArray(r.missingScores) && r.missingScores.length > 0
+      ).length,
     failedCount,
     results,
     fishCountResults,

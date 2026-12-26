@@ -823,16 +823,30 @@ async function fetchGaugeObservations(
   refreshAtUtc: string,
 ): Promise<NormalizedGaugeObservation[]> {
   try {
-    const payload = await fetchUsgsInstantaneousValues({
-      fetchFn,
-      siteId: source.siteId,
-      metrics: source.availableMetrics,
-      // Retain the last readable observation during a multi-day provider fault
-      // so the UI can show when the station last produced usable data.
-      period: "P7D",
-      endAtUtc: refreshAtUtc,
-    });
-    return parseUsgsInstantaneousValues(payload ?? {}, source.siteId);
+    // Share the scoring request first. Only widen history for a missing
+    // metric so a long outage can still show the last observation time.
+    const read = async (period: string, metrics = source.availableMetrics) =>
+      parseUsgsInstantaneousValues(
+        await fetchUsgsInstantaneousValues({
+          fetchFn,
+          siteId: source.siteId,
+          metrics,
+          period,
+          endAtUtc: refreshAtUtc,
+        }) ?? {},
+        source.siteId,
+      );
+    const recent = await read("P2D");
+    const missing = source.availableMetrics.filter((m) =>
+      !recent.some((o) => metricValue(o, m) != null)
+    );
+    if (!missing.length) return recent;
+    const history = await read("P7D", missing).catch(() => []);
+    return history.length
+      ? [...history, ...recent].sort((a, b) =>
+        a.observedAt.localeCompare(b.observedAt)
+      )
+      : recent;
   } catch {
     return [];
   }
