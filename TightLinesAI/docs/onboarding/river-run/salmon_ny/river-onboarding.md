@@ -6,7 +6,7 @@
 
 **Research date:** 2026-08-31
 
-**Status:** `release_authorized`
+**Status:** `released`
 
 **Guide:** `docs/river_run_onboarding.md`
 
@@ -273,3 +273,7 @@ Air pattern 60%, light 40%. Maximum 64 today and 62 tomorrow. Confidence is Limi
 [Full replay](../../../audits/river-run-salmon-ny-winter-steelhead-activity-replay.json) · [100 sampled dates](../../../audits/river-run-salmon-ny-winter-steelhead-review-100.csv) · [Phase record](../../../audits/river-run-winter-steelhead-expansion.md)
 
 Recheck on a regulation change, changed access or barrier operation, loss of the scoped source, new adult-return data or altered client seasonal rendering. No schema or cron change.
+
+### December 25, 2026 production check
+
+Both legacy and current public catalogs list `salmon_ny_winter_steelhead`. Subscriber snapshots verified the public preview until December 29. The iOS and Android production update targets runtime 1.19. See the [release verification record](../../../audits/river-run-winter-steelhead-expansion.md#production-verification).

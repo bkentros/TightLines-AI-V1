@@ -1,6 +1,6 @@
 # River Run winter steelhead review · December 25, 2026
 
-The five Phase 1 winter reports are authorized for direct public release. Four Pacific Northwest profiles remain private and Green and Puyallup remain on research hold. The five public dossiers contain the final stage and block tables. No phase 2 report is authorized for release.
+The five Phase 1 winter reports are public. Four Pacific Northwest profiles remain private and Green and Puyallup remain on research hold. The five public dossiers contain the final stage and block tables. No phase 2 report is authorized for release.
 
 ## How to onboard a river
 
@@ -48,3 +48,13 @@ The initial measured-water formula produced a median of 77 on very high flows in
 Use the existing public subscription and trial rules. The New York winter listings open as previews on December 21. They show the handoff date and no winter scores before activation. Trail Creek models migration through March. The existing fall thresholds on Oswego remain hydraulic only. The temperature metadata matches the shared biology records. Phase 2 stays outside the public list.
 
 Version 1.19 iOS build 46 and Android build 28 use the production update channel. The server delivers the existing winter report contract and optional entry and weather-source flags. The client update distinguishes migration from holding, labels weather-only starts and filters winter access. Older installs can retain their bundled winter heading and access list. Preserve version 105 behavior from Git f60a62bc and mobile group 714068f4-70df-48ab-9678-48a04c9cfa40 as the rollback references. The linked migration histories agree and the static catalog needs no database change.
+
+## Production verification
+
+- December 25, 2026 Eastern. Release revision `257c3c47` reached the production channel for iOS and Android 1.19 in group `582b50b1-7f9f-4f30-b339-8506620ce051`. App delivery was checked through EAS and live HTTP responses. No physical device test was performed.
+- Both capability sets retained all 86 earlier listings and added exactly five. The 91 seasonal listings can include a river in multiple states. The 108 configured public runs include other seasons. Authenticated reads verified the four previews and Trail Creek scoring. Oswego's flow and height were available without a current temperature.
+- Historical QA covered 1,991 Phase 1 river-days, 500 sampled dates, 42 access entries, 38,690 UI cases and 59 visual checks. Linked migrations matched through `20261209180000`. Static configuration required no database change.
+- The protected hourly refresh already returned HTTP 546 before launch. Function v107 split the work into at most three concurrent batches of up to three rivers each. Refresh 4956 completed all 84 active targets with zero failures in 17.849 seconds. The existing cron, Vault credentials and public authentication remain unchanged.
+- Final function v108, revision `cad6654a`, remained active with JWT verification enabled. Refresh 4957 completed 84 of 84 targets in 11.468 seconds. Both public catalog comparisons and all ten Phase 1 snapshot checks passed again. The final automated engine and route suite passed 651 tests.
+- The 27-river audit and targeted rechecks passed 26 rivers, including all five here. USGS reported null discharge with ICE qualifiers for Bois Brule and Manitowoc. The parser now preserves missing values and the live cache rejects those spurious ice zeros. Both rivers passed on recheck. Pere Marquette had a current temperature but lacked a seasonal comparison before and after release. Retain the five-year evidence threshold and recheck the historical feed separately.
+- If a regression requires rollback, the prior 1.19 update group was `714068f4-70df-48ab-9678-48a04c9cfa40`. The pre-release function source is at `f60a62bc`. Reverify catalog and refresh outcomes after any rollback.

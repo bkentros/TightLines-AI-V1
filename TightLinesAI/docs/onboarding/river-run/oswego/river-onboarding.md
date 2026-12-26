@@ -3,7 +3,7 @@
 **River ID:** `oswego`
 **State:** `NY`
 **Research cutoff:** 2026-09-02
-**Status:** `release_authorized`
+**Status:** `released`
 **Target gate:** `released`
 **Public state:** Existing fall catalog live. The winter release record below supersedes earlier review notes.
 
@@ -167,3 +167,7 @@ Air pattern 50%, discharge 25%, light 25%. Maximum 69. Confidence is Limited. Ai
 [Full replay](../../../audits/river-run-oswego-winter-steelhead-activity-replay.json) · [100 sampled dates](../../../audits/river-run-oswego-winter-steelhead-review-100.csv) · [Phase record](../../../audits/river-run-winter-steelhead-expansion.md)
 
 Recheck on a regulation change, changed access or barrier operation, loss of the scoped source, new adult-return data or altered client seasonal rendering. No schema or cron change.
+
+### December 25, 2026 production check
+
+Both legacy and current public catalogs list `oswego_winter_steelhead`. Subscriber snapshots verified the public preview until January 11. The iOS and Android production update targets runtime 1.19. See the [release verification record](../../../audits/river-run-winter-steelhead-expansion.md#production-verification).
