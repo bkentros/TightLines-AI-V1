@@ -74,7 +74,9 @@ async function riverRunGet<TResponse>(
     Accept: "application/json",
     apikey: supabaseAnonKey,
     Authorization: `Bearer ${supabaseAnonKey}`,
-    "x-finfindr-river-run-capabilities": RIVER_RUN_CLIENT_CAPABILITIES,
+    "x-finfindr-river-run-capabilities": path.startsWith("review/")
+      ? RIVER_RUN_CLIENT_CAPABILITIES + ",winter-steelhead-review-v1"
+      : RIVER_RUN_CLIENT_CAPABILITIES,
   };
 
   if (options.requireAuth) {

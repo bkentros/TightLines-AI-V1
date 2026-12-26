@@ -23,20 +23,24 @@ export type RunStageResult = PrimitiveDisplay & {
   stagingContext: boolean;
   broadBuildingContext: boolean;
   winterHoldingContext: boolean;
+  winterEntry?: boolean;
+  weatherOnlyWinter?: boolean;
   window: DateWindow;
 };
 
 export function resolveRunStage(
-  run: Pick<
-    RiverRunProfile,
-    | "runWindow"
-    | "riverId"
-    | "historicalPresence"
-    | "species"
-    | "runType"
-    | "handoff"
-    | "runStageCopyStrategy"
-  >,
+  run:
+    & Pick<
+      RiverRunProfile,
+      | "runWindow"
+      | "riverId"
+      | "historicalPresence"
+      | "species"
+      | "runType"
+      | "handoff"
+      | "runStageCopyStrategy"
+    >
+    & Partial<Pick<RiverRunProfile, "activity">>,
   localDate: string,
 ): RunStageResult {
   const window = resolveActiveRunWindow(run, localDate);
@@ -60,6 +64,34 @@ export function resolveRunStage(
     stage === "post_run" && compareLocalDates(localDate, window.endDate) > 0;
 
   const opportunity = resolveRunOpportunityCopyContext(run.historicalPresence);
+  if (run.runType === "winter_run") {
+    const label = {
+      pre_run: "Before winter entry",
+      beginning: "Early winter entry",
+      building: "Winter return building",
+      peak: "Peak winter return",
+      tapering: "Winter return tapering",
+      ending: "Late winter return",
+      post_run: "Winter return complete",
+    }[stage];
+    return {
+      stage,
+      copyStrategy,
+      stagingContext,
+      broadBuildingContext,
+      winterHoldingContext: false,
+      winterEntry: true,
+      window,
+      label,
+      headline: "Winter Steelhead · " + label,
+      detail:
+        "The seasonal calendar tracks returning adults. It cannot confirm a fresh push, fish counts or open water.",
+      tip:
+        "Check the current reach rules and access restrictions before planning a trip.",
+      reasonCodes: [stageReasonCode(stage)],
+      copyVersion: RIVER_RUN_COPY_VERSION,
+    };
+  }
   if (run.runType === "holding") {
     const riverName = winterRiverName(run.riverId);
     const speciesName = anglerSpeciesName(run.species);
@@ -84,9 +116,14 @@ export function resolveRunStage(
         label: "Core winter hold",
         headline:
           `${riverName} ${speciesName} are in the core winter holding period.`,
-        detail: brownTrout
-          ? "Presence changes slowly now; the explicitly scoped winter Activity inputs rank conditional feeding windows without turning harbor weather into measured river temperature."
-          : "Presence changes slowly now; measured water temperature, its recent trend, daylight, clouds, and hydraulic shape drive the daily response read.",
+        detail:
+          run.activity?.winterTemperatureMode === "air_temperature_proxy" &&
+            !brownTrout
+            ? run.activity.scopeCopy ??
+              "Air temperature provides limited context only."
+            : brownTrout
+            ? "Presence changes slowly now; the explicitly scoped winter Activity inputs rank conditional feeding windows without turning harbor weather into measured river temperature."
+            : "Presence changes slowly now; measured water temperature, its recent trend, daylight, clouds, and hydraulic shape drive the daily response read.",
         tip:
           "Favor stable or gradually warming water and verify the exact reach, ice, access, and safety conditions before fishing.",
         reason: "stage_core_winter_holding" as const,
@@ -130,11 +167,14 @@ export function resolveRunStage(
       stagingContext: false,
       broadBuildingContext: false,
       winterHoldingContext: active,
+      ...(run.activity?.dataMode === "weather_only"
+        ? { weatherOnlyWinter: true }
+        : {}),
       window,
       label: winterPhase.label,
       headline: winterPhase.headline,
       whereToStart: active
-        ? "Use Spot Finder to compare every audited section in the supported winter corridor. Favor legal, depth-stable holding water with nearby current, and treat Activity as measured-reach guidance rather than whole-river conditions."
+        ? "Use Spot Finder to compare every audited section in the supported winter corridor. Favor legal, depth-stable holding water with nearby current, and treat Activity as local guidance rather than whole-river conditions."
         : undefined,
       detail: winterPhase.detail,
       tip: winterPhase.tip,
@@ -524,6 +564,10 @@ export function resolveRunStage(
 }
 
 function winterRiverName(riverId: string): string {
+  if (riverId === "salmon_ny") return "Salmon River";
+  if (riverId === "oak_orchard") return "Oak Orchard";
+  if (riverId === "lower_genesee") return "Lower Genesee";
+  if (riverId === "oswego") return "Oswego";
   return riverId === "pere_marquette"
     ? "Pere Marquette"
     : riverId === "big_manistee"

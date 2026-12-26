@@ -1,0 +1,50 @@
+# River Run winter steelhead review · December 25, 2026
+
+Nine hidden candidates across two phases. The local owner-review catalog requires an authenticated admin and the winter-steelhead-review-v1 client capability. Public release lists are unchanged. Nothing was deployed. The two Puget Sound rivers remain research_incomplete. The nine implemented candidates remain at research_incomplete pending reconciliation of the provisional strength and timing estimates, access and in-season rules. Automated behavior checks alone do not establish biological accuracy or owner acceptance.
+
+## How to onboard a river
+
+1. Establish adult winter returns separately from stocking, juvenile observations, summer fish and other species. Confirm each legal reach, barrier, access site and seasonal exception. Record a hold when biological evidence exceeds the available fishing corridor.
+2. Decide whether winter describes fish already inside the river or a distinct return. For retained fish, interpolate the last active fall day, carry its exact fraction and ceiling across midnight and check for overlap. For fresh arrivals, define the entry, building, peak and decline independently. Do not reuse Chinook or Coho abundance, terminal mortality, timing or Push thresholds.
+3. Resolve source IDs against the actual reach. Measured water uses temperature, trend, light and hydraulics at 45/20/20/15 percent. A flow and air proxy uses air pattern, flow and light at 50/25/25. Weather alone uses air and light at 60/40. Proxy confidence stays Limited. The score ceilings are 69 for flow plus air and 64 today or 62 tomorrow for weather alone. Rain earns no direct credit.
+4. Verify the preferred starts and alternatives for holding fish. For migration, show only approach direction at the beginning and use the audited inland sections as the return builds. Exclude off-corridor gauges, restricted access and unsupported movement claims. These candidates do not activate live Push or comparative Migration Timing.
+5. Test normal and leap years, stage copy, source outages, Spot Finder, public isolation, cold versus favorable conditions and warming versus large swings. Replay five seasons using hourly Open-Meteo weather and available daily USGS data. Review 100 distinct dates per river. Reconcile any model changes with the underlying biological evidence before publishing.
+
+## Phase 1 · New York and Indiana
+
+The [DEC steelhead guide](https://dec.ny.gov/things-to-do/freshwater-fishing/places-to-fish/great-lakes-niagara-river-st-lawrence-river/steelhead-fishing-lake-ontario-tributaries) and [Great Lakes fishing guide](https://extapps.dec.ny.gov/docs/fish_marine_pdf/glfishing.pdf) support winter opportunities. The four New York reports measure retained opportunity only. Their review windows stop February 28, leaving spring and leap day outside the model. The [DEC special rules](https://dec.ny.gov/things-to-do/freshwater-fishing/regulations/great-lakes-tributaries) remain reach-specific.
+
+| River and replay | Review window | River-specific decision | Usable days | Activity median / 90th percentile |
+|---|---|---|---:|---:|
+| [Salmon](river-run-salmon-ny-winter-steelhead-activity-replay.json) | Dec 29 – Feb 28 | Carry 90.94% of the 9/10 ceiling. Pineville weather only. Keep the middle corridor as the suggested start, check releases separately and omit Upper Fly in winter. | 310 | 21 / 52 |
+| [Oak Orchard](river-run-oak-orchard-winter-steelhead-activity-replay.json) | Dec 29 – Feb 28 | Carry 91.25% of 8/10. Use Waterport weather in the middle corridor. Shelby is separated by the dam and reservoir. | 310 | 24 / 54 |
+| [Lower Genesee](river-run-lower-genesee-winter-steelhead-activity-replay.json) | Dec 29 – Feb 28 | Carry 91.25% of 7/10. Rochester weather provides context for the gorge. Exclude gauges above the falls. | 310 | 23 / 53 |
+| [Oswego](river-run-oswego-winter-steelhead-activity-replay.json) | Jan 11 – Feb 28 | Carry 19.5% of 7/10 after the January 10 endpoint. Use Lock 7 flow (04249000) and air. Check the unusually low winter plateau against local observations. Power operations and backwater limit interpretation. | 245 | 24 / 54 |
+| [Trail Creek](river-run-trail-creek-winter-steelhead-activity-replay.json) | Oct 20 – Mar 31 | Separate the incoming winter run from Skamania. Model the main return in February and March at a provisional 6/10. Use Springland discharge (04095300) and air. End at the barrier and exclude the upper section. | 816 | 26 / 57 |
+
+[Indiana DNR](https://www.in.gov/dnr/fish-and-wildlife/fishing/lake-michigan-fishing/) documents a mid-to-late October start and the largest winter returns in February and March. The exact February 25 peak is a review estimate.
+
+## Phase 2 · Washington and Oregon
+
+| River and replay | Review window | River-specific decision | Usable days | Activity median / 90th percentile |
+|---|---|---|---:|---:|
+| [Cowlitz](river-run-cowlitz-winter-steelhead-activity-replay.json) | Dec 15 – Apr 30 | Late return, provisional 7/10 and April 10 crest. Castle Rock flow (14243000) and air apply to the lower reach. Keep Blue Creek and the barrier distinct. | 686 | 58 / 65 |
+| [Clackamas](river-run-clackamas-winter-steelhead-activity-replay.json) | Dec 1 – Mar 31 | Provisional 7/10 and February 20 crest. Oregon City (14211010) provides measured water and flow for the lower river. Stop below River Mill. | 606 | 74 / 86 |
+| [Umpqua mainstem](river-run-umpqua-mainstem-winter-steelhead-activity-replay.json) | Dec 1 – Mar 31 | Provisional 6/10 and February 1 crest. Elkton (14321000) flow and air apply to the middle mainstem. Stop at River Forks and exclude tributary counts. | 606 | 50 / 61 |
+| [North Umpqua](river-run-north-umpqua-winter-steelhead-activity-replay.json) | Dec 15 – Mar 31 | Provisional 6/10 and March 1 crest. Use Winchester (14319500) flow and temperature for the lower reach. Exclude Idleyld and upper fly water. | 536 | 73 / 86 |
+| Green / Duwamish | Hold | Native steelhead occur. The former early winter hatchery fishery cannot be assumed to persist. Several game-fish reaches end December 31 and closures interrupt the corridor. | — | — |
+| Puyallup | Hold | The app stops at the Carbon confluence. The January provision applies upstream of that limit. A separate supported access corridor would be needed. | — | — |
+
+Review [Tacoma Power adult returns](https://www.mytpu.org/wp-content/uploads/11-27-2026-Weekly-Graphs_2.pdf) and [fisheries committee summaries](https://www.mytpu.org/wp-content/uploads/2025-Final-FTC-Meeting-Summaries.pdf) separately from catch rates. Oregon evidence includes [ODFW Willamette](https://myodfw.com/recreation-report/fishing-report/willamette-zone), [Southwest](https://myodfw.com/recreation-report/fishing-report/southwest-zone), [Winchester counts](https://www.dfw.state.or.us/fish/fish_counts/winchester/2025/Apr_2025.pdf) and the [North Umpqua seasonal closure notice](https://myodfw.com/news/steelhead-angling-north-umpqua-river-closed-aug-10-nov-30). The Puget Sound exclusions follow the [Washington reach rules](https://app.leg.wa.gov/wac/default.aspx?cite=220-312-040), [Green River environmental review](https://wdfw.wa.gov/sites/default/files/hgmp-esa-documents/NEPA%20Documents/Soos%20Creek%20%28Green%20River%29/Duwmaish%20Green%20River%20Final%20EIS.pdf) and [NOAA population review](https://wdfw.wa.gov/sites/default/files/publications/01508/wdfw01508.pdf). Recheck emergency orders before any release.
+
+## What the replays showed
+
+The 2021–22 through 2025–26 seasons produced 4,425 scored river-days. Oswego starts in January, so its replay years are 2022–26. One Clackamas day and six North Umpqua days lacked temperature and used constrained scores. The 900 sampled rows beside the JSON files cover the five active stages. These are input and scoring checks. They do not measure fishing success, historical openings, abundance or a probability of catching a fish.
+
+The initial measured-water formula produced a median of 77 on very high flows in both Oregon rivers. The revised candidate scales the response using each gauge's upper ideal, high-fishable and blowout thresholds. Very-high-flow medians fell to 39 on Clackamas and 43 on North Umpqua. The overall medians remain higher than on proxy rivers. Confirm the hydraulic boundaries and frequency of top ratings with local evidence. The five entry calendars share a provisional normalized shape with independent dates. Exact peaks and numerical ceilings require review against adult passage or creel records.
+
+## Before public release
+
+- Reconcile the private Oswego and Clackamas fall Push temperature metadata with the existing shared biology definitions. Public settings are unchanged. Integrate New York's paired fall profiles and verify Push Watch through the last fall day at promotion.
+- Confirm seasonal access, emergency orders, current provider reads and the rendered app experience with an authenticated owner build. The local review endpoint includes the candidates for capable admins. Installed builds have not been updated.
+- Keep the review gate closed until owner acceptance and separate release authorization. Recheck public catalogs and snapshots after deployment.

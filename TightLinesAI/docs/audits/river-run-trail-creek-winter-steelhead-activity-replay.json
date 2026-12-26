@@ -1,0 +1,278 @@
+{
+  "auditVersion": "trail_creek_winter_steelhead-winter-review-v1",
+  "runId": "trail_creek_winter_steelhead",
+  "species": "steelhead",
+  "rulesVersion": "trail_creek-winter-steelhead-activity-v1",
+  "mode": "air_temperature_proxy",
+  "replayYears": "2021-2025",
+  "sourceMethod": {
+    "weather": "Open-Meteo archived hourly light, cloud, precipitation, and 2 m air temperature at trail_creek_springland_weather; UTC observations are converted through America/Chicago historical timezone rules.",
+    "hydraulics": "USGS 04095300 approved daily mean discharge, used only for trail_creek_barrier_corridor.",
+    "waterTemperature": "No measured-water series is accepted. A capped multi-day air-temperature pattern is used only as Limited proxy context and is never labeled water temperature."
+  },
+  "expectedDays": 816,
+  "usableDays": 816,
+  "coveragePercent": 100,
+  "missing": {
+    "flow": 0,
+    "priorFlow": 0,
+    "measuredWaterTemperature": 0,
+    "measuredWaterHistory": 0,
+    "hourlyWeather": 0,
+    "airTemperatureHistory": 0
+  },
+  "dayScore": {
+    "min": 7,
+    "p10": 13,
+    "median": 26,
+    "p90": 57,
+    "max": 67,
+    "mean": 32.15
+  },
+  "blockScore": {
+    "min": 5,
+    "p10": 13,
+    "median": 26,
+    "p90": 57,
+    "max": 67,
+    "mean": 31.96
+  },
+  "dayLabels": {
+    "Active": 44,
+    "Inactive": 213,
+    "Moderate": 241,
+    "Reserved": 318
+  },
+  "byMonth": {
+    "10": {
+      "days": 60,
+      "scores": {
+        "min": 7,
+        "p10": 13,
+        "median": 52,
+        "p90": 59,
+        "max": 65,
+        "mean": 43.05
+      }
+    },
+    "11": {
+      "days": 150,
+      "scores": {
+        "min": 7,
+        "p10": 24,
+        "median": 52,
+        "p90": 60,
+        "max": 67,
+        "mean": 43.89
+      }
+    },
+    "12": {
+      "days": 155,
+      "scores": {
+        "min": 7,
+        "p10": 18,
+        "median": 29,
+        "p90": 61,
+        "max": 66,
+        "mean": 37.49
+      }
+    },
+    "01": {
+      "days": 155,
+      "scores": {
+        "min": 7,
+        "p10": 13,
+        "median": 21,
+        "p90": 52,
+        "max": 61,
+        "mean": 27.44
+      }
+    },
+    "02": {
+      "days": 141,
+      "scores": {
+        "min": 7,
+        "p10": 7,
+        "median": 23,
+        "p90": 50,
+        "max": 59,
+        "mean": 25.79
+      }
+    },
+    "03": {
+      "days": 155,
+      "scores": {
+        "min": 7,
+        "p10": 7,
+        "median": 20,
+        "p90": 43,
+        "max": 59,
+        "mean": 21.74
+      }
+    }
+  },
+  "byAirPattern": {
+    "cooling": {
+      "days": 118,
+      "scores": {
+        "min": 13,
+        "p10": 13,
+        "median": 48,
+        "p90": 56,
+        "max": 61,
+        "mean": 41.81
+      }
+    },
+    "gradual_warming": {
+      "days": 102,
+      "scores": {
+        "min": 13,
+        "p10": 42,
+        "median": 57,
+        "p90": 63,
+        "max": 67,
+        "mean": 52.55
+      }
+    },
+    "large_swing": {
+      "days": 384,
+      "scores": {
+        "min": 7,
+        "p10": 7,
+        "median": 22,
+        "p90": 28,
+        "max": 33,
+        "mean": 20.35
+      }
+    },
+    "persistent_cold": {
+      "days": 82,
+      "scores": {
+        "min": 16,
+        "p10": 20,
+        "median": 23,
+        "p90": 26,
+        "max": 30,
+        "mean": 23.2
+      }
+    },
+    "stable": {
+      "days": 58,
+      "scores": {
+        "min": 13,
+        "p10": 13,
+        "median": 55,
+        "p90": 61,
+        "max": 66,
+        "mean": 48.45
+      }
+    },
+    "variable": {
+      "days": 72,
+      "scores": {
+        "min": 13,
+        "p10": 13,
+        "median": 54,
+        "p90": 60,
+        "max": 62,
+        "mean": 47.46
+      }
+    }
+  },
+  "byFlowBand": {
+    "blown_out": {
+      "days": 122,
+      "scores": {
+        "min": 7,
+        "p10": 7,
+        "median": 7,
+        "p90": 13,
+        "max": 13,
+        "mean": 9.8
+      }
+    },
+    "high_fishable": {
+      "days": 237,
+      "scores": {
+        "min": 14,
+        "p10": 19,
+        "median": 29,
+        "p90": 57,
+        "max": 63,
+        "mean": 36.73
+      }
+    },
+    "ideal": {
+      "days": 305,
+      "scores": {
+        "min": 15,
+        "p10": 19,
+        "median": 27,
+        "p90": 60,
+        "max": 67,
+        "mean": 36.13
+      }
+    },
+    "low": {
+      "days": 52,
+      "scores": {
+        "min": 14,
+        "p10": 17,
+        "median": 53,
+        "p90": 56,
+        "max": 58,
+        "mean": 42.69
+      }
+    },
+    "very_high": {
+      "days": 96,
+      "scores": {
+        "min": 12,
+        "p10": 17,
+        "median": 25,
+        "p90": 48,
+        "max": 55,
+        "mean": 30.25
+      }
+    },
+    "very_low": {
+      "days": 4,
+      "scores": {
+        "min": 43,
+        "p10": 43,
+        "median": 48,
+        "p90": 49,
+        "max": 52,
+        "mean": 48
+      }
+    }
+  },
+  "spread": {
+    "min": 0,
+    "p10": 0,
+    "median": 0,
+    "p90": 3,
+    "max": 7,
+    "mean": 1.06
+  },
+  "counterfactuals": {
+    "cold": 24,
+    "favorable": 61,
+    "gradualWarming": 59,
+    "largeSwing": 28
+  },
+  "invariants": {
+    "incompleteDaylightBlocks": 0,
+    "dailyScoreOutsideBlockRange": 0,
+    "proxyConfidenceNotLimited": 0,
+    "proxyCeilingBroken": 0,
+    "scopeCopyMissing": 0,
+    "rainReceivedIndependentCredit": 0,
+    "wrongSpeciesCopy": 0
+  },
+  "reviewSampleSize": 100,
+  "limitations": [
+    "Activity is a conditional responsiveness estimate, not abundance, migration, catch probability, access, ice, or safety.",
+    "Modeled air is capped Limited context and cannot establish actual water temperature or whole-river conditions."
+  ]
+}

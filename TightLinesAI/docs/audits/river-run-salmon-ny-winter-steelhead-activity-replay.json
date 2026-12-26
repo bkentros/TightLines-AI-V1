@@ -1,0 +1,178 @@
+{
+  "auditVersion": "salmon_ny_winter_steelhead-winter-review-v1",
+  "runId": "salmon_ny_winter_steelhead",
+  "species": "steelhead",
+  "rulesVersion": "salmon_ny-winter-steelhead-activity-v1",
+  "mode": "air_temperature_proxy",
+  "replayYears": "2021-2025",
+  "sourceMethod": {
+    "weather": "Open-Meteo archived hourly light, cloud, precipitation, and 2 m air temperature at salmon_ny_pineville_weather; UTC observations are converted through America/New_York historical timezone rules.",
+    "hydraulics": "No hydraulic series is scored; weather does not infer river level or clarity.",
+    "waterTemperature": "No measured-water series is accepted. A capped multi-day air-temperature pattern is used only as Limited proxy context and is never labeled water temperature."
+  },
+  "expectedDays": 310,
+  "usableDays": 310,
+  "coveragePercent": 100,
+  "missing": {
+    "flow": 0,
+    "priorFlow": 0,
+    "measuredWaterTemperature": 0,
+    "measuredWaterHistory": 0,
+    "hourlyWeather": 0,
+    "airTemperatureHistory": 0
+  },
+  "dayScore": {
+    "min": 10,
+    "p10": 14,
+    "median": 21,
+    "p90": 52,
+    "max": 61,
+    "mean": 26.43
+  },
+  "blockScore": {
+    "min": 8,
+    "p10": 14,
+    "median": 21,
+    "p90": 52,
+    "max": 61,
+    "mean": 26.26
+  },
+  "dayLabels": {
+    "Active": 1,
+    "Inactive": 131,
+    "Moderate": 69,
+    "Reserved": 109
+  },
+  "byMonth": {
+    "12": {
+      "days": 15,
+      "scores": {
+        "min": 16,
+        "p10": 19,
+        "median": 31,
+        "p90": 55,
+        "max": 58,
+        "mean": 36.33
+      }
+    },
+    "01": {
+      "days": 155,
+      "scores": {
+        "min": 10,
+        "p10": 14,
+        "median": 21,
+        "p90": 52,
+        "max": 61,
+        "mean": 27.23
+      }
+    },
+    "02": {
+      "days": 140,
+      "scores": {
+        "min": 11,
+        "p10": 14,
+        "median": 21,
+        "p90": 49,
+        "max": 56,
+        "mean": 24.49
+      }
+    }
+  },
+  "byAirPattern": {
+    "cooling": {
+      "days": 21,
+      "scores": {
+        "min": 37,
+        "p10": 38,
+        "median": 44,
+        "p90": 50,
+        "max": 54,
+        "mean": 44.29
+      }
+    },
+    "gradual_warming": {
+      "days": 24,
+      "scores": {
+        "min": 47,
+        "p10": 50,
+        "median": 52,
+        "p90": 56,
+        "max": 61,
+        "mean": 53.04
+      }
+    },
+    "large_swing": {
+      "days": 177,
+      "scores": {
+        "min": 10,
+        "p10": 13,
+        "median": 17,
+        "p90": 26,
+        "max": 33,
+        "mean": 18.44
+      }
+    },
+    "persistent_cold": {
+      "days": 58,
+      "scores": {
+        "min": 14,
+        "p10": 16,
+        "median": 21,
+        "p90": 25,
+        "max": 26,
+        "mean": 20.84
+      }
+    },
+    "stable": {
+      "days": 15,
+      "scores": {
+        "min": 45,
+        "p10": 45,
+        "median": 50,
+        "p90": 56,
+        "max": 58,
+        "mean": 51.07
+      }
+    },
+    "variable": {
+      "days": 15,
+      "scores": {
+        "min": 40,
+        "p10": 42,
+        "median": 52,
+        "p90": 55,
+        "max": 58,
+        "mean": 50.2
+      }
+    }
+  },
+  "byFlowBand": null,
+  "spread": {
+    "min": 0,
+    "p10": 0,
+    "median": 1,
+    "p90": 3,
+    "max": 6,
+    "mean": 1.14
+  },
+  "counterfactuals": {
+    "cold": 20,
+    "favorable": 54,
+    "gradualWarming": 53,
+    "largeSwing": 26
+  },
+  "invariants": {
+    "incompleteDaylightBlocks": 0,
+    "dailyScoreOutsideBlockRange": 0,
+    "proxyConfidenceNotLimited": 0,
+    "proxyCeilingBroken": 0,
+    "scopeCopyMissing": 0,
+    "rainReceivedIndependentCredit": 0,
+    "wrongSpeciesCopy": 0
+  },
+  "reviewSampleSize": 100,
+  "limitations": [
+    "Activity is a conditional responsiveness estimate, not abundance, migration, catch probability, access, ice, or safety.",
+    "Modeled air is capped Limited context and cannot establish actual water temperature or whole-river conditions."
+  ]
+}

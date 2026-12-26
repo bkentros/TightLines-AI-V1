@@ -1,0 +1,178 @@
+{
+  "auditVersion": "oak_orchard_winter_steelhead-winter-review-v1",
+  "runId": "oak_orchard_winter_steelhead",
+  "species": "steelhead",
+  "rulesVersion": "oak_orchard-winter-steelhead-activity-v1",
+  "mode": "air_temperature_proxy",
+  "replayYears": "2021-2025",
+  "sourceMethod": {
+    "weather": "Open-Meteo archived hourly light, cloud, precipitation, and 2 m air temperature at oak_orchard_waterport_weather; UTC observations are converted through America/New_York historical timezone rules.",
+    "hydraulics": "No hydraulic series is scored; weather does not infer river level or clarity.",
+    "waterTemperature": "No measured-water series is accepted. A capped multi-day air-temperature pattern is used only as Limited proxy context and is never labeled water temperature."
+  },
+  "expectedDays": 310,
+  "usableDays": 310,
+  "coveragePercent": 100,
+  "missing": {
+    "flow": 0,
+    "priorFlow": 0,
+    "measuredWaterTemperature": 0,
+    "measuredWaterHistory": 0,
+    "hourlyWeather": 0,
+    "airTemperatureHistory": 0
+  },
+  "dayScore": {
+    "min": 11,
+    "p10": 15,
+    "median": 24,
+    "p90": 54,
+    "max": 61,
+    "mean": 30.82
+  },
+  "blockScore": {
+    "min": 8,
+    "p10": 15,
+    "median": 24,
+    "p90": 54,
+    "max": 61,
+    "mean": 30.62
+  },
+  "dayLabels": {
+    "Active": 5,
+    "Inactive": 85,
+    "Moderate": 99,
+    "Reserved": 121
+  },
+  "byMonth": {
+    "12": {
+      "days": 15,
+      "scores": {
+        "min": 17,
+        "p10": 18,
+        "median": 46,
+        "p90": 57,
+        "max": 61,
+        "mean": 40.33
+      }
+    },
+    "01": {
+      "days": 155,
+      "scores": {
+        "min": 11,
+        "p10": 15,
+        "median": 24,
+        "p90": 55,
+        "max": 61,
+        "mean": 31.92
+      }
+    },
+    "02": {
+      "days": 140,
+      "scores": {
+        "min": 11,
+        "p10": 15,
+        "median": 23,
+        "p90": 51,
+        "max": 60,
+        "mean": 28.57
+      }
+    }
+  },
+  "byAirPattern": {
+    "cooling": {
+      "days": 23,
+      "scores": {
+        "min": 33,
+        "p10": 38,
+        "median": 45,
+        "p90": 51,
+        "max": 56,
+        "mean": 45.35
+      }
+    },
+    "gradual_warming": {
+      "days": 36,
+      "scores": {
+        "min": 41,
+        "p10": 45,
+        "median": 55,
+        "p90": 60,
+        "max": 61,
+        "mean": 53.5
+      }
+    },
+    "large_swing": {
+      "days": 133,
+      "scores": {
+        "min": 11,
+        "p10": 14,
+        "median": 20,
+        "p90": 27,
+        "max": 34,
+        "mean": 20.28
+      }
+    },
+    "persistent_cold": {
+      "days": 69,
+      "scores": {
+        "min": 14,
+        "p10": 16,
+        "median": 21,
+        "p90": 24,
+        "max": 26,
+        "mean": 20.84
+      }
+    },
+    "stable": {
+      "days": 25,
+      "scores": {
+        "min": 42,
+        "p10": 45,
+        "median": 51,
+        "p90": 56,
+        "max": 59,
+        "mean": 51.08
+      }
+    },
+    "variable": {
+      "days": 24,
+      "scores": {
+        "min": 40,
+        "p10": 42,
+        "median": 50,
+        "p90": 53,
+        "max": 54,
+        "mean": 48.83
+      }
+    }
+  },
+  "byFlowBand": null,
+  "spread": {
+    "min": 0,
+    "p10": 0,
+    "median": 1,
+    "p90": 4,
+    "max": 10,
+    "mean": 1.31
+  },
+  "counterfactuals": {
+    "cold": 20,
+    "favorable": 54,
+    "gradualWarming": 53,
+    "largeSwing": 26
+  },
+  "invariants": {
+    "incompleteDaylightBlocks": 0,
+    "dailyScoreOutsideBlockRange": 0,
+    "proxyConfidenceNotLimited": 0,
+    "proxyCeilingBroken": 0,
+    "scopeCopyMissing": 0,
+    "rainReceivedIndependentCredit": 0,
+    "wrongSpeciesCopy": 0
+  },
+  "reviewSampleSize": 100,
+  "limitations": [
+    "Activity is a conditional responsiveness estimate, not abundance, migration, catch probability, access, ice, or safety.",
+    "Modeled air is capped Limited context and cannot establish actual water temperature or whole-river conditions."
+  ]
+}

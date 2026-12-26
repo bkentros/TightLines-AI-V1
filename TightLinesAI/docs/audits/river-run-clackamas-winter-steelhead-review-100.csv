@@ -1,0 +1,101 @@
+run_id,date,stage,score,label,confidence,flow_cfs,flow_band,water_temp_f,air_pattern,spread,best_block
+clackamas_winter_steelhead,2024-01-18,building,10,Inactive,Full,12600,blown_out,36.32,large_swing,0,08-11
+clackamas_winter_steelhead,2022-12-26,beginning,13,Inactive,Full,8980,blown_out,41,large_swing,0,08-11
+clackamas_winter_steelhead,2024-12-30,beginning,13,Inactive,Full,12700,blown_out,44.42,cooling,0,08-11
+clackamas_winter_steelhead,2025-12-11,beginning,13,Inactive,Full,11400,blown_out,50.72,gradual_warming,0,08-11
+clackamas_winter_steelhead,2026-03-14,tapering,13,Inactive,Full,22900,blown_out,46.4,cooling,1,12-16
+clackamas_winter_steelhead,2021-12-24,beginning,14,Inactive,Full,10100,blown_out,43.88,cooling,0,08-11
+clackamas_winter_steelhead,2023-12-05,beginning,14,Inactive,Full,13500,blown_out,47.66,gradual_warming,0,08-11
+clackamas_winter_steelhead,2024-01-26,building,14,Inactive,Full,10300,blown_out,43.7,variable,0,08-11
+clackamas_winter_steelhead,2024-02-01,peak,14,Inactive,Full,9190,blown_out,44.96,cooling,0,08-11
+clackamas_winter_steelhead,2024-12-28,beginning,14,Inactive,Full,14600,blown_out,45.32,gradual_warming,0,08-11
+clackamas_winter_steelhead,2025-02-24,peak,14,Inactive,Full,23700,blown_out,43.52,variable,0,07-10
+clackamas_winter_steelhead,2025-12-06,beginning,14,Inactive,Full,9800,blown_out,47.12,large_swing,0,08-11
+clackamas_winter_steelhead,2022-01-06,building,15,Inactive,Full,17400,blown_out,42.8,large_swing,0,08-11
+clackamas_winter_steelhead,2024-01-22,building,15,Inactive,Full,11300,blown_out,42.44,variable,0,08-11
+clackamas_winter_steelhead,2024-01-09,building,17,Inactive,Full,8350,very_high,43.52,gradual_warming,0,08-11
+clackamas_winter_steelhead,2024-03-02,peak,20,Reserved,Full,8180,very_high,42.08,cooling,0,07-10
+clackamas_winter_steelhead,2025-12-23,beginning,25,Reserved,Full,7830,very_high,46.04,stable,0,08-11
+clackamas_winter_steelhead,2023-01-01,building,30,Reserved,Full,7490,very_high,43.7,cooling,2,08-11
+clackamas_winter_steelhead,2024-12-24,beginning,37,Reserved,Full,7040,very_high,45.32,cooling,1,08-11
+clackamas_winter_steelhead,2021-12-13,beginning,40,Moderate,Full,6870,very_high,44.6,cooling,0,08-11
+clackamas_winter_steelhead,2024-01-15,building,44,Moderate,Full,3520,high_fishable,35.24,large_swing,5,08-11
+clackamas_winter_steelhead,2023-12-09,beginning,46,Moderate,Full,6220,very_high,44.24,cooling,0,08-11
+clackamas_winter_steelhead,2025-02-28,peak,47,Moderate,Full,6300,very_high,44.24,large_swing,4,07-10
+clackamas_winter_steelhead,2024-01-14,building,50,Moderate,Full,4030,high_fishable,36.5,large_swing,0,08-11
+clackamas_winter_steelhead,2022-02-28,peak,52,Moderate,Full,6110,very_high,41,large_swing,0,07-10
+clackamas_winter_steelhead,2024-02-27,peak,54,Moderate,Full,5950,very_high,42.8,cooling,0,07-10
+clackamas_winter_steelhead,2022-01-24,building,56,Moderate,Full,4960,high_fishable,41.18,cooling,4,08-11
+clackamas_winter_steelhead,2022-01-15,building,57,Moderate,Full,5790,high_fishable,42.26,cooling,2,08-11
+clackamas_winter_steelhead,2022-03-25,ending,59,Moderate,Full,5490,high_fishable,47.3,variable,1,08-12
+clackamas_winter_steelhead,2022-12-22,beginning,60,Active,Full,3060,ideal,36.86,large_swing,0,08-11
+clackamas_winter_steelhead,2026-03-18,tapering,61,Active,Full,5470,high_fishable,47.66,large_swing,0,08-12
+clackamas_winter_steelhead,2024-12-17,beginning,62,Active,Full,5320,high_fishable,42.98,variable,0,08-11
+clackamas_winter_steelhead,2026-01-06,building,63,Active,Full,5250,high_fishable,44.6,cooling,0,08-11
+clackamas_winter_steelhead,2025-01-12,building,64,Active,Full,5120,high_fishable,43.34,variable,2,08-11
+clackamas_winter_steelhead,2022-12-01,beginning,65,Active,Full,4890,high_fishable,42.08,cooling,0,08-11
+clackamas_winter_steelhead,2024-03-14,tapering,66,Active,Full,4510,high_fishable,43.7,large_swing,4,08-12
+clackamas_winter_steelhead,2022-12-24,beginning,67,Active,Full,3440,high_fishable,37.76,large_swing,0,08-11
+clackamas_winter_steelhead,2025-02-17,peak,67,Active,Full,4220,high_fishable,39.56,variable,1,08-11
+clackamas_winter_steelhead,2024-02-06,peak,68,Active,Full,4650,high_fishable,43.16,gradual_warming,2,08-11
+clackamas_winter_steelhead,2025-01-28,building,68,Active,Full,1820,ideal,37.4,large_swing,3,08-11
+clackamas_winter_steelhead,2023-01-14,building,69,Active,Full,4750,high_fishable,43.88,stable,0,08-11
+clackamas_winter_steelhead,2025-03-15,tapering,69,Active,Full,4750,high_fishable,44.6,stable,0,08-12
+clackamas_winter_steelhead,2024-12-03,beginning,70,Active,Full,1760,ideal,40.1,gradual_warming,3,08-11
+clackamas_winter_steelhead,2021-12-15,beginning,71,Active,Full,4370,high_fishable,42.98,stable,0,08-11
+clackamas_winter_steelhead,2024-03-22,tapering,71,Active,Full,4460,high_fishable,46.4,variable,1,08-12
+clackamas_winter_steelhead,2022-12-16,beginning,72,Active,Full,2170,ideal,39.92,stable,5,08-11
+clackamas_winter_steelhead,2024-12-02,beginning,72,Active,Full,1890,ideal,40.82,variable,3,08-11
+clackamas_winter_steelhead,2026-03-20,tapering,72,Active,Full,4060,high_fishable,48.56,stable,0,08-12
+clackamas_winter_steelhead,2025-01-14,building,73,Active,Full,4150,high_fishable,42.62,cooling,1,08-11
+clackamas_winter_steelhead,2023-03-15,tapering,74,Active,Full,3960,high_fishable,43.52,stable,1,12-16
+clackamas_winter_steelhead,2025-03-14,tapering,74,Active,Full,4360,high_fishable,44.24,cooling,1,08-12
+clackamas_winter_steelhead,2022-01-01,building,75,Active,Full,3010,ideal,38.48,large_swing,5,14-17
+clackamas_winter_steelhead,2024-03-17,tapering,75,Active,Full,4110,high_fishable,45.86,large_swing,1,08-12
+clackamas_winter_steelhead,2025-03-05,peak,75,Active,Full,4030,high_fishable,45.14,cooling,2,07-11
+clackamas_winter_steelhead,2026-03-09,peak,75,Active,Full,3960,high_fishable,46.22,cooling,3,08-12
+clackamas_winter_steelhead,2026-01-27,building,76,Active,Full,1720,ideal,37.94,gradual_warming,0,08-11
+clackamas_winter_steelhead,2023-01-08,building,77,Active,Full,4000,high_fishable,43.16,variable,1,08-11
+clackamas_winter_steelhead,2026-01-02,building,77,Active,Full,3940,high_fishable,43.16,variable,1,14-17
+clackamas_winter_steelhead,2022-02-11,peak,78,Active,Full,2960,ideal,42.98,large_swing,6,08-11
+clackamas_winter_steelhead,2022-12-21,beginning,78,Active,Full,3350,high_fishable,39.92,cooling,2,08-11
+clackamas_winter_steelhead,2023-02-27,peak,78,Active,Full,2380,ideal,38.84,gradual_warming,0,07-10
+clackamas_winter_steelhead,2025-02-07,peak,78,Active,Full,2020,ideal,39.38,gradual_warming,5,14-18
+clackamas_winter_steelhead,2022-02-13,peak,79,Active,Full,2870,ideal,42.8,large_swing,6,14-18
+clackamas_winter_steelhead,2024-02-24,peak,79,Active,Full,3770,high_fishable,44.06,cooling,3,07-10
+clackamas_winter_steelhead,2025-02-03,peak,79,Active,Full,2470,ideal,39.2,cooling,0,08-11
+clackamas_winter_steelhead,2021-12-02,beginning,80,Highly active,Full,3330,high_fishable,48.56,cooling,0,08-11
+clackamas_winter_steelhead,2022-12-03,beginning,80,Highly active,Full,2750,ideal,41.18,stable,1,08-11
+clackamas_winter_steelhead,2023-03-13,tapering,80,Highly active,Full,3820,high_fishable,42.98,gradual_warming,1,08-12
+clackamas_winter_steelhead,2025-01-16,building,80,Highly active,Full,3470,high_fishable,41.18,variable,0,08-11
+clackamas_winter_steelhead,2026-01-20,building,80,Highly active,Full,2250,ideal,40.28,cooling,7,14-18
+clackamas_winter_steelhead,2022-01-31,building,81,Highly active,Full,3240,ideal,40.28,stable,2,08-11
+clackamas_winter_steelhead,2023-03-30,ending,81,Highly active,Full,3580,high_fishable,44.06,gradual_warming,1,07-11
+clackamas_winter_steelhead,2025-02-09,peak,81,Highly active,Full,1970,ideal,40.46,stable,2,08-11
+clackamas_winter_steelhead,2022-12-08,beginning,82,Highly active,Full,2040,ideal,40.1,gradual_warming,0,08-11
+clackamas_winter_steelhead,2023-03-21,tapering,82,Highly active,Full,3340,high_fishable,44.6,large_swing,3,08-12
+clackamas_winter_steelhead,2024-02-15,peak,82,Highly active,Full,3490,high_fishable,42.62,stable,3,14-18
+clackamas_winter_steelhead,2021-12-18,beginning,83,Highly active,Full,3500,high_fishable,43.52,variable,0,08-11
+clackamas_winter_steelhead,2023-01-20,building,83,Highly active,Full,3320,high_fishable,42.08,cooling,2,08-11
+clackamas_winter_steelhead,2023-12-21,beginning,83,Highly active,Full,2500,ideal,43.16,cooling,7,08-11
+clackamas_winter_steelhead,2025-02-01,peak,83,Highly active,Full,2990,ideal,39.56,large_swing,1,14-18
+clackamas_winter_steelhead,2026-03-30,ending,83,Highly active,Full,2400,ideal,47.84,large_swing,3,07-11
+clackamas_winter_steelhead,2022-03-12,tapering,84,Highly active,Full,3210,ideal,43.16,large_swing,4,15-19
+clackamas_winter_steelhead,2023-03-09,peak,84,Highly active,Full,1930,ideal,41,gradual_warming,0,07-11
+clackamas_winter_steelhead,2026-01-31,building,84,Highly active,Full,1750,ideal,41.18,stable,1,08-11
+clackamas_winter_steelhead,2023-01-21,building,85,Highly active,Full,3050,ideal,41.9,cooling,1,08-11
+clackamas_winter_steelhead,2023-03-31,ending,85,Highly active,Full,3390,high_fishable,43.88,stable,0,07-11
+clackamas_winter_steelhead,2024-02-20,peak,85,Highly active,Full,3240,ideal,42.08,large_swing,0,08-11
+clackamas_winter_steelhead,2026-02-17,peak,85,Highly active,Full,3000,ideal,42.98,cooling,2,08-11
+clackamas_winter_steelhead,2022-02-14,peak,86,Highly active,Full,2950,ideal,42.98,cooling,1,08-11
+clackamas_winter_steelhead,2022-02-21,peak,86,Highly active,Full,2910,ideal,42.44,cooling,1,11-14
+clackamas_winter_steelhead,2023-02-13,peak,86,Highly active,Full,2460,ideal,42.08,cooling,1,08-11
+clackamas_winter_steelhead,2023-12-22,beginning,86,Highly active,Full,2510,ideal,43.7,cooling,3,08-11
+clackamas_winter_steelhead,2026-02-19,peak,86,Highly active,Full,2600,ideal,43.52,stable,2,08-11
+clackamas_winter_steelhead,2023-03-19,tapering,87,Highly active,Full,3010,ideal,44.24,stable,0,08-12
+clackamas_winter_steelhead,2023-12-26,beginning,87,Highly active,Full,3230,ideal,44.24,variable,0,08-11
+clackamas_winter_steelhead,2025-12-02,beginning,87,Highly active,Full,1870,ideal,45.5,stable,3,11-14
+clackamas_winter_steelhead,2026-02-22,peak,87,Highly active,Full,2400,ideal,43.7,variable,0,07-10
+clackamas_winter_steelhead,2024-01-04,building,88,Highly active,Full,2600,ideal,44.78,gradual_warming,0,08-11
+clackamas_winter_steelhead,2025-12-04,beginning,88,Highly active,Full,1700,ideal,44.24,gradual_warming,0,08-11
+clackamas_winter_steelhead,2023-03-04,peak,89,Highly active,Full,2130,ideal,41.18,stable,2,07-11

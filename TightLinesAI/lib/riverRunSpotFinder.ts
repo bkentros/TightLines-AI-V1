@@ -2194,7 +2194,7 @@ export const RIVER_RUN_SPOT_FINDERS: Record<string, RiverSpotFinder> = {
         foundationReachIds: ["umpqua_mainstem_estuary_lower"],
         position: "lower",
         rangeLabel: "Winchester Bay jetties to Scottsburg/head of tide",
-        eligibleSpecies: ["chinook_salmon", "coho_salmon"],
+        eligibleSpecies: ["chinook_salmon", "coho_salmon", "steelhead"],
         spots: [
           sourceMappedSpot(
             "umpqua_mainstem_salmon_harbor_marina",
@@ -2259,7 +2259,7 @@ export const RIVER_RUN_SPOT_FINDERS: Record<string, RiverSpotFinder> = {
         foundationReachIds: ["umpqua_mainstem_middle_elkton"],
         position: "middle",
         rangeLabel: "Scottsburg/head of tide to Elkton gauge reach",
-        eligibleSpecies: ["chinook_salmon", "coho_salmon"],
+        eligibleSpecies: ["chinook_salmon", "coho_salmon", "steelhead"],
         spots: [
           sourcedCoordinateSpot(
             "umpqua_mainstem_scott_creek_county_park",
@@ -2288,7 +2288,7 @@ export const RIVER_RUN_SPOT_FINDERS: Record<string, RiverSpotFinder> = {
         foundationReachIds: ["umpqua_mainstem_upper_forks"],
         position: "upper",
         rangeLabel: "Elkton gauge reach to River Forks",
-        eligibleSpecies: ["chinook_salmon", "coho_salmon"],
+        eligibleSpecies: ["chinook_salmon", "coho_salmon", "steelhead"],
         spots: [
           odfwRoseburgSpot(
             "umpqua_mainstem_hutchinson_state_park",
@@ -2394,7 +2394,7 @@ export const RIVER_RUN_SPOT_FINDERS: Record<string, RiverSpotFinder> = {
         foundationReachIds: ["north_umpqua_lower_winchester"],
         position: "lower",
         rangeLabel: "River Forks mouth to the Winchester closure",
-        eligibleSpecies: ["coho_salmon"],
+        eligibleSpecies: ["coho_salmon", "steelhead"],
         spots: [
           sourcedCoordinateSpot(
             "north_umpqua_hestness_landing",
@@ -2423,7 +2423,7 @@ export const RIVER_RUN_SPOT_FINDERS: Record<string, RiverSpotFinder> = {
         foundationReachIds: ["north_umpqua_middle_rock_creek"],
         position: "middle",
         rangeLabel: "Above Winchester to the Rock Creek/Deadline legal gap",
-        eligibleSpecies: ["coho_salmon"],
+        eligibleSpecies: ["coho_salmon", "steelhead"],
         spots: [
           odfwRoseburgSpot(
             "north_umpqua_whistlers_bend",
@@ -3696,7 +3696,7 @@ export const RIVER_RUN_SPOT_FINDERS: Record<string, RiverSpotFinder> = {
         foundationReachIds: ["cowlitz_lower"],
         position: "lower",
         rangeLabel: "Mouth boundary markers to Lexington Bridge",
-        eligibleSpecies: ["chinook_salmon", "coho_salmon"],
+        eligibleSpecies: ["chinook_salmon", "coho_salmon", "steelhead"],
         spots: [
           namedSpot(
             "cowlitz_gerhart_gardens",
@@ -3715,7 +3715,7 @@ export const RIVER_RUN_SPOT_FINDERS: Record<string, RiverSpotFinder> = {
         foundationReachIds: ["cowlitz_middle"],
         position: "middle",
         rangeLabel: "Lexington Bridge to Mill Creek",
-        eligibleSpecies: ["chinook_salmon", "coho_salmon"],
+        eligibleSpecies: ["chinook_salmon", "coho_salmon", "steelhead"],
         spots: [
           namedSpot(
             "cowlitz_cook_ferry",
@@ -3768,7 +3768,7 @@ export const RIVER_RUN_SPOT_FINDERS: Record<string, RiverSpotFinder> = {
         foundationReachIds: ["cowlitz_barrier_reach"],
         position: "upper",
         rangeLabel: "Mill Creek to posted markers below Barrier Dam",
-        eligibleSpecies: ["chinook_salmon", "coho_salmon"],
+        eligibleSpecies: ["chinook_salmon", "coho_salmon", "steelhead"],
         spots: [
           sourcedCoordinateSpot(
             "cowlitz_wallace_bar",
@@ -3824,6 +3824,7 @@ export function riverRunSpotFinderForRiver(
   riverId: string | undefined,
   species?: string,
   state?: string,
+  season?: string,
 ): RiverSpotFinder | undefined {
   if (!riverId) return undefined;
   const finder = RIVER_RUN_SPOT_FINDERS[riverId];
@@ -3839,6 +3840,24 @@ export function riverRunSpotFinderForRiver(
       section.eligibleSpecies.includes(species as RiverAccessSpecies)
     )
     : finder.sections;
+  if (species === "steelhead") {
+    const winterOnly = ["cowlitz","north_umpqua","umpqua_mainstem"].includes(riverId);
+    if (winterOnly && season !== "winter") return undefined;
+    if (season === "winter") {
+      // The Upper Fly section ends November 30 under NYSDEC special rules.
+      // The Trail Creek review stops at the Springland barrier.
+      const winterSections = sections.filter(section => section.id !== "trail_creek_upper_access")
+        .map(section => ({...section, spots:section.spots.filter(spot => spot.id !== "salmon_ny_upper_fly")}))
+        .filter(section => section.spots.length > 0);
+      if (!winterSections.length) return undefined;
+      const note = riverId === "cowlitz"
+        ? "Review the current WDFW emergency rules and posted hatchery and Barrier Dam boundaries before fishing."
+        : riverId === "trail_creek"
+        ? "Winter coverage stops at Springland. Observe the barrier closure and signed public access."
+        : finder.orientationNote;
+      return {...finder, orientationNote:note, sections:winterSections};
+    }
+  }
   return sections.length > 0 ? { ...finder, sections } : undefined;
 }
 

@@ -84,6 +84,7 @@ export type MovementEngineId =
   | "fall_repeat_spawner_cooling"
   | "fall_entry_cooling"
   | "spring_warming"
+  | "winter_entry"
   | "winter_thaw"
   | "summer_cooling"
   | "stable_cool_holding";
@@ -217,6 +218,7 @@ export type ActivityRules = {
   /** Defaults to observed_river. Weather-only rules never infer river state. */
   dataMode?: "observed_river" | "weather_only";
   /** Winter holding only: measured water when available, otherwise an explicitly limited multi-day air-temperature context. */
+  winterEntry?: boolean;
   winterTemperatureMode?: "measured_water" | "air_temperature_proxy";
   /**
    * Optional fail-closed contract for reach-scoped observed models. Full

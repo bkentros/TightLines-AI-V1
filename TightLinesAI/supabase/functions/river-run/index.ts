@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { WINTER_REVIEW_RUNS } from "../_shared/riverRunEngine/config/winterExpansion.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import {
   assembleConditionInputs,
@@ -156,6 +157,12 @@ function riverConditionsForClient(
       ? "available"
       : "partial",
   };
+}
+
+function winterReviewRuns(req: Request) {
+  return clientHasCapability(req, "winter-steelhead-review-v1")
+    ? WINTER_REVIEW_RUNS
+    : [];
 }
 
 function ownerReviewDraftRiverIdsForClient(req: Request): Set<string> {
@@ -829,7 +836,11 @@ async function handleOwnerReviewCatalog(
     ),
   );
   const runsById = new Map(
-    [...RIVER_RUN_RUN_PROFILES, ...compatibleDraftRuns].map(
+    [
+      ...RIVER_RUN_RUN_PROFILES,
+      ...compatibleDraftRuns,
+      ...winterReviewRuns(req),
+    ].map(
       (run) => [run.runId, run],
     ),
   );
@@ -896,6 +907,7 @@ async function handleOwnerReviewSnapshot(
     ),
   ];
   const reviewRuns = [
+    ...winterReviewRuns(req),
     ...RIVER_RUN_RUN_PROFILES,
     ...RIVER_RUN_DRAFT_RUN_PROFILES.filter((run) =>
       compatibleDraftRiverIds.has(run.riverId)
@@ -946,9 +958,11 @@ async function handleOwnerReviewSnapshot(
     now,
     allowTestOverrides: false,
   });
-  const configVersion = RIVER_RUN_DRAFT_CONFIGURATION_DOCUMENTS.find(
-    (document) => document.river.riverId === riverId,
-  )?.configVersion ?? staticConfigurationVersionForRun(runId);
+  const configVersion = WINTER_REVIEW_RUNS.includes(run)
+    ? run.publicAudit.auditVersion + "-" + run.activity!.version
+    : RIVER_RUN_DRAFT_CONFIGURATION_DOCUMENTS.find(
+      (document) => document.river.riverId === riverId,
+    )?.configVersion ?? staticConfigurationVersionForRun(runId);
   const engineVersion = deps.engineVersion ?? ENGINE_VERSION;
   const providerFetch = deps.fetchFn ?? fetch;
 
@@ -1043,6 +1057,10 @@ async function readModeledConditionsForClient(input: {
   ownerReview?: boolean;
 }) {
   const { req, river, run, now, timing, fetchFn } = input;
+  // Uncalibrated review runs must not gain a second Push signal via NOAA.
+  if (WINTER_REVIEW_RUNS.some((candidate) => candidate.runId === run.runId)) {
+    return;
+  }
   if (run.season !== "fall" && run.season !== "winter") return;
   if (
     !clientHasCapability(req, MODELED_FLOW_CLIENT_CAPABILITY) &&

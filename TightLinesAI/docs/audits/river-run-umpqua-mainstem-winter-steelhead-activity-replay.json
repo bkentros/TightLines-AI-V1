@@ -1,0 +1,223 @@
+{
+  "auditVersion": "umpqua_mainstem_winter_steelhead-winter-review-v1",
+  "runId": "umpqua_mainstem_winter_steelhead",
+  "species": "steelhead",
+  "rulesVersion": "umpqua_mainstem-winter-steelhead-activity-v1",
+  "mode": "air_temperature_proxy",
+  "replayYears": "2021-2025",
+  "sourceMethod": {
+    "weather": "Open-Meteo archived hourly light, cloud, precipitation, and 2 m air temperature at umpqua_mainstem_elkton_weather; UTC observations are converted through America/Los_Angeles historical timezone rules.",
+    "hydraulics": "USGS 14321000 approved daily mean discharge, used only for umpqua_mainstem_middle_elkton.",
+    "waterTemperature": "No measured-water series is accepted. A capped multi-day air-temperature pattern is used only as Limited proxy context and is never labeled water temperature."
+  },
+  "expectedDays": 606,
+  "usableDays": 606,
+  "coveragePercent": 100,
+  "missing": {
+    "flow": 0,
+    "priorFlow": 0,
+    "measuredWaterTemperature": 0,
+    "measuredWaterHistory": 0,
+    "hourlyWeather": 0,
+    "airTemperatureHistory": 0
+  },
+  "dayScore": {
+    "min": 7,
+    "p10": 13,
+    "median": 50,
+    "p90": 61,
+    "max": 66,
+    "mean": 42
+  },
+  "blockScore": {
+    "min": 7,
+    "p10": 13,
+    "median": 50,
+    "p90": 61,
+    "max": 67,
+    "mean": 41.83
+  },
+  "dayLabels": {
+    "Active": 91,
+    "Inactive": 102,
+    "Moderate": 271,
+    "Reserved": 142
+  },
+  "byMonth": {
+    "12": {
+      "days": 155,
+      "scores": {
+        "min": 7,
+        "p10": 13,
+        "median": 55,
+        "p90": 61,
+        "max": 66,
+        "mean": 47.3
+      }
+    },
+    "01": {
+      "days": 155,
+      "scores": {
+        "min": 7,
+        "p10": 13,
+        "median": 34,
+        "p90": 59,
+        "max": 66,
+        "mean": 37.52
+      }
+    },
+    "02": {
+      "days": 141,
+      "scores": {
+        "min": 7,
+        "p10": 13,
+        "median": 51,
+        "p90": 62,
+        "max": 66,
+        "mean": 44.69
+      }
+    },
+    "03": {
+      "days": 155,
+      "scores": {
+        "min": 7,
+        "p10": 13,
+        "median": 48,
+        "p90": 59,
+        "max": 64,
+        "mean": 38.72
+      }
+    }
+  },
+  "byAirPattern": {
+    "cooling": {
+      "days": 150,
+      "scores": {
+        "min": 13,
+        "p10": 13,
+        "median": 50,
+        "p90": 57,
+        "max": 61,
+        "mean": 45.04
+      }
+    },
+    "gradual_warming": {
+      "days": 131,
+      "scores": {
+        "min": 13,
+        "p10": 13,
+        "median": 59,
+        "p90": 65,
+        "max": 66,
+        "mean": 51.19
+      }
+    },
+    "large_swing": {
+      "days": 168,
+      "scores": {
+        "min": 7,
+        "p10": 7,
+        "median": 29,
+        "p90": 33,
+        "max": 35,
+        "mean": 25.75
+      }
+    },
+    "stable": {
+      "days": 80,
+      "scores": {
+        "min": 13,
+        "p10": 13,
+        "median": 57,
+        "p90": 61,
+        "max": 66,
+        "mean": 50.5
+      }
+    },
+    "variable": {
+      "days": 77,
+      "scores": {
+        "min": 13,
+        "p10": 13,
+        "median": 53,
+        "p90": 61,
+        "max": 63,
+        "mean": 47.04
+      }
+    }
+  },
+  "byFlowBand": {
+    "blown_out": {
+      "days": 101,
+      "scores": {
+        "min": 7,
+        "p10": 7,
+        "median": 13,
+        "p90": 13,
+        "max": 13,
+        "mean": 11.51
+      }
+    },
+    "high_fishable": {
+      "days": 301,
+      "scores": {
+        "min": 18,
+        "p10": 28,
+        "median": 54,
+        "p90": 61,
+        "max": 65,
+        "mean": 47.94
+      }
+    },
+    "ideal": {
+      "days": 84,
+      "scores": {
+        "min": 24,
+        "p10": 30,
+        "median": 59,
+        "p90": 65,
+        "max": 66,
+        "mean": 51.15
+      }
+    },
+    "very_high": {
+      "days": 120,
+      "scores": {
+        "min": 22,
+        "p10": 27,
+        "median": 49,
+        "p90": 55,
+        "max": 59,
+        "mean": 46.33
+      }
+    }
+  },
+  "spread": {
+    "min": 0,
+    "p10": 0,
+    "median": 0,
+    "p90": 3,
+    "max": 6,
+    "mean": 1.11
+  },
+  "counterfactuals": {
+    "cold": 24,
+    "favorable": 61,
+    "gradualWarming": 59,
+    "largeSwing": 28
+  },
+  "invariants": {
+    "incompleteDaylightBlocks": 0,
+    "dailyScoreOutsideBlockRange": 0,
+    "proxyConfidenceNotLimited": 0,
+    "proxyCeilingBroken": 0,
+    "scopeCopyMissing": 0,
+    "rainReceivedIndependentCredit": 0,
+    "wrongSpeciesCopy": 0
+  },
+  "reviewSampleSize": 100,
+  "limitations": [
+    "Activity is a conditional responsiveness estimate, not abundance, migration, catch probability, access, ice, or safety.",
+    "Modeled air is capped Limited context and cannot establish actual water temperature or whole-river conditions."
+  ]
+}

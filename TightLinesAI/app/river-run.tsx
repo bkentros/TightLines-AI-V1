@@ -672,6 +672,7 @@ export default function RiverRunScreen() {
     resultSnapshot?.riverId,
     resultSpecies,
     resultSnapshot?.presentation?.state,
+    resultSeason,
   );
   const primitiveTabStickyIndex = 2 +
     (resultSnapshot?.fishCounts ? 1 : 0) +
@@ -1605,7 +1606,7 @@ function ResultHero({
       <CornerMarkSet color={paper.red} size={16} thickness={2} inset={11} />
       <SectionEyebrow color={paper.red} size={10.5}>
         {season === "winter"
-          ? "WINTER HOLDING"
+          ? snapshot?.runStage.winterEntry ? "WINTER MIGRATION" : "WINTER HOLDING"
           : `${formatRiverRunSeason(season).toUpperCase()} MIGRATION`}
       </SectionEyebrow>
       <Text style={styles.resultHeroTitle} allowFontScaling={false}>
@@ -2205,9 +2206,9 @@ function SpotFinderCard({
             section.spots.length === 1 ? "name" : "names"
           }. ${
             kind === "preferred"
-              ? "Best measured starting section for this winter corridor. "
+              ? "Suggested starting section for this winter corridor. "
               : viable
-              ? "Viable winter section outside the primary measured starting water. "
+              ? "Viable winter section outside the suggested starting water. "
               : recommended
               ? "Recommended section for this migration stage. "
               : ""
@@ -2476,12 +2477,12 @@ function SpotFinderCard({
                   </View>
                   <Text style={styles.spotFinderRecommendationIntroTitle}>
                     {winterGuidance
-                      ? `Best measured start: ${preferredStartSummary}`
+                      ? runStage?.weatherOnlyWinter ? `Suggested start · ${preferredStartSummary}` : `Best measured start: ${preferredStartSummary}`
                       : `Current phase: ${runStage?.label}`}
                   </Text>
                   <Text style={styles.spotFinderRecommendationIntroText}>
                     {winterGuidance
-                      ? `Every audited section remains viable winter water; the highlighted start is where this outlook has its strongest direct coverage. ${winterGuidance.activityScopeCopy}`
+                      ? runStage?.weatherOnlyWinter ? winterGuidance.activityScopeCopy : `Every audited section remains viable winter water; the highlighted start is where this outlook has its strongest direct coverage. ${winterGuidance.activityScopeCopy}`
                       : winterHolding
                       ? "Every audited section in the supported winter corridor—not a claim of equal fish distribution or river-wide measured conditions."
                       : "Broad starting areas—not a live fish-location report."}
@@ -2515,7 +2516,7 @@ function SpotFinderCard({
                     ]}
                   >
                     <Text style={styles.spotFinderGroupLabel}>
-                      BEST MEASURED START
+                      {runStage?.weatherOnlyWinter ? "SUGGESTED START" : "BEST MEASURED START"}
                     </Text>
                     {recommendation.preferredStartSections.map((section) =>
                       renderSection(section, "preferred")
@@ -3256,7 +3257,7 @@ function SnapshotView({
           visualKind={tab.id}
           primitive={primitive}
           fishInRiver={snapshot.fishInRiver}
-          winterHolding={season === "winter"}
+          winterHolding={season === "winter" && !snapshot.runStage.winterEntry}
           modeledPush={tab.id === "push"
             ? snapshot.modeledConditions
             : undefined}

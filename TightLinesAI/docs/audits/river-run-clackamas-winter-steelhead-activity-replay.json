@@ -1,0 +1,168 @@
+{
+  "auditVersion": "clackamas_winter_steelhead-winter-review-v1",
+  "runId": "clackamas_winter_steelhead",
+  "species": "steelhead",
+  "rulesVersion": "clackamas-winter-steelhead-activity-v2",
+  "mode": "measured_water",
+  "replayYears": "2021-2025",
+  "sourceMethod": {
+    "weather": "Open-Meteo archived hourly light, cloud, precipitation, and 2 m air temperature at clackamas_oregon_city_weather; UTC observations are converted through America/Los_Angeles historical timezone rules.",
+    "hydraulics": "USGS 14211010 approved daily mean discharge, used only for clackamas_lower_river.",
+    "waterTemperature": "USGS 14211010 daily mean water temperature. Missing readings remain missing without air substitution."
+  },
+  "expectedDays": 606,
+  "usableDays": 606,
+  "coveragePercent": 100,
+  "missing": {
+    "flow": 0,
+    "priorFlow": 0,
+    "measuredWaterTemperature": 1,
+    "measuredWaterHistory": 2,
+    "hourlyWeather": 0,
+    "airTemperatureHistory": 0
+  },
+  "dayScore": {
+    "min": 10,
+    "p10": 14,
+    "median": 74,
+    "p90": 86,
+    "max": 92,
+    "mean": 63.82
+  },
+  "blockScore": {
+    "min": 10,
+    "p10": 14,
+    "median": 74,
+    "p90": 86,
+    "max": 92,
+    "mean": 63.61
+  },
+  "dayLabels": {
+    "Active": 218,
+    "Highly active": 213,
+    "Inactive": 90,
+    "Moderate": 60,
+    "Reserved": 25
+  },
+  "byMonth": {
+    "12": {
+      "days": 155,
+      "scores": {
+        "min": 12,
+        "p10": 13,
+        "median": 71,
+        "p90": 85,
+        "max": 91,
+        "mean": 56.8
+      }
+    },
+    "01": {
+      "days": 155,
+      "scores": {
+        "min": 10,
+        "p10": 14,
+        "median": 70,
+        "p90": 84,
+        "max": 88,
+        "mean": 60.43
+      }
+    },
+    "02": {
+      "days": 141,
+      "scores": {
+        "min": 13,
+        "p10": 52,
+        "median": 80,
+        "p90": 87,
+        "max": 92,
+        "mean": 73.69
+      }
+    },
+    "03": {
+      "days": 155,
+      "scores": {
+        "min": 13,
+        "p10": 15,
+        "median": 72,
+        "p90": 86,
+        "max": 92,
+        "mean": 65.25
+      }
+    }
+  },
+  "byAirPattern": null,
+  "byFlowBand": {
+    "blown_out": {
+      "days": 83,
+      "scores": {
+        "min": 10,
+        "p10": 13,
+        "median": 14,
+        "p90": 15,
+        "max": 15,
+        "mean": 13.75
+      }
+    },
+    "high_fishable": {
+      "days": 221,
+      "scores": {
+        "min": 44,
+        "p10": 59,
+        "median": 72,
+        "p90": 82,
+        "max": 88,
+        "mean": 71.44
+      }
+    },
+    "ideal": {
+      "days": 238,
+      "scores": {
+        "min": 49,
+        "p10": 72,
+        "median": 83,
+        "p90": 87,
+        "max": 92,
+        "mean": 81.29
+      }
+    },
+    "very_high": {
+      "days": 64,
+      "scores": {
+        "min": 16,
+        "p10": 19,
+        "median": 39,
+        "p90": 51,
+        "max": 57,
+        "mean": 37.45
+      }
+    }
+  },
+  "spread": {
+    "min": 0,
+    "p10": 0,
+    "median": 1,
+    "p90": 4,
+    "max": 7,
+    "mean": 1.3
+  },
+  "counterfactuals": {
+    "cold": 29,
+    "favorable": 81,
+    "gradualWarming": 86,
+    "largeSwing": 77
+  },
+  "invariants": {
+    "incompleteDaylightBlocks": 0,
+    "dailyScoreOutsideBlockRange": 0,
+    "proxyConfidenceNotLimited": 0,
+    "proxyCeilingBroken": 0,
+    "scopeCopyMissing": 0,
+    "rainReceivedIndependentCredit": 0,
+    "wrongSpeciesCopy": 0
+  },
+  "reviewSampleSize": 100,
+  "limitations": [
+    "Activity is a conditional responsiveness estimate, not abundance, migration, catch probability, access, ice, or safety.",
+    "See the measured water missing counts. Days without temperature can evaluate only available flow and light."
+  ]
+}

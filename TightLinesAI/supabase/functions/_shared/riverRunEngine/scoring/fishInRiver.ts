@@ -61,6 +61,57 @@ export function scoreFishInRiver(
     run.historicalPresence,
   );
   const riverCeiling = run.historicalPresence.maximum * 10;
+  if (run.runType === "winter_run") {
+    const active = stage !== "pre_run" && stage !== "post_run";
+    // Calendar anchors are expressed in a non-leap season. Repeat the
+    // February 28 value on leap day so March dates stay aligned.
+    const leapDay = window.endDate.slice(0, 4) + "-02-29";
+    const curveDate = window.startDate < leapDay && localDate >= leapDay &&
+        addDays(window.endDate.slice(0, 4) + "-02-28", 1) === leapDay
+      ? addDays(localDate, -1)
+      : localDate;
+    const curveFraction = active
+      ? historicalPresenceFraction({
+        localDate: curveDate,
+        startDate: window.startDate,
+        lateEndDate: window.lateEndDate,
+        historicalPresence: run.historicalPresence,
+      })
+      : 0;
+    const score = active ? Math.round(curveFraction * riverCeiling) : null;
+    const label = !active
+      ? "Outside winter return"
+      : stage === "peak"
+      ? "Peak seasonal presence"
+      : localDate < window.peakDate
+      ? "Building seasonal presence"
+      : "Declining seasonal presence";
+    return {
+      score,
+      displayScore: score ?? undefined,
+      scoreIsApproximate: active,
+      stage,
+      maximum: 100,
+      riverCeiling,
+      historicalRunStrength: opportunity.strength,
+      curveFraction,
+      curveDirection: !active
+        ? "outside"
+        : stage === "peak"
+        ? "near_peak"
+        : localDate < window.peakDate
+        ? "rising"
+        : "falling",
+      winterHoldingContext: false,
+      label,
+      headline: "Winter Steelhead · " + label,
+      detail:
+        "This estimate follows the seasonal return of winter adults. It cannot establish today’s fish numbers or movement.",
+      tip: "Check current conditions and reach restrictions separately.",
+      reasonCodes: [stageReasonCode(stage), "historical_presence_curve"],
+      copyVersion: RIVER_RUN_COPY_VERSION,
+    };
+  }
   if (run.runType === "holding") {
     const active = stage !== "pre_run" && stage !== "post_run";
     const curveFraction = active
@@ -376,6 +427,10 @@ export function scoreFishInRiver(
 }
 
 function winterRiverName(riverId: string): string {
+  if (riverId === "salmon_ny") return "Salmon River";
+  if (riverId === "oak_orchard") return "Oak Orchard";
+  if (riverId === "lower_genesee") return "Lower Genesee";
+  if (riverId === "oswego") return "Oswego";
   return riverId === "pere_marquette"
     ? "Pere Marquette"
     : riverId === "big_manistee"

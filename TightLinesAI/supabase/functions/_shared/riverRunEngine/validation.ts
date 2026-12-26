@@ -95,6 +95,7 @@ const MOVEMENT_ENGINES: readonly MovementEngineId[] = [
   "fall_repeat_spawner_cooling",
   "fall_entry_cooling",
   "spring_warming",
+  "winter_entry",
   "winter_thaw",
   "summer_cooling",
   "stable_cool_holding",
@@ -1544,7 +1545,7 @@ function validateActivityRules(
   > = {
     chinook_salmon: "chinook_fall_reaction",
     coho_salmon: "coho_fall_reaction",
-    steelhead: run.runType === "holding"
+    steelhead: run.runType === "holding" || run.runType === "winter_run"
       ? "steelhead_winter_holding"
       : "steelhead_feeding",
     lake_run_brown_trout: run.runType === "holding"

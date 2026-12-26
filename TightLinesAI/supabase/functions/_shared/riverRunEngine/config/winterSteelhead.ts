@@ -6,8 +6,8 @@ type WinterReach = NonNullable<ActivityRules["inputReach"]>;
 export function buildMichiganWinterSteelheadProfile(input: {
   fall: AuditedRiverRunProfile;
   activation: string;
-  transitionEnd: "01-07";
-  coreStart: "01-08";
+  transitionEnd: string;
+  coreStart: string;
   springApproachStart: "02-15";
   startFraction: number;
   coreFraction: number;
@@ -63,76 +63,7 @@ export function buildMichiganWinterSteelheadProfile(input: {
     ending: [...winterCorridorReachIds],
   };
   const measuredWater = activityMode === "measured_water";
-  const flowAirProxy = activityMode === "flow_air_proxy";
-  const activity: ActivityRules = {
-    version: `${input.fall.riverId}-winter-steelhead-activity-v1`,
-    profile: "steelhead_winter_holding",
-    dataMode: activityMode === "weather_air_proxy"
-      ? "weather_only"
-      : "observed_river",
-    winterTemperatureMode: measuredWater
-      ? "measured_water"
-      : "air_temperature_proxy",
-    minimumInputContract: measuredWater
-      ? "weather_and_one_measured_river_input"
-      : "adaptive",
-    ...(measuredWater ? {} : { confidenceCeiling: "Limited" as const }),
-    inputReach: input.inputReach,
-    scopeCopy: input.scopeCopy,
-    weights: measuredWater
-      ? {
-        waterTemperature: 0.45,
-        temperatureTrend: 0.2,
-        light: 0.2,
-        riverBehavior: 0.15,
-        weather: 0,
-      }
-      : flowAirProxy
-      ? {
-        waterTemperature: 0,
-        temperatureTrend: 0,
-        light: 0.25,
-        riverBehavior: 0.25,
-        weather: 0.5,
-      }
-      : {
-        waterTemperature: 0,
-        temperatureTrend: 0,
-        light: 0.4,
-        riverBehavior: 0,
-        weather: 0.6,
-      },
-    hydraulicTrend: input.fall.activity.hydraulicTrend ??
-      (input.fall.push
-        ? {
-          rising24h: input.fall.push.hydraulic.rising24h,
-          meaningfulRise24h: input.fall.push.hydraulic.meaningfulRise24h,
-          sharpRise24h: input.fall.push.hydraulic.sharpRise24h,
-        }
-        : undefined),
-    temperature: {
-      coldF: 33.5,
-      preferredMinF: 38,
-      preferredMaxF: 45,
-      warmF: 50,
-      barrierF: 68,
-    },
-    caps: {
-      noMeasuredRiverData: flowAirProxy ? 59 : measuredWater ? 59 : 64,
-      noWaterTemperature: measuredWater ? 59 : 100,
-      lateRun: 100,
-      ending: 100,
-      stageResponseMaximum: 96,
-      ...(activityMode === "weather_air_proxy"
-        ? { weatherOnlyMaximum: 64, weatherOnlyTomorrowMaximum: 62 }
-        : {}),
-    },
-    evidenceNotes: measuredWater
-      ? "Winter Steelhead Activity estimates conditional feeding responsiveness for fish already holding in the river. Measured water temperature supplies 45%, recent measured-water direction and stability 20%, daylight/cloud cover 20%, and fishable hydraulics 15%. Precipitation receives no independent positive weight. Gradual warming or stable suitable water can help; sharp temperature change, near-freezing water, stale inputs, ice-affected flow, and unfishable hydraulics constrain the result. Air temperature is context only and never substitutes for measured water temperature."
-      : flowAirProxy
-      ? "Winter Steelhead Activity estimates conditional responsiveness for fish already holding in the river. A three-day modeled-air pattern supplies 50%, measured fishable hydraulics 25%, and daylight/cloud cover 25%. Stable mild air and gradual warming can improve the proxy; stable severe cold, rapid reversals, and large day-to-day or intraday swings reduce it. Air temperature never becomes water temperature, rain receives no independent positive score, confidence is always Limited, and the measured lower-reach flow is not extrapolated river-wide."
-      : "Winter Steelhead Activity is a Limited weather-context estimate for fish already holding in the river. A three-day modeled-air pattern supplies 60% and daylight/cloud cover 40%. Stable mild air and gradual warming can improve the proxy; stable severe cold, rapid reversals, and large day-to-day or intraday swings reduce it. Air temperature never becomes water temperature or river state, rain receives no independent positive score, and the true score ceiling is 64 today and 62 tomorrow.",
-  };
+  const activity = winterActivity(input);
   return {
     runId: `${input.fall.riverId}_winter_steelhead`,
     riverId: input.fall.riverId,
@@ -266,4 +197,88 @@ function shiftMonthDay(value: string, days: number): string {
   return `${String(shifted.getUTCMonth() + 1).padStart(2, "0")}-${
     String(shifted.getUTCDate()).padStart(2, "0")
   }`;
+}
+
+// Reuse only the conditional response calculation across seasons.
+// Calendar, presence, source reach and movement remain river decisions.
+export function winterActivity(
+  input: Pick<
+    Parameters<typeof buildMichiganWinterSteelheadProfile>[0],
+    "fall" | "inputReach" | "activityMode" | "scopeCopy"
+  >,
+): ActivityRules {
+  const activityMode = input.activityMode ?? "measured_water";
+  if (!input.fall.activity) throw new Error("Missing source contract");
+  const measuredWater = activityMode === "measured_water";
+  const flowAirProxy = activityMode === "flow_air_proxy";
+  const activity: ActivityRules = {
+    version: `${input.fall.riverId}-winter-steelhead-activity-v1`,
+    profile: "steelhead_winter_holding",
+    dataMode: activityMode === "weather_air_proxy"
+      ? "weather_only"
+      : "observed_river",
+    winterTemperatureMode: measuredWater
+      ? "measured_water"
+      : "air_temperature_proxy",
+    minimumInputContract: measuredWater
+      ? "weather_and_one_measured_river_input"
+      : "adaptive",
+    ...(measuredWater ? {} : { confidenceCeiling: "Limited" as const }),
+    inputReach: input.inputReach,
+    scopeCopy: input.scopeCopy,
+    weights: measuredWater
+      ? {
+        waterTemperature: 0.45,
+        temperatureTrend: 0.2,
+        light: 0.2,
+        riverBehavior: 0.15,
+        weather: 0,
+      }
+      : flowAirProxy
+      ? {
+        waterTemperature: 0,
+        temperatureTrend: 0,
+        light: 0.25,
+        riverBehavior: 0.25,
+        weather: 0.5,
+      }
+      : {
+        waterTemperature: 0,
+        temperatureTrend: 0,
+        light: 0.4,
+        riverBehavior: 0,
+        weather: 0.6,
+      },
+    hydraulicTrend: input.fall.activity.hydraulicTrend ??
+      (input.fall.push
+        ? {
+          rising24h: input.fall.push.hydraulic.rising24h,
+          meaningfulRise24h: input.fall.push.hydraulic.meaningfulRise24h,
+          sharpRise24h: input.fall.push.hydraulic.sharpRise24h,
+        }
+        : undefined),
+    temperature: {
+      coldF: 33.5,
+      preferredMinF: 38,
+      preferredMaxF: 45,
+      warmF: 50,
+      barrierF: 68,
+    },
+    caps: {
+      noMeasuredRiverData: flowAirProxy ? 59 : measuredWater ? 59 : 64,
+      noWaterTemperature: measuredWater ? 59 : 100,
+      lateRun: 100,
+      ending: 100,
+      stageResponseMaximum: 96,
+      ...(activityMode === "weather_air_proxy"
+        ? { weatherOnlyMaximum: 64, weatherOnlyTomorrowMaximum: 62 }
+        : {}),
+    },
+    evidenceNotes: measuredWater
+      ? "Winter Steelhead Activity estimates conditional feeding responsiveness for fish already holding in the river. Measured water temperature supplies 45%, recent measured-water direction and stability 20%, daylight/cloud cover 20%, and fishable hydraulics 15%. Precipitation receives no independent positive weight. Gradual warming or stable suitable water can help; sharp temperature change, near-freezing water, stale inputs, ice-affected flow, and unfishable hydraulics constrain the result. Air temperature is context only and never substitutes for measured water temperature."
+      : flowAirProxy
+      ? "Winter Steelhead Activity estimates conditional responsiveness for fish already holding in the river. A three-day modeled-air pattern supplies 50%, measured fishable hydraulics 25%, and daylight/cloud cover 25%. Stable mild air and gradual warming can improve the proxy; stable severe cold, rapid reversals, and large day-to-day or intraday swings reduce it. Air temperature never becomes water temperature, rain receives no independent positive score, confidence is always Limited, and the measured lower-reach flow is not extrapolated river-wide."
+      : "Winter Steelhead Activity is a Limited weather-context estimate for fish already holding in the river. A three-day modeled-air pattern supplies 60% and daylight/cloud cover 40%. Stable mild air and gradual warming can improve the proxy; stable severe cold, rapid reversals, and large day-to-day or intraday swings reduce it. Air temperature never becomes water temperature or river state, rain receives no independent positive score, and the true score ceiling is 64 today and 62 tomorrow.",
+  };
+  return activity;
 }

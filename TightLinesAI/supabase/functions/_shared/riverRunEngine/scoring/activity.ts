@@ -620,15 +620,21 @@ function scoreWinterHoldingActivity(
       score: null,
       maximum: 100,
       label: input.runStage === "post_run"
-        ? "Winter holding complete"
+        ? input.rules.winterEntry
+          ? "Winter run complete"
+          : "Winter holding complete"
         : "Not active yet",
       headline: input.runStage === "post_run"
         ? `${winterName} Activity is complete.`
         : `${winterName} Activity has not started.`,
-      detail: input.runStage === "post_run"
+      detail: input.rules.winterEntry
+        ? "Activity is outside this river’s winter return window."
+        : input.runStage === "post_run"
         ? "The winter model ends February 28 and does not infer spring-run responsiveness."
         : "The winter model remains off until the fall-entry pathway reaches its exact endpoint.",
-      tip: input.runStage === "post_run"
+      tip: input.rules.winterEntry
+        ? "Check seasonal dates and current local fishing rules."
+        : input.runStage === "post_run"
         ? "Use the separately researched spring pathway when it becomes available."
         : "Use the active fall pathway until winter holding begins.",
       reasonCodes: [
@@ -778,6 +784,33 @@ function scoreWinterHoldingActivity(
         thermalScore * availableWeights.air
       ) / Math.max(0.01, totalWeight),
     );
+    // Measured winter returns can have favorable temperatures even near
+    // blowout. Fade from the river's ideal upper edge to its own blowout
+    // threshold. Preserve the relative ranking of daylight windows.
+    if (input.rules.winterEntry && !airProxy && hasRiver) {
+      const bands = input.fishabilityBands;
+      const flow = input.currentHydraulicValue;
+      const ceiling = bands && flow != null && flow > bands.ideal.max
+        ? flow <= bands.highFishable.max
+          ? interpolateClamped(
+            flow,
+            bands.ideal.max,
+            bands.highFishable.max,
+            100,
+            69,
+          )
+          : interpolateClamped(
+            flow,
+            bands.highFishable.max,
+            bands.blownOut.min,
+            69,
+            19,
+          )
+        : input.flowBand === "very_high"
+        ? 69
+        : 100;
+      score = proportionalCeiling(score, ceiling);
+    }
     if (!airProxy && !hasTemperature) score = Math.min(score, 59);
     if (input.rules.weights.riverBehavior > 0 && !hasRiver) {
       score = Math.min(score, input.rules.caps.noMeasuredRiverData);
@@ -831,24 +864,27 @@ function scoreWinterHoldingActivity(
         : light >= 70
         ? "Cloud-filtered daylight improves presentation without relying on darkness."
         : "The daylight window remains workable.";
-    const limit = airProxy && airTemperatureContext!.largeSwing
-      ? "A large air-temperature swing reduces confidence in a sustained response."
-      : airProxy && airTemperatureContext!.signal === "cold"
-      ? "Persistent cold air limits this proxy; actual water temperature is unmeasured."
-      : !hasTemperature
-      ? "Fresh measured water temperature is unavailable; air temperature is not substituted."
-      : (input.waterTempF ?? 99) <= 35
-      ? "Near-freezing water strongly limits metabolic response."
-      : input.temperatureTrend === "strong_warming" ||
-          input.temperatureTrend === "strong_cooling"
-      ? "A large measured-water temperature swing reduces confidence in a sustained response."
-      : !hasRiver
-      ? "Current measured river behavior is unavailable."
-      : input.flowBand === "blown_out"
-      ? "The measured reach is in its blown-out hydraulic band."
-      : light < 60
-      ? "Bright daylight provides limited cover."
-      : "Winter response may still be brief and selective.";
+    const limit =
+      input.rules.winterEntry && hasRiver && input.flowBand === "very_high"
+        ? "Very high flow limits the available holding water."
+        : airProxy && airTemperatureContext!.largeSwing
+        ? "A large air-temperature swing reduces confidence in a sustained response."
+        : airProxy && airTemperatureContext!.signal === "cold"
+        ? "Persistent cold air limits this proxy; actual water temperature is unmeasured."
+        : !hasTemperature
+        ? "Fresh measured water temperature is unavailable; air temperature is not substituted."
+        : (input.waterTempF ?? 99) <= 35
+        ? "Near-freezing water strongly limits metabolic response."
+        : input.temperatureTrend === "strong_warming" ||
+            input.temperatureTrend === "strong_cooling"
+        ? "A large measured-water temperature swing reduces confidence in a sustained response."
+        : !hasRiver
+        ? "Current measured river behavior is unavailable."
+        : input.flowBand === "blown_out"
+        ? "The measured reach is in its blown-out hydraulic band."
+        : light < 60
+        ? "Bright daylight provides limited cover."
+        : "Winter response may still be brief and selective.";
     return {
       id: segment.id,
       label: segment.label,

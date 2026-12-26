@@ -64,6 +64,17 @@ export const MOVEMENT_ENGINE_DEFINITIONS: Record<
     description:
       "Reserved configuration identity for a future spring-warming movement engine.",
   },
+  winter_entry: {
+    movementEngineId: "winter_entry",
+    version: "winter-entry-calendar-v1",
+    implemented: true,
+    supportedSeasons: ["winter"],
+    supportedRunTypes: ["winter_run"],
+    temperatureDirection: "stable",
+    rainActsAsPrecursor: true,
+    gaugeResponseRequiredForStrongPush: true,
+    description: "River-specific winter entry calendar. Seasonal presence can build across February and March. No live movement inference.",
+  },
   winter_thaw: {
     movementEngineId: "winter_thaw",
     version: "unimplemented",

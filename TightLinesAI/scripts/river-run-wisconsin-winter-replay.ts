@@ -35,20 +35,25 @@ type Row = {
 };
 
 const runId = argumentValue("--run-id") ?? fail("--run-id is required");
-const run =
-  RIVER_RUN_RUN_PROFILES.find((candidate) => candidate.runId === runId) ??
-    fail(`Unknown run ${runId}`);
+const existing = RIVER_RUN_RUN_PROFILES.find((candidate) =>
+  candidate.runId === runId
+);
+const run = existing ??
+  (await import(
+    "../supabase/functions/_shared/riverRunEngine/config/winterExpansion.ts"
+  )).WINTER_REVIEW_RUNS.find((r) => r.runId === runId) ??
+  fail(`Unknown run ${runId}`);
 const river =
   RIVER_RUN_RIVER_PROFILES.find((candidate) =>
     candidate.riverId === run.riverId
   ) ?? fail(`Missing river ${run.riverId}`);
 if (
-  run.season !== "winter" || run.runType !== "holding" ||
+  run.season !== "winter" || !["winter_run", "holding"].includes(run.runType) ||
   ![
     "steelhead_winter_holding",
     "brown_trout_winter_holding",
   ].includes(run.activity?.profile ?? "")
-) fail(`${runId} is not a supported Wisconsin winter holding profile`);
+) fail(`${runId} is not a supported winter profile`);
 
 const rules = run.activity!;
 const airProxy = rules.winterTemperatureMode === "air_temperature_proxy";
@@ -76,8 +81,13 @@ if (usesMeasuredWater && !temperatureSource) {
   fail(`${runId} lacks its configured water-temperature source`);
 }
 
-const startYear = Number(argumentValue("--start-year") ?? "2021");
-const endYear = Number(argumentValue("--end-year") ?? "2025");
+const januaryStart = run.runWindow.start.startsWith("01-");
+const startYear = Number(
+  argumentValue("--start-year") ?? (januaryStart ? "2022" : "2021"),
+);
+const endYear = Number(
+  argumentValue("--end-year") ?? (januaryStart ? "2026" : "2025"),
+);
 const firstDate = seasonDate(startYear, run.runWindow.start);
 const lastDate = seasonEndDate(endYear, run.runWindow.end, run.runWindow.start);
 const [flowByDate, temperatureByDate, weatherByDate] = await Promise.all([
@@ -103,7 +113,7 @@ const [flowByDate, temperatureByDate, weatherByDate] = await Promise.all([
       new Map(items.map((item) => [item.localDate, item.waterTempF]))
     )
     : Promise.resolve(new Map<string, number>()),
-  fetchArchivedWeather(addDays(firstDate, -4), lastDate),
+  fetchArchivedWeather(addDays(firstDate, -4), addDays(lastDate, 1)),
 ]);
 
 const missing = {
@@ -258,7 +268,9 @@ const invariants = {
 };
 const counterfactuals = deterministicCounterfactuals();
 const report = {
-  auditVersion: `${runId}-wisconsin-winter-pass2-replay-v1`,
+  auditVersion: !existing
+    ? `${runId}-winter-review-v1`
+    : `${runId}-wisconsin-winter-pass2-replay-v1`,
   runId,
   species: run.species,
   rulesVersion: rules.version,
@@ -275,7 +287,7 @@ const report = {
     waterTemperature: usesMeasuredWater
       ? `USGS ${
         temperatureSource!.siteId
-      } daily mean water temperature. The configured series starts in 2026, so the 2021-2025 replay truthfully records missing measured-water history and does not backfill it from air.`
+      } daily mean water temperature. Missing readings remain missing without air substitution.`
       : "No measured-water series is accepted. A capped multi-day air-temperature pattern is used only as Limited proxy context and is never labeled water temperature.",
   },
   expectedDays,
@@ -298,7 +310,7 @@ const report = {
     "Activity is a conditional responsiveness estimate, not abundance, migration, catch probability, access, ice, or safety.",
     ...(usesMeasuredWater
       ? [
-        "The historical archive predates the accepted 2026 measured-water series; thermal ordering is accepted through deterministic measured-water counterfactuals, while historical days audit available flow/light behavior only.",
+        "See the measured water missing counts. Days without temperature can evaluate only available flow and light.",
       ]
       : [
         "Modeled air is capped Limited context and cannot establish actual water temperature or whole-river conditions.",

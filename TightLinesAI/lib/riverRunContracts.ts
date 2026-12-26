@@ -105,6 +105,8 @@ export type RiverRunStage = RiverRunPrimitiveDisplay & {
     | "post_run";
   broadBuildingContext?: boolean;
   winterHoldingContext?: boolean;
+  winterEntry?: boolean;
+  weatherOnlyWinter?: boolean;
 };
 
 export type RiverRunSeasonalZone = {

@@ -599,7 +599,9 @@ function missingPushHistoryReads(
 }
 
 Deno.test("GET /river-run/rivers returns the complete audited public catalog", async () => {
-  const response = await handleRiverRunRequest(request("/rivers"));
+  const response = await handleRiverRunRequest(request("/rivers"), {
+    now: new Date("2026-10-15T16:00:00Z"),
+  });
   const body = await json(response);
   assertEquals(response.status, 200);
   const rivers = body.states.flatMap((state: { rivers: unknown[] }) =>
@@ -707,6 +709,7 @@ Deno.test("runtime release gate can keep approved runs out of the live catalog",
     "pere_marquette_fall_steelhead",
   ];
   const catalogResponse = await handleRiverRunRequestBase(request("/rivers"), {
+    now: new Date("2026-10-15T16:00:00Z"),
     publicEnabled: true,
     releasedRunIds,
   });
@@ -730,6 +733,7 @@ Deno.test("runtime release gate can keep approved runs out of the live catalog",
 
 Deno.test("production defaults include the released Bear Creek, Rogue, and Umpqua runs", async () => {
   const response = await handleRiverRunRequestBase(request("/rivers"), {
+    now: new Date("2026-10-15T16:00:00Z"),
     publicEnabled: true,
   });
   const body = await json(response);
@@ -3985,4 +3989,73 @@ Deno.test("thrown provider failures degrade to unavailable inputs", async () => 
   assertEquals(body.freshness.weather, "missing");
   assertEquals(body.push.label, "Unavailable");
   assertEquals(body.fishability.label, "Unavailable");
+});
+
+Deno.test("winter candidates require owner review, client support and authentication", async () => {
+  const clientCapabilities = "winter-steelhead-review-v1";
+  const createAdminClient = () =>
+    new MockClient({ email: "brandonkentros@icloud.com" });
+  const now = new Date("2027-02-09T18:00:00Z");
+  const ids = [
+    "salmon_ny",
+    "lower_genesee",
+    "oak_orchard",
+    "oswego",
+    "trail_creek",
+    "clackamas",
+    "north_umpqua",
+    "umpqua_mainstem",
+    "cowlitz",
+  ];
+  for (
+    const [path, capability, expected] of [
+      ["/rivers", clientCapabilities, false],
+      ["/review/rivers", "", false],
+      ["/review/rivers", clientCapabilities, true],
+    ] as const
+  ) {
+    const response = await handleRiverRunRequest(
+      request(path, { clientCapabilities: capability }),
+      { createAdminClient, now },
+    );
+    assertEquals(response.status, 200);
+    const body = await response.text();
+    for (const id of ids) {
+      assertEquals(body.includes(id + "_winter_steelhead"), expected, id);
+    }
+  }
+  const path =
+    "/review/snapshot?riverId=trail_creek&runId=trail_creek_winter_steelhead&presentationState=IN";
+  const forbidden = await handleRiverRunRequestBase(
+    request(path, { clientCapabilities }),
+    { createAdminClient: () => new MockClient() },
+  );
+  assertEquals(forbidden.status, 403);
+  for (const id of ids) {
+    const response = await handleRiverRunRequestBase(
+      request(
+        "/review/snapshot?riverId=" + id + "&runId=" + id + "_winter_steelhead",
+        { clientCapabilities },
+      ),
+      {
+        createAdminClient,
+        now,
+        gaugeObservations: [],
+        waterTemperatureObservationsBySource: {},
+        weatherSnapshot: {},
+        seasonalContextsByMetric: {
+          flow_cfs: null,
+          gage_height_ft: null,
+          water_temp_f: null,
+        },
+        fetchFn: async () => new Response(null, { status: 503 }),
+      },
+    );
+    const body = await json(response);
+    assertEquals(response.status, 200, id + JSON.stringify(body.error));
+    assertEquals(body.runId, id + "_winter_steelhead");
+    assertEquals(body.activity.score, null);
+    assertEquals(body.push.score, null);
+    assertEquals(body.runStage.winterHoldingContext, ids.indexOf(id) < 4);
+  }
 });

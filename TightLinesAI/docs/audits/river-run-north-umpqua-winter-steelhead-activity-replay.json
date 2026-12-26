@@ -1,0 +1,168 @@
+{
+  "auditVersion": "north_umpqua_winter_steelhead-winter-review-v1",
+  "runId": "north_umpqua_winter_steelhead",
+  "species": "steelhead",
+  "rulesVersion": "north_umpqua-winter-steelhead-activity-v2",
+  "mode": "measured_water",
+  "replayYears": "2021-2025",
+  "sourceMethod": {
+    "weather": "Open-Meteo archived hourly light, cloud, precipitation, and 2 m air temperature at north_umpqua_winchester_weather; UTC observations are converted through America/Los_Angeles historical timezone rules.",
+    "hydraulics": "USGS 14319500 approved daily mean discharge, used only for north_umpqua_lower_winchester.",
+    "waterTemperature": "USGS 14319500 daily mean water temperature. Missing readings remain missing without air substitution."
+  },
+  "expectedDays": 536,
+  "usableDays": 536,
+  "coveragePercent": 100,
+  "missing": {
+    "flow": 0,
+    "priorFlow": 0,
+    "measuredWaterTemperature": 6,
+    "measuredWaterHistory": 11,
+    "hourlyWeather": 0,
+    "airTemperatureHistory": 0
+  },
+  "dayScore": {
+    "min": 12,
+    "p10": 14,
+    "median": 73,
+    "p90": 86,
+    "max": 93,
+    "mean": 65.09
+  },
+  "blockScore": {
+    "min": 12,
+    "p10": 14,
+    "median": 73,
+    "p90": 86,
+    "max": 93,
+    "mean": 64.84
+  },
+  "dayLabels": {
+    "Active": 214,
+    "Highly active": 174,
+    "Inactive": 63,
+    "Moderate": 65,
+    "Reserved": 20
+  },
+  "byMonth": {
+    "12": {
+      "days": 85,
+      "scores": {
+        "min": 13,
+        "p10": 14,
+        "median": 71,
+        "p90": 87,
+        "max": 93,
+        "mean": 61.74
+      }
+    },
+    "01": {
+      "days": 155,
+      "scores": {
+        "min": 12,
+        "p10": 14,
+        "median": 71,
+        "p90": 82,
+        "max": 91,
+        "mean": 60.05
+      }
+    },
+    "02": {
+      "days": 141,
+      "scores": {
+        "min": 13,
+        "p10": 48,
+        "median": 80,
+        "p90": 87,
+        "max": 91,
+        "mean": 72.08
+      }
+    },
+    "03": {
+      "days": 155,
+      "scores": {
+        "min": 13,
+        "p10": 39,
+        "median": 72,
+        "p90": 85,
+        "max": 88,
+        "mean": 65.59
+      }
+    }
+  },
+  "byAirPattern": null,
+  "byFlowBand": {
+    "blown_out": {
+      "days": 59,
+      "scores": {
+        "min": 12,
+        "p10": 13,
+        "median": 14,
+        "p90": 14,
+        "max": 15,
+        "mean": 13.73
+      }
+    },
+    "high_fishable": {
+      "days": 194,
+      "scores": {
+        "min": 51,
+        "p10": 59,
+        "median": 72,
+        "p90": 82,
+        "max": 91,
+        "mean": 71
+      }
+    },
+    "ideal": {
+      "days": 224,
+      "scores": {
+        "min": 54,
+        "p10": 71,
+        "median": 82,
+        "p90": 87,
+        "max": 93,
+        "mean": 80.24
+      }
+    },
+    "very_high": {
+      "days": 59,
+      "scores": {
+        "min": 15,
+        "p10": 20,
+        "median": 43,
+        "p90": 54,
+        "max": 56,
+        "mean": 39.46
+      }
+    }
+  },
+  "spread": {
+    "min": 0,
+    "p10": 0,
+    "median": 1,
+    "p90": 5,
+    "max": 8,
+    "mean": 1.64
+  },
+  "counterfactuals": {
+    "cold": 29,
+    "favorable": 81,
+    "gradualWarming": 86,
+    "largeSwing": 77
+  },
+  "invariants": {
+    "incompleteDaylightBlocks": 0,
+    "dailyScoreOutsideBlockRange": 0,
+    "proxyConfidenceNotLimited": 0,
+    "proxyCeilingBroken": 0,
+    "scopeCopyMissing": 0,
+    "rainReceivedIndependentCredit": 0,
+    "wrongSpeciesCopy": 0
+  },
+  "reviewSampleSize": 100,
+  "limitations": [
+    "Activity is a conditional responsiveness estimate, not abundance, migration, catch probability, access, ice, or safety.",
+    "See the measured water missing counts. Days without temperature can evaluate only available flow and light."
+  ]
+}

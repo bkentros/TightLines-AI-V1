@@ -52,7 +52,7 @@ export function isPushWatchEndingDate(
 }
 
 /**
- * Winter holding profiles are intentionally absent outside their exact
+ * Winter profiles are intentionally absent outside their exact
  * seasonal window. Other run types retain their established availability
  * behavior until they receive an explicit seasonal-release contract.
  */
@@ -61,10 +61,16 @@ export function isRunSeasonallyActive(
   localDate: string,
 ): boolean {
   const stage = resolveRunStage(run, localDate);
-  if (run.season === "winter" && run.runType === "holding") {
+  if (
+    run.season === "winter" &&
+    (run.runType === "holding" || run.runType === "winter_run")
+  ) {
     return stage.stage !== "pre_run" && stage.stage !== "post_run";
   }
-  if (run.season === "fall" && FALL_TO_WINTER_RUN_IDS.has(run.runId)) {
+  if (
+    run.season === "fall" &&
+    (run.handoff || FALL_TO_WINTER_RUN_IDS.has(run.runId))
+  ) {
     return compareLocalDates(localDate, stage.window.endDate) <= 0;
   }
   return true;
