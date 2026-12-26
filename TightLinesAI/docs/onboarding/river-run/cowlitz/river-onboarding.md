@@ -3,7 +3,7 @@
 **River ID:** `cowlitz`
 **State/region:** `WA` / `pacific_northwest`
 **Research date:** 2026-08-30
-**Status:** `owner_review_ready`
+**Status:** `release_authorized`
 **Guide:** `docs/river_run_onboarding.md`
 
 ## 1. Decision and evidence record
@@ -12,7 +12,7 @@
 - Supported now: fall Chinook and fall coho. Spring Chinook is a different run and is not merged.
 - Steelhead: strong summer/winter opportunity and excellent count evidence, but separate profiles are required; deferred from the six-run salmon batch.
 - Fish counts: strongest of the three sources; separator recoveries are eligible with duplicate/disposition safeguards.
-- Public promotion/deployment: not authorized.
+- Fall promotion was outside the original research pass. December authorization covers the winter addition.
 
 Contradiction search completed by/date: Codex / 2026-08-30
 Independent falsification review by/date: separate evidence-review pass / 2026-08-30
@@ -131,6 +131,21 @@ Conservative cross-year August-February calendar; broad Presence 9/10. Stage is 
 
 Configured as `COWLITZ_RIVER_PROFILE`, `COWLITZ_FALL_CHINOOK_RUN_PROFILE`, and `COWLITZ_FALL_COHO_RUN_PROFILE` in `config/onboarding/washington.ts`. Fishing Shape uses audited Castle Rock lower-mainstem bands. The cross-year coho calendar is intentional. Spring Chinook and steelhead runs are not merged. Push and Migration Timing remain unavailable.
 
+### Winter run geography
+
+| Decision | Winter corridor |
+|---|---|
+| Early approach label | the Columbia confluence and the lower Cowlitz mouth approach |
+| Calendar anchors | start 12-15 · beginningEnd 01-31 · peakStart 03-15 · peak 04-10 · peakEnd 04-20 · taperingEnd 04-25 · end 04-30 |
+
+| Run | Plan version | Beginning | Building early | Building established | Building broad | Peak | Tapering | Ending |
+|---|---|---|---|---|---|---|---|---|
+| Winter steelhead | cowlitz-winter-zones-v1 | cowlitz_lower | cowlitz_middle | cowlitz_middle, cowlitz_barrier_reach | cowlitz_middle, cowlitz_barrier_reach | cowlitz_lower, cowlitz_middle, cowlitz_barrier_reach | cowlitz_middle, cowlitz_barrier_reach | cowlitz_middle, cowlitz_barrier_reach |
+
+Contradiction search completed by/date — Codex, December 25, 2026. Checked current regulations and source boundaries against the historical fall scope.
+
+Independent falsification review by/date — Codex, December 25, 2026, separate automated checks of out-of-window dates, provider outages, extreme flows and species isolation. No additional human reviewer.
+
 ### Activity tuning and fixed replay
 
 | Stage | Block | Usable days | Samples | Result |
@@ -167,7 +182,7 @@ Full named-block results are retained in `docs/audits/river-run-cowlitz-chinook-
 | Current legal/source recheck | passed 2026-08-31; no Cowlitz-specific emergency change appears in the current WDFW index, Chinook release-only copy is explicit, and all accepted Washington access/safety URLs returned HTTP 200 |
 | Hidden review fixtures/copy/UI QA | passed; both Cowlitz runs are included in the 1,385-scenario, 32-run review set and fixture controls remain absent from the public app |
 | Narrow device review | iPhone SE development client boot/layout passed; authenticated Washington report review and Android narrow-width review remain pending |
-| Owner acceptance/public registry/deployment | withheld/not authorized |
+| Owner acceptance/public registry/deployment | Outside the initial fall review. Existing fall releases verified in the December production catalog. |
 
 ## 13. Correction and learning ledger
 
@@ -182,3 +197,63 @@ Full named-block results are retained in `docs/audits/river-run-cowlitz-chinook-
 | 2026-09-01 | Building could retain the lower confluence/approach reach | V3 universally removes every Beginning reach from all Building phases and shifts Cowlitz recommendations to middle/Barrier-corridor river water |
 
 Reopen for Barrier/separator changes, transport/recycling definition changes, rule changes, station/datum changes, or evidence that a calendar combines spring Chinook or distinct steelhead runs.
+
+
+## Winter steelhead release · December 25, 2026
+
+This decision supersedes earlier winter deferrals. The user authorized direct public release of `cowlitz_winter_steelhead` without owner review. Keep existing fall runs separate.
+
+[Tacoma Power adult returns](https://www.mytpu.org/wp-content/uploads/11-27-2026-Weekly-Graphs_2.pdf) distinguish winter and summer fish. Facility arrivals lag lower-river entry. Follow the Columbia approach into the lower river, then the middle reaches and posted Barrier Dam boundary. Check [WAC 220-312-030(18)](https://app.leg.wa.gov/wac/default.aspx?cite=220-312-030) and WDFW emergency rules at Blue Creek and the barrier. C-17 Olequa Crossing returned HTTP 404 with no indexed replacement on December 25. Remove the pin pending renewed agency evidence. This is not a closure determination.
+
+Model a separate winter entry from December 15 – April 30. Estimate a sectional maximum of 7/10 around April 10. These are seasonal estimates. The beginning shows approach direction, building shifts inland, peak spans the accepted corridor and the tail favors inland sections. Spot Finder retains 8 supported winter locations. Recheck closures, barriers, source coverage and access changes before extending any boundary.
+
+USGS 14243000 approved daily mean discharge, used only for cowlitz_lower. No measured-water series is accepted. A capped multi-day air-temperature pattern is used only as Limited proxy context and is never labeled water temperature. Open-Meteo archived hourly light, cloud, precipitation, and 2 m air temperature at cowlitz_castle_rock_weather; UTC observations are converted through America/Los_Angeles historical timezone rules. Limit confidence to Limited. Air is a proxy only. Activity estimates conditional response. No direct Push or comparative migration timing is calibrated. Keep the existing river-level Gauge Read and Fishing Shape source boundaries.
+
+### Winter run geography
+
+| Decision | Winter corridor |
+|---|---|
+| Early approach label | the Columbia confluence and the lower Cowlitz mouth approach |
+| Calendar anchors | start 12-15 · beginningEnd 01-31 · peakStart 03-15 · peak 04-10 · peakEnd 04-20 · taperingEnd 04-25 · end 04-30 |
+
+| Run | Plan version | Beginning | Building early | Building established | Building broad | Peak | Tapering | Ending |
+|---|---|---|---|---|---|---|---|---|
+| Winter steelhead | cowlitz-winter-zones-v1 | cowlitz_lower | cowlitz_middle | cowlitz_middle, cowlitz_barrier_reach | cowlitz_middle, cowlitz_barrier_reach | cowlitz_lower, cowlitz_middle, cowlitz_barrier_reach | cowlitz_middle, cowlitz_barrier_reach | cowlitz_middle, cowlitz_barrier_reach |
+
+Contradiction search completed by/date — Codex, December 25, 2026. Checked current regulations and source boundaries against the historical fall scope.
+
+Independent falsification review by/date — Codex, December 25, 2026, separate automated checks of out-of-window dates, provider outages, extreme flows and species isolation. No additional human reviewer.
+
+### Activity tuning and fixed replay
+
+Scored 686 of 686 days with median 58 and p90 65. Controlled cold, favorable, gradual warming and swing comparisons passed. Exact normal and leap-year boundaries and provider outages were tested.
+
+| Stage | Block | Usable days | Samples | Min | p10 | Mean | Median | p90 | Max |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| beginning | early | 240 | 240 | 7 | 25 | 51.42 | 57 | 64 | 67 |
+| beginning | middle | 240 | 240 | 7 | 25 | 50.93 | 56 | 64 | 67 |
+| beginning | late | 240 | 240 | 7 | 26 | 50.97 | 57 | 64 | 66 |
+| building | early | 211 | 211 | 13 | 33 | 55.25 | 61 | 66 | 67 |
+| building | middle | 211 | 211 | 13 | 31 | 54.76 | 60 | 66 | 67 |
+| building | late | 211 | 211 | 13 | 32 | 54.71 | 60 | 66 | 67 |
+| peak | early | 185 | 185 | 23 | 28 | 49.58 | 57 | 65 | 67 |
+| peak | middle | 185 | 185 | 22 | 28 | 49.13 | 57 | 64 | 67 |
+| peak | late | 185 | 185 | 21 | 28 | 49.15 | 57 | 64 | 67 |
+| tapering | early | 25 | 25 | 26 | 29 | 45.48 | 55 | 61 | 64 |
+| tapering | middle | 25 | 25 | 26 | 28 | 45.04 | 55 | 61 | 63 |
+| tapering | late | 25 | 25 | 27 | 29 | 45.52 | 55 | 61 | 64 |
+| ending | early | 25 | 25 | 26 | 28 | 49.16 | 58 | 62 | 63 |
+| ending | middle | 25 | 25 | 24 | 28 | 48.72 | 58 | 62 | 63 |
+| ending | late | 25 | 25 | 26 | 27 | 48.68 | 58 | 61 | 63 |
+
+[Replay](../../../audits/river-run-cowlitz-winter-steelhead-activity-replay.json) · [100 sampled dates](../../../audits/river-run-cowlitz-winter-steelhead-review-100.csv) · [Phase record](../../../audits/river-run-winter-steelhead-expansion.md)
+
+| Iteration | Fields changed | Test and decision |
+|---|---|---|
+| cowlitz-winter-steelhead-activity-v1 | Seasonal calendar, reach inputs, winter temperature and flow response | Retained after five-season replay and controlled comparisons. See linked score distributions and invariants. |
+
+## 12. Acceptance and release record — winter
+
+### Owner-review digest
+
+Direct public release authorized without a separate owner review. The subscriber report uses `cowlitz-winter-return-v1`, `cowlitz-winter-steelhead-activity-v1` and `cowlitz_winter_steelhead-release-v1`. The coverage and access limits above apply to winter only. Both public client paths must show the same report and no extra Push signal. See the phase record for production results and rollback references.

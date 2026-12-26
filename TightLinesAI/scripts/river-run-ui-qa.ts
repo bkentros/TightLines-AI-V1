@@ -847,8 +847,8 @@ assert.equal(
 );
 assert.equal(
   allSpotIds.length,
-  263,
-  "The source-audited River Run inventory must contain 263 public access points",
+  262,
+  "The source-audited River Run inventory must contain 262 public access points",
 );
 for (const riverId of ["umpqua_mainstem", "north_umpqua"] as const) {
   const actualCount = RIVER_RUN_SPOT_FINDERS[riverId].sections.reduce(
@@ -1173,6 +1173,16 @@ for (const riverId of ["green", "puyallup", "cowlitz"]) {
   );
 }
 
+for (const [id, count] of [
+  ["cowlitz", 8], ["clackamas", 7], ["umpqua_mainstem", 17], ["north_umpqua", 7],
+] as const) {
+  const finder = riverRunSpotFinderForRiver(id, "steelhead", id === "cowlitz" ? "WA" : "OR", "winter");
+  assert(finder);
+  assert.equal(finder.sections.flatMap((s) => s.spots).length, count);
+  assert(!finder.sections.some((s) =>
+    ["north_umpqua_upper_wsr_access", "clackamas_coho_corridor"].includes(s.id)
+  ));
+}
 let recommendationMatrixCases = 0;
 let earlyBuildingDescriptionCases = 0;
 for (const document of ALL_CONFIGURATION_DOCUMENTS) {
@@ -1494,9 +1504,8 @@ assert.deepEqual(
     "Cook Ferry Trail System",
     "Al Helenberg Memorial Boat Launch",
     "Hog Island Access",
-    "Olequa Crossing",
   ],
-  "Cowlitz middle access must retain the audited Castle Rock-to-Olequa sequence",
+  "Cowlitz middle access must retain the audited Castle Rock and Hog Island sequence",
 );
 assert.deepEqual(
   sectionSpotNames("st_joseph", "stjoe_lower")?.slice(0, 4),

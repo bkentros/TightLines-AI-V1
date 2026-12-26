@@ -57,8 +57,8 @@ const expectedSpeciesCounts = new Map([
   ["white", 4],
   ["bear_creek_manistee", 4],
   ["rogue_mi", 4],
-  ["umpqua_mainstem", 2],
-  ["north_umpqua", 1],
+  ["umpqua_mainstem", 3],
+  ["north_umpqua", 2],
   ["milwaukee", 6],
   ["sheboygan", 6],
   ["root", 6],
@@ -68,10 +68,10 @@ const expectedSpeciesCounts = new Map([
   ["lower_genesee", 4],
   ["green", 2],
   ["puyallup", 2],
-  ["cowlitz", 2],
+  ["cowlitz", 3],
   ["trail_creek", 3],
   ["kewaunee_river", 6],
-  ["clackamas", 2],
+  ["clackamas", 3],
   ["manitowoc", 6],
   ["oswego", 5],
 ]);
@@ -80,6 +80,10 @@ const expectedRunIds = new Set([
   "oak_orchard_winter_steelhead",
   "lower_genesee_winter_steelhead",
   "oswego_winter_steelhead",
+  "cowlitz_winter_steelhead",
+  "clackamas_winter_steelhead",
+  "north_umpqua_winter_steelhead",
+  "umpqua_mainstem_winter_steelhead",
   "trail_creek_winter_steelhead",
 
   "pere_marquette_fall_chinook",
@@ -201,8 +205,8 @@ assert(
   `Expected 27 rivers, received ${report.riverCount}.`,
 );
 assert(
-  report.runCount === 108,
-  `Expected 108 runs, received ${report.runCount}.`,
+  report.runCount === 112,
+  `Expected 112 runs, received ${report.runCount}.`,
 );
 for (const river of report.rivers) {
   assert(

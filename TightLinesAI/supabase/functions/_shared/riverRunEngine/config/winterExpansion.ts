@@ -1,4 +1,4 @@
-// Phase 1 is public. The Pacific Northwest remains isolated in the review registry.
+// Only independently supported winter corridors enter the public registry.
 import type {
   AuditedRiverRunProfile,
   RiverRunConfigurationDocument,
@@ -93,7 +93,7 @@ const entries = [
     maximum: 7,
     reaches: ["clackamas_lower_river", "clackamas_middle_river"],
     scope:
-      "Oregon City flow and water temperature represent the lower Clackamas only. The review corridor stops below River Mill.",
+      "Oregon City flow and water temperature represent the lower Clackamas only. The winter corridor stops below River Mill.",
     basis:
       "ODFW identifies a December through March winter return. Exclude reservoir and upper passage assumptions.",
   },
@@ -126,7 +126,7 @@ const entries = [
     scope:
       "Winchester discharge and measured water temperature represent the lower reach only. Idleyld is excluded.",
     basis:
-      "Winter passage above River Forks follows mainstem entry. Limit this review to the lower and middle corridor outside closures and exclude the upper fly water.",
+      "Winter passage above River Forks follows mainstem entry. Limit this report to the lower and middle corridor outside closures and exclude the upper fly water.",
   },
 ] as const;
 export const WINTER_RESEARCH_HOLDS = {
@@ -152,19 +152,27 @@ function winterDocument(
   run: AuditedRiverRunProfile,
   biology: SpeciesBiologyProfile,
 ): RiverRunConfigurationDocument {
-  const release = run.riverId === "trail_creek" ||
-    ny.some(([id]) => id === run.riverId);
+  // Preserve published Clackamas salmon thresholds. Its original shared
+  // metadata described a wider thermal range than the live run used.
+  const profiles = d.biologyProfiles.map((profile) => {
+    if (run.riverId !== "clackamas") return profile;
+    const push = d.runs.find((r) =>
+      r.biologyProfileId === profile.biologyProfileId
+    )?.push;
+    if (!push) return profile;
+    const { suitabilityLabel: _label, ...adultMigrationTemperature } =
+      push.temperature;
+    return { ...profile, adultMigrationTemperature };
+  });
   // Oswego has disabled temperature triggers. Align its unused ranges with
   // shared biology without changing hydraulic thresholds or enabling them.
-  // Clackamas is only reconciled in the private document.
   const runs = d.runs.map((r) => {
-    if (!r.push || !["oswego", "clackamas"].includes(r.riverId)) return r;
+    if (!r.push || r.riverId !== "oswego") return r;
     const profile = d.biologyProfiles.find((b) =>
       b.biologyProfileId === r.biologyProfileId
     )!;
     return {
       ...r,
-      publicAudit: release ? r.publicAudit : gate(r.runId),
       push: {
         ...r.push,
         temperature: {
@@ -176,33 +184,19 @@ function winterDocument(
   });
   return {
     ...d,
-    configVersion: "2026-12-25-" + run.riverId +
-      (release ? "-winter-v1" : "-winter-review-v1"),
+    configVersion: "2026-12-25-" + run.riverId + "-winter-v1",
     movementEngineVersion: d.movementEngineVersion + "+" +
       getMovementEngineDefinition(run.movementEngineId).version,
-    biologyProfiles: [...d.biologyProfiles, biology],
-    runs: [
-      ...runs,
-      release
-        ? {
-          ...run,
-          publicAudit: {
-            isEnabled: true,
-            auditVersion: run.runId + "-release-v1",
-            notes:
-              "Phase 1 winter steelhead. Five seasons replayed, source and reach boundaries verified. Conditional activity only.",
-          },
-        }
-        : run,
-    ],
+    biologyProfiles: [...profiles, biology],
+    runs: [...runs, run],
   };
 }
-function gate(id: string) {
+function releaseAudit(runId: string) {
   return {
-    isEnabled: false,
-    auditVersion: id + "-winter-review-v1",
+    isEnabled: true,
+    auditVersion: runId + "-release-v1",
     notes:
-      "Hidden for historical replay, calibration and access review. No public release.",
+      "Winter steelhead. Five seasons replayed, source and reach boundaries verified. Conditional activity only.",
   };
 }
 function next(date: string, offset = 1) {
@@ -275,7 +269,7 @@ function retained([id, preferred, scopeCopy]: typeof ny[number]) {
   };
   return winterDocument(
     { ...d, runs: d.runs.map((r) => r === fall ? handoff : r) },
-    winter,
+    { ...winter, publicAudit: releaseAudit(winter.runId) },
     holding,
   );
 }
@@ -315,7 +309,7 @@ function returning(e: typeof entries[number]) {
   if (measured) {
     activity.version = e.id + "-winter-steelhead-activity-v2";
     activity.evidenceNotes +=
-      " Measured winter entry scales the upper score from 100 at the ideal high edge to 69 at the high fishable edge and 19 at blowout. These are conservative review thresholds.";
+      " Measured winter entry scales the upper score from 100 at the ideal high edge to 69 at the high fishable edge and 19 at blowout. These are conservative modeling thresholds.";
   }
   const biology: SpeciesBiologyProfile = {
     ...holding,
@@ -394,12 +388,16 @@ function returning(e: typeof entries[number]) {
     ...(measured ? { waterTemperature: foundation.waterTemperature } : {}),
     researchNotes: e.basis,
     sourceNotes: e.source,
-    publicAudit: gate(e.id),
+    publicAudit: releaseAudit(e.id + "_winter_steelhead"),
   };
   return winterDocument(d, run, biology);
 }
 export const WINTER_PHASE_ONE = [...ny.map(retained), returning(entries[0])];
 export const WINTER_PHASE_TWO = entries.slice(1).map(returning);
-export const WINTER_PUBLIC_RUNS = WINTER_PHASE_ONE.map((d) => d.runs.at(-1)!);
-export const WINTER_REVIEW_RUNS = WINTER_PHASE_TWO
-  .map((d) => d.runs.at(-1)!);
+export const WINTER_PUBLIC_DOCUMENTS = [
+  ...WINTER_PHASE_ONE,
+  ...WINTER_PHASE_TWO,
+];
+export const WINTER_PUBLIC_RUNS = WINTER_PUBLIC_DOCUMENTS.map((d) =>
+  d.runs.at(-1)!
+);

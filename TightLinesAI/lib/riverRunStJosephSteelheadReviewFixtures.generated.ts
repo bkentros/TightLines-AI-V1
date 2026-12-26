@@ -6070,18 +6070,40 @@ export const RIVER_RUN_ST_JOSEPH_STEELHEAD_REVIEW_GROUPS: RiverRunReviewGroup[] 
             "recentDailyReads": []
           },
           "push": {
-            "score": null,
-            "label": "Fall entry complete",
-            "headline": "St. Joseph Steelhead fall-entry Push is complete.",
-            "detail": "Measured river flow and water temperature are no longer scored for this completed seasonal Push window. This does not indicate current fish presence or absence.",
-            "tip": "Do not use a completed fall Push to infer current presence. Check back in early September.",
+            "score": 50,
+            "label": "Neutral",
+            "headline": "Water signals are neutral for a fresh movement event.",
+            "detail": "No elevated direct water signal is currently detected, while the current absolute temperature limits the signal's strength. This estimates movement-supporting conditions, not fish entry or abundance.",
+            "tip": "Keep Migration Stage primary and watch the next four-hour update for a developing event.",
             "reasonCodes": [
-              "push_tracking_complete"
+              "gauge_fresh",
+              "push_normal_flow_context",
+              "push_temperature_too_warm"
             ],
-            "rulesVersion": "st-joseph-niles-direct-push-v1",
-            "copyVersion": "river-run-copy-v38",
+            "components": {
+              "hydraulicBase": 0,
+              "hydraulicAdjustment": 0,
+              "temperatureModifier": 0,
+              "rainModifier": 0,
+              "hydraulicState": "normal",
+              "temperatureState": "too_warm",
+              "rainRole": "missing",
+              "appliedCaps": []
+            },
             "model": "direct_event_state",
-            "evidenceConfidence": "Standard"
+            "evidenceConfidence": "Standard",
+            "directSignals": {
+              "hydraulic": {
+                "level": 0,
+                "phase": "neutral"
+              },
+              "temperature": {
+                "level": 0,
+                "phase": "neutral"
+              }
+            },
+            "rulesVersion": "st-joseph-niles-direct-push-v1",
+            "copyVersion": "river-run-copy-v38"
           },
           "fishability": {
             "score": 93,
@@ -30767,18 +30789,40 @@ export const RIVER_RUN_ST_JOSEPH_STEELHEAD_REVIEW_GROUPS: RiverRunReviewGroup[] 
             "recentDailyReads": []
           },
           "push": {
-            "score": null,
-            "label": "Fall entry complete",
-            "headline": "St. Joseph Steelhead fall-entry Push is complete.",
-            "detail": "Measured river flow and water temperature are no longer scored for this completed seasonal Push window. This does not indicate current fish presence or absence.",
-            "tip": "Do not use a completed fall Push to infer current presence. Check back in early September.",
+            "score": 50,
+            "label": "Neutral",
+            "headline": "Water signals are neutral for a fresh movement event.",
+            "detail": "No elevated direct water signal is currently detected. This estimates movement-supporting conditions, not fish entry or abundance.",
+            "tip": "Keep Migration Stage primary and watch the next four-hour update for a developing event.",
             "reasonCodes": [
-              "push_tracking_complete"
+              "gauge_fresh",
+              "push_normal_flow_context",
+              "push_temperature_supportive"
             ],
-            "rulesVersion": "st-joseph-niles-direct-push-v1",
-            "copyVersion": "river-run-copy-v38",
+            "components": {
+              "hydraulicBase": 0,
+              "hydraulicAdjustment": 0,
+              "temperatureModifier": 0,
+              "rainModifier": 0,
+              "hydraulicState": "normal",
+              "temperatureState": "supportive",
+              "rainRole": "missing",
+              "appliedCaps": []
+            },
             "model": "direct_event_state",
-            "evidenceConfidence": "Standard"
+            "evidenceConfidence": "Standard",
+            "directSignals": {
+              "hydraulic": {
+                "level": 0,
+                "phase": "neutral"
+              },
+              "temperature": {
+                "level": 0,
+                "phase": "neutral"
+              }
+            },
+            "rulesVersion": "st-joseph-niles-direct-push-v1",
+            "copyVersion": "river-run-copy-v38"
           },
           "fishability": {
             "score": 93,

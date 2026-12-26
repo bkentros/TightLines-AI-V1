@@ -38,11 +38,7 @@ const runId = argumentValue("--run-id") ?? fail("--run-id is required");
 const existing = RIVER_RUN_RUN_PROFILES.find((candidate) =>
   candidate.runId === runId
 );
-const run = existing ??
-  (await import(
-    "../supabase/functions/_shared/riverRunEngine/config/winterExpansion.ts"
-  )).WINTER_REVIEW_RUNS.find((r) => r.runId === runId) ??
-  fail(`Unknown run ${runId}`);
+const run = existing ?? fail(`Unknown run ${runId}`);
 const river =
   RIVER_RUN_RIVER_PROFILES.find((candidate) =>
     candidate.riverId === run.riverId
@@ -268,10 +264,8 @@ const invariants = {
 };
 const counterfactuals = deterministicCounterfactuals();
 const report = {
-  auditVersion: existing?.publicAudit.auditVersion.endsWith("-release-v1")
-    ? existing.publicAudit.auditVersion
-    : !existing
-    ? `${runId}-winter-review-v1`
+  auditVersion: run.publicAudit.auditVersion?.endsWith("-release-v1")
+    ? run.publicAudit.auditVersion
     : `${runId}-wisconsin-winter-pass2-replay-v1`,
   runId,
   species: run.species,
@@ -301,7 +295,7 @@ const report = {
     rows.flatMap((row) => row.blocks.map((block) => block.score)),
   ),
   dayLabels: counts(rows.map((row) => row.label)),
-  ...(existing?.publicAudit.auditVersion.endsWith("-release-v1")
+  ...(run.publicAudit.auditVersion?.endsWith("-release-v1")
     ? {
       stageBlocks: [...new Set(rows.map((r) => r.stage))].flatMap((stage) => {
         const days = rows.filter((r) => r.stage === stage);

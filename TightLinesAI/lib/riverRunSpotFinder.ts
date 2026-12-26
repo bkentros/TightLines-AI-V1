@@ -3749,18 +3749,6 @@ export const RIVER_RUN_SPOT_FINDERS: Record<string, RiverSpotFinder> = {
             "Primitive road and shoreline access with no developed parking lot and very limited parking; verify the entrance and conditions before travel.",
             "2026-09-08",
           ),
-          sourcedCoordinateSpot(
-            "cowlitz_olequa_crossing",
-            "Olequa Crossing",
-            46.3678,
-            -122.9342,
-            ["boat_ramp", "shore_fishing"],
-            "WDFW-managed Cowlitz River access with a concrete ramp, parking and restroom, open year-round unless posted otherwise.",
-            "Washington Department of Fish and Wildlife",
-            "https://wdfw.wa.gov/places-to-go/water-access-sites/olequa-crossing-322",
-            "A Discover Pass or qualifying Vehicle Access Pass may be required. There is no boarding float; verify ramp, river and closure conditions before use.",
-            "2026-09-08",
-          ),
         ],
       },
       {
@@ -3864,6 +3852,8 @@ export function riverRunSpotFinderForRiver(
       if (!winterSections.length) return undefined;
       const note = riverId === "cowlitz"
         ? "Review the current WDFW emergency rules and posted hatchery and Barrier Dam boundaries before fishing."
+        : riverId === "north_umpqua"
+        ? "Winter sections stop below the upper fly water. Check the Winchester and Rock Creek closures, Deadline markers, watercraft rules and current ODFW updates before fishing."
         : riverId === "trail_creek"
         ? "Avoid the closed stretch from 100 feet above the sea lamprey barrier downstream to the country club property line at Springland Avenue. Use signed public access and check current Indiana rules."
         : finder.orientationNote;

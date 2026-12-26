@@ -6,7 +6,7 @@
 
 **Created:** 2026-09-29
 
-**Status:** `live`
+**Status:** `release_authorized`
 
 **Current completed pass:** Pass 4 — implementation, QA, and owner acceptance complete
 
@@ -673,7 +673,7 @@ Pass 4 hidden implementation`. Dossier status remains the normative
 | Owner-review fixtures | generated; review-mode QA passes |
 | Mobile contract | capability advertisement, picker size, and origin display complete |
 | Database migration | none; no migration file changed or added |
-| Deployment/build/public enablement | intentionally not performed |
+| Deployment/build/public enablement | Outside the initial fall implementation pass. Existing fall listings verified in December production. |
 
 **Pass 4 gate result:** `complete — hidden_implementation_ready`. The next
 step is owner review, followed by a separate release decision.
@@ -691,3 +691,66 @@ step is owner review, followed by a separate release decision.
 | Upper river has discontinuous legal sections | Dam/marker/fly-area closures and gear restrictions | Spot Finder and Seasonal Zone must not imply uniform fishability/access | implemented and QA-verified in Pass 4 |
 | Soda Springs passage exists but upper extension is unnecessary | Physical passage and product/legal endpoint are different | Stop at marker below dam unless a later scope independently justifies expansion | resolved in Pass 2 |
 | Daily archives cannot prove historical four-hour Push events | Daily calibration and live detection have different resolution | Use daily data only for paired thresholds; direct-event controlled series must verify four-hour onset/persistence behavior | verified in Pass 4 QA |
+
+
+## Winter steelhead release · December 25, 2026
+
+This decision supersedes earlier winter deferrals. The user authorized direct public release of `north_umpqua_winter_steelhead` without owner review. Keep existing fall runs separate.
+
+[ODFW Southwest](https://myodfw.com/recreation-report/fishing-report/southwest-zone) confirmed the December reopening after the [August–November restriction](https://myodfw.com/news/steelhead-angling-north-umpqua-river-closed-aug-10-nov-30). Winter fish follow the mainstem return. Use the River Forks approach, lower Winchester and middle corridor, respecting the Winchester and Rock Creek gaps. Exclude upper fly water and Idleyld gauge input. Passage at Winchester is separate context. The supported window stops in March although later fish can occur.
+
+Model a separate winter entry from December 15 – March 31. Estimate a sectional maximum of 6/10 around March 1. These are seasonal estimates. The beginning shows approach direction, building shifts inland, peak spans the accepted corridor and the tail favors inland sections. Spot Finder retains 7 supported winter locations. Recheck closures, barriers, source coverage and access changes before extending any boundary.
+
+USGS 14319500 approved daily mean discharge, used only for north_umpqua_lower_winchester. USGS 14319500 daily mean water temperature. Missing readings remain missing without air substitution. Open-Meteo archived hourly light, cloud, precipitation, and 2 m air temperature at north_umpqua_winchester_weather; UTC observations are converted through America/Los_Angeles historical timezone rules. The initial high-flow median of 77 prompted tighter caps at each local high-fishable threshold and blowout. Missing measured temperatures on 6 days limited scoring to remaining inputs. Activity estimates conditional response. No direct Push or comparative migration timing is calibrated. Keep the existing river-level Gauge Read and Fishing Shape source boundaries.
+
+## 5. Species endpoints and passage chains — winter
+
+From River Forks the run approaches Winchester. Passage past the dam can support middle-river presence. The dam exclusion and Rock Creek gap remain outside access recommendations. The report ends below the fly area.
+## 10. Species/run records — winter
+
+| Decision | Winter corridor |
+|---|---|
+| Early approach label | River Forks / lower North Umpqua entry |
+| Calendar anchors | start 12-15 · beginningEnd 01-15 · peakStart 02-10 · peak 03-01 · peakEnd 03-15 · taperingEnd 03-24 · end 03-31 |
+
+| Run | Plan version | Beginning | Building early | Building established | Building broad | Peak | Tapering | Ending |
+|---|---|---|---|---|---|---|---|---|
+| Winter steelhead | north_umpqua-winter-zones-v1 | north_umpqua_lower_winchester | north_umpqua_middle_rock_creek | north_umpqua_middle_rock_creek | north_umpqua_middle_rock_creek | north_umpqua_lower_winchester, north_umpqua_middle_rock_creek | north_umpqua_middle_rock_creek | north_umpqua_middle_rock_creek |
+
+Contradiction search completed by/date — Codex, December 25, 2026. Checked current regulations and source boundaries against the historical fall scope.
+
+Independent falsification review by/date — Codex, December 25, 2026, separate automated checks of out-of-window dates, provider outages, extreme flows and species isolation. No additional human reviewer.
+
+### Activity tuning and fixed replay
+
+Scored 536 of 536 days with median 73 and p90 86. Controlled cold, favorable, gradual warming and swing comparisons passed. Exact normal and leap-year boundaries and provider outages were tested.
+
+| Stage | Block | Usable days | Samples | Min | p10 | Mean | Median | p90 | Max |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| beginning | early | 160 | 160 | 13 | 14 | 59.67 | 69 | 86 | 93 |
+| beginning | middle | 160 | 160 | 12 | 14 | 58.99 | 68 | 86 | 93 |
+| beginning | late | 160 | 160 | 12 | 14 | 59.32 | 69 | 86 | 93 |
+| building | early | 125 | 125 | 13 | 15 | 68.5 | 77 | 85 | 91 |
+| building | middle | 125 | 125 | 12 | 15 | 66.93 | 76 | 83 | 91 |
+| building | late | 125 | 125 | 13 | 15 | 67.37 | 76 | 83 | 91 |
+| peak | early | 171 | 171 | 13 | 39 | 70.45 | 79 | 87 | 91 |
+| peak | middle | 171 | 171 | 13 | 39 | 69.49 | 77 | 87 | 91 |
+| peak | late | 171 | 171 | 13 | 38 | 69.68 | 78 | 87 | 90 |
+| tapering | early | 45 | 45 | 14 | 14 | 59.24 | 66 | 79 | 84 |
+| tapering | middle | 45 | 45 | 13 | 14 | 58.53 | 66 | 79 | 83 |
+| tapering | late | 45 | 45 | 13 | 14 | 58.62 | 66 | 79 | 84 |
+| ending | early | 35 | 35 | 13 | 34 | 63.74 | 72 | 78 | 81 |
+| ending | middle | 35 | 35 | 13 | 33 | 63 | 70 | 78 | 80 |
+| ending | late | 35 | 35 | 13 | 33 | 63.34 | 72 | 77 | 81 |
+
+[Replay](../../../audits/river-run-north-umpqua-winter-steelhead-activity-replay.json) · [100 sampled dates](../../../audits/river-run-north-umpqua-winter-steelhead-review-100.csv) · [Phase record](../../../audits/river-run-winter-steelhead-expansion.md)
+
+| Iteration | Fields changed | Test and decision |
+|---|---|---|
+| north_umpqua-winter-steelhead-activity-v2 | Seasonal calendar, reach inputs, winter temperature and flow response | Retained after five-season replay and controlled comparisons. See linked score distributions and invariants. |
+
+## 12. Acceptance and release record — winter
+
+### Owner-review digest
+
+Direct public release authorized without a separate owner review. The subscriber report uses `north_umpqua-winter-return-v1`, `north_umpqua-winter-steelhead-activity-v2` and `north_umpqua_winter_steelhead-release-v1`. The coverage and access limits above apply to winter only. Both public client paths must show the same report and no extra Push signal. See the phase record for production results and rollback references.

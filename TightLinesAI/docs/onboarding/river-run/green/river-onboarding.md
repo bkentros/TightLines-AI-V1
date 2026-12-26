@@ -182,3 +182,7 @@ Full named-block results are retained in `docs/audits/river-run-green-chinook-we
 | 2026-09-01 | Building could retain the lower estuary/approach reach | V3 universally removes every Beginning reach from all Building phases and shifts Green/Duwamish recommendations to Auburn/upstream river water |
 
 Any new barrier status, emergency rule, station/datum change, Soos operation change, or material five-year return shift reopens the affected decision.
+
+## Winter steelhead decision · December 25, 2026
+
+Winter steelhead occur in the basin. Exclude this report from the current corridor. [Washington reach rules](https://app.leg.wa.gov/wac/default.aspx?cite=220-312-040) and current access limits inform the decision. Section 114 limits game fishing on the mapped lower sections to December 31 and closes the Highway 18 to Auburn–Black Diamond segment. The [WDFW emergency rule index](https://wdfw.wa.gov/fishing/regulations/emergency-rules/search) includes a rescission for the upper Green. That change does not establish January–spring access or a reliable contemporary December hatchery return. Revisit with reach-specific adult timing and an overlapping open season. Do not extrapolate fall salmon strength, access, or timing. No winter score, picker entry or access recommendation was released. Existing fall reports remain unchanged.

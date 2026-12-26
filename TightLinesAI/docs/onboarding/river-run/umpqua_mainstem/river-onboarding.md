@@ -6,7 +6,7 @@
 
 **Created:** 2026-09-29
 
-**Status:** `live`
+**Status:** `release_authorized`
 
 **Current completed pass:** Pass 4 — implementation, QA, and owner acceptance complete
 
@@ -642,7 +642,7 @@ Pass 4 hidden implementation`. Dossier status remains the normative
 | Owner-review fixtures | generated; review-mode QA passes |
 | Mobile contract | capability advertisement and picker size mapping complete |
 | Database migration | none; no migration file changed or added |
-| Deployment/build/public enablement | intentionally not performed |
+| Deployment/build/public enablement | Outside the initial fall implementation pass. Existing fall listings verified in December production. |
 
 **Pass 4 gate result:** `complete — hidden_implementation_ready`. The next
 step is owner review, followed by a separate release decision.
@@ -659,3 +659,63 @@ step is owner review, followed by a separate release decision.
 | 2024/2025 Chinook evidence conflicts with a stable-strength narrative | Run strength and regulations vary materially year to year | Conservative 6/10 ceiling, Medium confidence, adjacent-comparator test; never use one year as baseline | resolved in Pass 3 |
 | Recent Elkton temperature cannot support a seven-season scored replay | Live availability is newer than the flow record | Hydraulic-only Activity; measured temperature remains Gauge context with zero Activity/Push influence | resolved in Pass 3 |
 | Daily archives cannot prove historical four-hour Push events | Daily calibration and live detection have different resolution | Use daily data only for paired thresholds; direct-event controlled series must verify four-hour onset/persistence behavior | verified in Pass 4 QA |
+
+
+## Winter steelhead release · December 25, 2026
+
+This decision supersedes earlier winter deferrals. The user authorized direct public release of `umpqua_mainstem_winter_steelhead` without owner review. Keep existing fall runs separate.
+
+[ODFW Southwest](https://myodfw.com/recreation-report/fishing-report/southwest-zone) identifies early winter encounters on the mainstem. Begin with Winchester Bay orientation, then Elkton and the approach to River Forks. Stop there. Fork-specific fish counts and South Umpqua seasons do not establish mainstem abundance or access. Check tidewater and tributary-mouth rules independently.
+
+Model a separate winter entry from December 1 – March 31. Estimate a sectional maximum of 6/10 around February 1. These are seasonal estimates. The beginning shows approach direction, building shifts inland, peak spans the accepted corridor and the tail favors inland sections. Spot Finder retains 17 supported winter locations. Recheck closures, barriers, source coverage and access changes before extending any boundary.
+
+USGS 14321000 approved daily mean discharge, used only for umpqua_mainstem_middle_elkton. No measured-water series is accepted. A capped multi-day air-temperature pattern is used only as Limited proxy context and is never labeled water temperature. Open-Meteo archived hourly light, cloud, precipitation, and 2 m air temperature at umpqua_mainstem_elkton_weather; UTC observations are converted through America/Los_Angeles historical timezone rules. Limit confidence to Limited. Air is a proxy only. Activity estimates conditional response. No direct Push or comparative migration timing is calibrated. Keep the existing river-level Gauge Read and Fishing Shape source boundaries.
+
+### Winter run geography
+
+| Decision | Winter corridor |
+|---|---|
+| Early approach label | Umpqua Estuary / Winchester Bay |
+| Calendar anchors | start 12-01 · beginningEnd 12-20 · peakStart 01-15 · peak 02-01 · peakEnd 02-25 · taperingEnd 03-15 · end 03-31 |
+
+| Run | Plan version | Beginning | Building early | Building established | Building broad | Peak | Tapering | Ending |
+|---|---|---|---|---|---|---|---|---|
+| Winter steelhead | umpqua_mainstem-winter-zones-v1 | umpqua_mainstem_estuary_lower | umpqua_mainstem_middle_elkton | umpqua_mainstem_middle_elkton, umpqua_mainstem_upper_forks | umpqua_mainstem_middle_elkton, umpqua_mainstem_upper_forks | umpqua_mainstem_estuary_lower, umpqua_mainstem_middle_elkton, umpqua_mainstem_upper_forks | umpqua_mainstem_middle_elkton, umpqua_mainstem_upper_forks | umpqua_mainstem_middle_elkton, umpqua_mainstem_upper_forks |
+
+Contradiction search completed by/date — Codex, December 25, 2026. Checked current regulations and source boundaries against the historical fall scope.
+
+Independent falsification review by/date — Codex, December 25, 2026, separate automated checks of out-of-window dates, provider outages, extreme flows and species isolation. No additional human reviewer.
+
+### Activity tuning and fixed replay
+
+Scored 606 of 606 days with median 50 and p90 61. Controlled cold, favorable, gradual warming and swing comparisons passed. Exact normal and leap-year boundaries and provider outages were tested.
+
+| Stage | Block | Usable days | Samples | Min | p10 | Mean | Median | p90 | Max |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| beginning | early | 100 | 100 | 7 | 27 | 49.95 | 57 | 63 | 67 |
+| beginning | middle | 100 | 100 | 7 | 25 | 48.98 | 56 | 63 | 66 |
+| beginning | late | 100 | 100 | 7 | 25 | 49.26 | 57 | 63 | 66 |
+| building | early | 125 | 125 | 7 | 13 | 41.43 | 50 | 59 | 66 |
+| building | middle | 125 | 125 | 7 | 13 | 41.04 | 50 | 59 | 66 |
+| building | late | 125 | 125 | 7 | 13 | 41.13 | 50 | 59 | 66 |
+| peak | early | 210 | 210 | 7 | 13 | 41.81 | 46 | 61 | 66 |
+| peak | middle | 210 | 210 | 7 | 13 | 40.86 | 46 | 61 | 66 |
+| peak | late | 210 | 210 | 7 | 13 | 41.2 | 46 | 61 | 66 |
+| tapering | early | 91 | 91 | 7 | 13 | 41.04 | 50 | 61 | 64 |
+| tapering | middle | 91 | 91 | 7 | 13 | 40.64 | 51 | 60 | 64 |
+| tapering | late | 91 | 91 | 7 | 13 | 40.66 | 50 | 60 | 64 |
+| ending | early | 80 | 80 | 7 | 13 | 36.24 | 30 | 57 | 63 |
+| ending | middle | 80 | 80 | 7 | 13 | 35.85 | 30 | 57 | 63 |
+| ending | late | 80 | 80 | 7 | 13 | 35.79 | 30 | 57 | 63 |
+
+[Replay](../../../audits/river-run-umpqua-mainstem-winter-steelhead-activity-replay.json) · [100 sampled dates](../../../audits/river-run-umpqua-mainstem-winter-steelhead-review-100.csv) · [Phase record](../../../audits/river-run-winter-steelhead-expansion.md)
+
+| Iteration | Fields changed | Test and decision |
+|---|---|---|
+| umpqua_mainstem-winter-steelhead-activity-v1 | Seasonal calendar, reach inputs, winter temperature and flow response | Retained after five-season replay and controlled comparisons. See linked score distributions and invariants. |
+
+## 12. Acceptance and release record — winter
+
+### Owner-review digest
+
+Direct public release authorized without a separate owner review. The subscriber report uses `umpqua_mainstem-winter-return-v1`, `umpqua_mainstem-winter-steelhead-activity-v1` and `umpqua_mainstem_winter_steelhead-release-v1`. The coverage and access limits above apply to winter only. Both public client paths must show the same report and no extra Push signal. See the phase record for production results and rollback references.

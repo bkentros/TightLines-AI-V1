@@ -37,7 +37,6 @@ Deno.test("Every steelhead expansion candidate has one phase-specific release de
   assertEquals(
     remaining,
     new Set([
-      ...WINTER_PHASE_TWO.map((d) => d.river.riverId),
       ...Object.keys(WINTER_RESEARCH_HOLDS),
       "bois_brule",
     ]),
@@ -61,7 +60,7 @@ for (const document of docs) {
       );
       const result = validateRunProfile(run, river);
       assert(result.valid);
-      assertEquals(result.publicVisible, WINTER_PHASE_ONE.includes(document));
+      assert(result.publicVisible);
       assertEquals(run.push, undefined);
       assertEquals(run.conditionsSuggest, undefined);
       const reach = run.activity!.inputReach!;
@@ -200,7 +199,7 @@ Deno.test("five winter seasons reconcile to unique review dates and conservative
     assertEquals(report.rulesVersion, run.activity!.version);
     assertEquals(report.usableDays, report.expectedDays);
     assertEquals(report.reviewSampleSize, 100);
-    if (WINTER_PHASE_ONE.includes(document)) {
+    {
       assertEquals(report.auditVersion, run.publicAudit.auditVersion);
       assertEquals(report.stageBlocks.length, 15);
       for (const block of ["early", "middle", "late"]) {

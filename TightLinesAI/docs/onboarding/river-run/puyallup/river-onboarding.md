@@ -178,3 +178,7 @@ Full named-block results are retained in `docs/audits/river-run-puyallup-chinook
 | 2026-09-01 | Building could retain the lower mouth/approach reach | V3 universally removes every Beginning reach from all Building phases and shifts Puyallup recommendations to middle/upstream river water |
 
 Reopen for any emergency rule, Carbon/upstream sport-season change, Voights reporting change, USGS datum/sensor change, or authoritative Electron update that changes a claimed boundary.
+
+## Winter steelhead decision · December 25, 2026
+
+Winter steelhead occur in the basin. Exclude this report from the current corridor. [Washington reach rules](https://app.leg.wa.gov/wac/default.aspx?cite=220-312-040) and current access limits inform the decision. Section 205 ends the listed fisheries below Carbon in October. The January 15 endpoint begins upstream of Carbon, beyond the existing map. Revisit with verified upstream access, legal boundaries, adult return timing and a separate gauge assessment. Do not extrapolate fall salmon strength, access, or timing. No winter score, picker entry or access recommendation was released. Existing fall reports remain unchanged.

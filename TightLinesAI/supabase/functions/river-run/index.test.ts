@@ -1829,8 +1829,10 @@ Deno.test("owner-review catalog is admin-only and includes every released river"
   );
   assertEquals(
     washington.rivers.every(
-      (river: { runs: Array<{ species: string }> }) =>
-        river.runs.length === 2 &&
+      (river: { riverId: string; runs: Array<{ species: string }> }) =>
+        river.runs.length === (river.riverId === "cowlitz" ? 3 : 2) &&
+        river.runs.some((run) => run.species === "steelhead") ===
+          (river.riverId === "cowlitz") &&
         river.runs.some((run) => run.species === "chinook_salmon") &&
         river.runs.some((run) => run.species === "coho_salmon"),
     ),
@@ -3991,7 +3993,7 @@ Deno.test("thrown provider failures degrade to unavailable inputs", async () => 
   assertEquals(body.fishability.label, "Unavailable");
 });
 
-Deno.test("winter phase one is public while phase two requires supported owner access", async () => {
+Deno.test("both winter phases are public while review endpoints still require owner access", async () => {
   const clientCapabilities = "winter-steelhead-review-v1";
   const createAdminClient = () =>
     new MockClient({ email: "brandonkentros@icloud.com" });
@@ -4008,10 +4010,11 @@ Deno.test("winter phase one is public while phase two requires supported owner a
     "cowlitz",
   ];
   for (
-    const [path, capability, expected] of [
-      ["/rivers", clientCapabilities, false],
-      ["/review/rivers", "", false],
-      ["/review/rivers", clientCapabilities, true],
+    const [path, capability] of [
+      ["/rivers", clientCapabilities],
+      ["/rivers", ""],
+      ["/review/rivers", ""],
+      ["/review/rivers", clientCapabilities],
     ] as const
   ) {
     const response = await handleRiverRunRequest(
@@ -4023,7 +4026,7 @@ Deno.test("winter phase one is public while phase two requires supported owner a
     for (const id of ids) {
       assertEquals(
         body.includes(id + "_winter_steelhead"),
-        ids.indexOf(id) < 5 || expected,
+        true,
         id,
       );
     }
@@ -4116,6 +4119,55 @@ Deno.test("Phase 1 public release on both client paths preserves active fall rea
           ),
         );
       }
+    }
+  }
+});
+
+Deno.test("Phase 2 public subscriber snapshots work without review and retain corridor exclusions", async () => {
+  const now = new Date("2026-12-25T18:00:00Z");
+  for (
+    const clientCapabilities of [
+      "",
+      "river_run_umpqua_fall_v1,river-run-noaa-v1,river-turbidity-v1",
+    ]
+  ) {
+    const deps = {
+      publicEnabled: true,
+      now,
+      createAdminClient: () => new MockClient(),
+      weatherSnapshot: {},
+      gaugeObservations: [],
+      waterTemperatureObservationsBySource: {},
+      fetchFn: async () => new Response(null, { status: 503 }),
+    };
+    const catalog = await (await handleRiverRunRequestBase(
+      request("/rivers", { clientCapabilities }),
+      deps,
+    )).text();
+    for (const id of ["green", "puyallup", "bois_brule"]) {
+      assert(!catalog.includes(id + "_winter_steelhead"));
+    }
+    for (
+      const id of ["cowlitz", "clackamas", "north_umpqua", "umpqua_mainstem"]
+    ) {
+      const runId = id + "_winter_steelhead";
+      assert(catalog.includes(runId));
+      const response = await handleRiverRunRequestBase(
+        request(
+          "/snapshot?riverId=" + id + "&runId=" + runId +
+            "&presentationState=" + (id === "cowlitz" ? "WA" : "OR"),
+          { clientCapabilities },
+        ),
+        deps,
+      );
+      assertEquals(response.status, 200, id);
+      const body = await json(response);
+      assertEquals(body.accessTier, "angler");
+      assertEquals(body.runId, runId);
+      assert(body.runStage.winterEntry);
+      assert(body.fishInRiver.score > 0);
+      assertEquals(body.push.score, null);
+      assertEquals(body.activity.score, null);
     }
   }
 });
