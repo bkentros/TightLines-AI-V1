@@ -1,0 +1,19 @@
+{
+  "scopes": {
+    "../../../supabase/functions/_shared/howFishingEngine/analyzeSharedConditions.ts": {
+      "../../../supabase/functions/_shared/howFishingEngine/normalize/buildNormalized.ts": "./model.ts",
+      "../../../supabase/functions/_shared/howFishingEngine/score/scoreDay.ts": "./model.ts",
+      "../../../supabase/functions/_shared/howFishingEngine/timing/freshwaterWeatherRegime.ts": "./model.ts"
+    },
+    "../../../supabase/functions/_shared/howFishingEngine/runHowFishingReport.ts": {
+      "../../../supabase/functions/_shared/howFishingEngine/timing/freshwaterWeatherRegime.ts": "./model.ts"
+    },
+    "../../../supabase/functions/_shared/recommenderEngine/dailyPicks/drawDailyPicks.ts": {
+      "../../../supabase/functions/_shared/howFishingEngine/timing/freshwaterWeatherRegime.ts": "./model.ts"
+    },
+    "../replay.ts": {
+      "../../../supabase/functions/_shared/howFishingEngine/runHowFishingReport.ts": "./surface.ts",
+      "../../../supabase/functions/_shared/recommenderEngine/dailyPicks/runDailyPicksSurface.ts": "./surface.ts"
+    }
+  }
+}
