@@ -9,8 +9,11 @@ export function OpenWaterNotice(props: OpenWaterNoticeProps) {
 
   return (
     <View style={styles.row}>
-      <Ionicons accessible={false} name="information-circle-outline" size={15} color={paper.ink} />
-      <Text style={styles.caption}>Open water only · Does not account for ice fishing.</Text>
+      <Ionicons accessible={false} name="information-circle" size={17} color={paper.dashboardBlue} />
+      <Text style={styles.caption}>
+        <Text style={styles.label}>Open water only</Text>
+        {' · Does not account for ice fishing.'}
+      </Text>
     </View>
   );
 }
@@ -22,13 +25,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 5,
     marginTop: -5,
-    opacity: 0.76,
   },
   caption: {
     flexShrink: 1,
     color: paper.ink,
     fontFamily: paperFonts.body,
-    fontSize: 12,
-    lineHeight: 17,
+    fontSize: 13,
+    lineHeight: 18,
+    textAlign: 'center',
+  },
+  label: {
+    fontFamily: paperFonts.bodyBold,
   },
 });
