@@ -19,6 +19,7 @@ import {
 } from 'react-native';
 import { Image } from 'expo-image';
 import { RecommenderArtwork } from './RecommenderArtwork';
+import { OpenWaterNotice } from './OpenWaterNotice';
 import { Ionicons } from '@expo/vector-icons';
 import {
   paper,
@@ -783,6 +784,12 @@ export function RecommenderView({
             </View>
           </View>
         </View>
+
+        <OpenWaterNotice
+          context={result.context}
+          regionKey={result.region_key}
+          localDate={result.local_date}
+        />
 
         {hasChangeup ? (
           <SessionControls

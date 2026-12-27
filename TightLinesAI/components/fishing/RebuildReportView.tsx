@@ -22,6 +22,7 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
+import { OpenWaterNotice } from "./OpenWaterNotice";
 import { Ionicons } from "@expo/vector-icons";
 import type { PurchasesPackage } from "react-native-purchases";
 import {
@@ -716,6 +717,12 @@ export function RebuildReportView({
 
         <HeroMetaStrip report={report} />
       </View>
+
+      <OpenWaterNotice
+        context={report.context}
+        regionKey={report.location.region_key}
+        localDate={report.location.local_date}
+      />
 
       {isLimited
         ? (
