@@ -1,0 +1,10 @@
+{
+  "scopes": {
+    "../../supabase/functions/_shared/howFishingEngine/analyzeSharedConditions.ts": {
+      "../../supabase/functions/_shared/howFishingEngine/normalize/buildNormalized.ts": "./candidate.ts"
+    },
+    "../../supabase/functions/_shared/recommenderEngine/dailyPicks/drawDailyPicks.ts": {
+      "../../supabase/functions/_shared/howFishingEngine/timing/freshwaterWeatherRegime.ts": "./candidate.ts"
+    }
+  }
+}
