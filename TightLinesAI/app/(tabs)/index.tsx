@@ -717,11 +717,15 @@ export default function HomeScreen() {
       params.latitude = String(coords.lat);
       params.longitude = String(coords.lon);
       params.location_label = locationLabel;
+      const today = forecastDays?.find((day) => day.day_offset === 0);
+      if (today && forecastExpiresAtMs && forecastExpiresAtMs > Date.now()) {
+        params.local_date = today.date;
+      }
       const stateCode = regionStamp(locationLabel);
       if (/^[A-Z]{2}$/.test(stateCode)) params.state_code = stateCode;
     }
     router.push({ pathname: "/recommender", params });
-  }, [coords, locationLabel, router]);
+  }, [coords, locationLabel, router, forecastDays, forecastExpiresAtMs]);
 
   const handleWaterReadPress = useCallback(() => {
     hapticImpact(ImpactFeedbackStyle.Light);

@@ -68,6 +68,8 @@ import {
   mergeMeasuredWaterTempFields,
 } from "../lib/forecastScores";
 import { getEnvironment } from "../lib/env";
+import { OpenWaterNotice } from "../components/fishing/OpenWaterNotice";
+import { resolveRegionForCoordinates } from "../supabase/functions/_shared/howFishingEngine/context/resolveRegion";
 import { RecommenderView } from "../components/fishing/RecommenderView";
 import { RecommenderLoadingSkeleton } from "../components/fishing/RecommenderLoadingSkeleton";
 import { SubscribePrompt } from "../components/SubscribePrompt";
@@ -958,6 +960,7 @@ export default function RecommenderScreen() {
     latitude?: string;
     longitude?: string;
     location_label?: string;
+    local_date?: string;
     state_code?: string;
     species?: string;
     context?: string;
@@ -1047,6 +1050,30 @@ export default function RecommenderScreen() {
       });
     }
   }, [screenState, species, context]);
+
+  // Home supplies the fishing location's forecast date. Direct entries (e.g.
+  // the feature guide) can use the same cached snapshot as Generate Picks.
+  const [setupNotice, setSetupNotice] = useState<{
+    regionKey: string;
+    localDate: string;
+  } | null>(null);
+  useEffect(() => {
+    setSetupNotice(null);
+    if (!hasCoords || screenState !== "setup") return;
+    const { region_key: regionKey } = resolveRegionForCoordinates(lat, lon);
+    if (params.local_date) {
+      setSetupNotice({ regionKey, localDate: params.local_date });
+      return;
+    }
+    let active = true;
+    getForecastScores(lat, lon, { maxDayOffset: 0, includeSnapshotEnv: true })
+      .then((snapshot) => {
+        const localDate = snapshot?.forecast.find((day) => day.day_offset === 0)?.date;
+        if (active && localDate) setSetupNotice({ regionKey, localDate });
+      })
+      .catch(() => {}); // A missing date must never block the setup form.
+    return () => { active = false; };
+  }, [hasCoords, lat, lon, params.local_date, screenState]);
 
   // Resolve state code as soon as we have coords
   useEffect(() => {
@@ -1486,6 +1513,13 @@ export default function RecommenderScreen() {
                   for today.
                 </Text>
               </View>
+
+              {setupNotice && (context || availableContexts.length > 0) && (
+                <OpenWaterNotice
+                  {...setupNotice}
+                  context={context ?? availableContexts[0]}
+                />
+              )}
 
               {/* Location warning — only when no coords */}
               {!hasCoords && (
