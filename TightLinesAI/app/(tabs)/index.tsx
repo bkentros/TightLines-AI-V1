@@ -23,6 +23,7 @@
  *     `/how-fishing` and `/recommender` keep their existing deep-link contracts.
  */
 
+import { Image as ExpoImage } from "expo-image";
 import { homeEmblem } from "../../components/paper/homeEmblem";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -2119,10 +2120,13 @@ function BiteCtaWaveView() {
 
 function FinFindrEmblemView() {
   return (
-    <Image
+    <ExpoImage
       source={homeEmblem}
       style={styles.navLogo}
-      resizeMode="cover"
+      contentFit="contain"
+      cachePolicy="none"
+      recyclingKey="finfindr-home-emblem"
+      accessible={false}
     />
   );
 }
