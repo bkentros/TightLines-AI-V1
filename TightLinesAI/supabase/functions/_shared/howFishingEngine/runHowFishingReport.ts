@@ -1,4 +1,4 @@
-import { freshwaterWeatherRegime } from "./timing/freshwaterWeatherRegime.ts";
+import { freshwaterWeatherRegime, outlook } from "./winter/model.ts";
 import { DAYPART_BUCKET_RANGES } from "./timing/daypartHourly.ts";
 import type { DaypartFlags } from "./timing/timingTypes.ts";
 import { buildFreshwaterTimingPlan, remainingFreshwaterWindows } from "./timing/freshwaterWindows.ts";
@@ -52,7 +52,7 @@ function toSummaryFactor(
   };
 }
 
-export function runHowFishingReport(
+function report(
   req: SharedEngineRequest,
 ): HowsFishingReport {
   const analysis = analyzeSharedConditions(req);
@@ -219,4 +219,119 @@ export function runHowFishingReport(
       : buildDeterministicTimingInsight(baseReport),
     solunar_note: buildDeterministicSolunarNote(baseReport),
   };
+}
+
+export function runHowFishingReport(req: SharedEngineRequest) {
+  const r = report(req), w = outlook(req);
+  if (!w) return r;
+  const measured = w.water;
+  const restricted = w.flowStress > .5 || w.shock > .65;
+  const cautious = r.score < 65 || restricted;
+  const note = measured
+    ? `Water at ${w.gauge!.station} measured ${measured.value.toFixed(1)}°F.`
+    : w.sparse
+    ? "The recent temperature record is incomplete."
+    : w.lag > .55
+    ? (w.river
+      ? "A brief warm spell may have little effect on this reach."
+      : "The lake may still be cold after a brief warm spell.")
+    : w.cold > .55
+    ? "Recent cold favors a slower approach."
+    : "This estimate uses recent air temperatures.";
+  const flow = w.gauge?.disrupted
+    ? "Measured flow is high or rising quickly."
+    : w.gauge?.low
+    ? "Measured flow is below the local range."
+    : w.gauge?.stable
+    ? "Measured flow is steady within the local range."
+    : w.melt > .5
+    ? "A thaw and recent precipitation could increase runoff."
+    : "";
+  const caution = measured
+    ? "Water readings describe this location only."
+    : "Water temperature and ice cover are unconfirmed.";
+  const reason = r.freshwater_timing_plan?.storm
+    ? "Storms limit the available fishing windows."
+    : r.freshwater_timing_plan?.strong_wind
+    ? "Strong winds narrow the available windows."
+    : w.shock > .65
+    ? "Water temperature has shifted sharply."
+    : note;
+  r.summary_line = ["Open-water outlook.", reason, flow].filter(
+    Boolean,
+  ).join(" ");
+  r.reliability_note = [
+    r.reliability_note,
+    caution,
+    w.confidence === "limited" ? "Treat the estimate as tentative." : "",
+  ].filter(Boolean).join(" ");
+  if (w.confidence === "limited" && r.reliability === "high") {
+    r.reliability = "medium";
+  }
+  if (r.condition_context) {
+    r.condition_context.thermal_air_narration_plain = measured ? null : note;
+    // Unbound coastal sensor values must never appear as observed freshwater.
+    r.condition_context.environment_snapshot.measured_water_temp_f =
+      measured?.value ?? null;
+    r.condition_context.environment_snapshot.measured_water_temp_24h_ago_f =
+      measured?.prior ?? null;
+    r.condition_context.environment_snapshot.measured_water_temp_72h_ago_f =
+      null;
+    r.condition_context.environment_snapshot.measured_water_temp_source =
+      measured ? w.gauge!.station : null;
+  }
+  for (const f of [...r.drivers, ...r.suppressors]) {
+    if (f.variable === "temperature_condition") {
+      f.label = measured
+        ? note
+        : f.effect === "positive"
+        ? "Sustained air temperatures support the outlook."
+        : "Recent temperatures narrow the opportunity.";
+    }
+    if (f.variable === "runoff_flow_disruption") {
+      f.label = flow ||
+        (f.effect === "positive"
+          ? "Recent precipitation suggests limited runoff."
+          : "Recent precipitation suggests possible runoff disruption.");
+    }
+  }
+  // Keep specific storm, rain, wind and data-quality instructions ahead of seasonal tactics.
+  const preserveTip = req.environment.storm_risk_later_today ||
+    req.environment.heavy_rain_later_today || req.environment.rain_risk_later_today ||
+    ["strategy_visibility", "strategy_control", "strategy_data_limited"].includes(r.actionable_tip_tag ?? "");
+  if (!preserveTip) {
+    if (cautious) {
+      r.actionable_tip_tag = w.river
+        ? "strategy_water_movement"
+        : "strategy_patient_plan";
+      r.actionable_tip = w.river
+        ? restricted
+          ? "Check the current before choosing a spot. Focus on sheltered edges with less push."
+          : "Try a slower seam next to deeper water. Allow extra time for each drift."
+        : "Start along a deeper break. Pause between movements and change depth before speeding up.";
+    } else {
+      r.actionable_tip_tag = "strategy_field_plan";
+      r.actionable_tip = w.river
+        ? "Compare a current seam with the softer edge behind it. Repeat the drift that draws a response."
+        : "Check a depth change near cover. Vary the pause before switching spots.";
+    }
+  }
+  const plan = r.freshwater_timing_plan;
+  if (plan && req.environment.freshwater_timing_hours != null) {
+    const windows = remainingFreshwaterWindows(plan, 0);
+    r.timing_insight = windows.length
+      ? (cautious
+        ? "The highlighted periods are relative opportunities within a challenging day."
+        : "The highlighted periods have the strongest hourly support.")
+      : plan.forecast_gap || !plan.daylight_available
+      ? "Hourly coverage is too limited to select a window."
+      : "No clear best window.";
+    if (!windows.length) {
+      r.highlighted_periods = [false, false, false, false];
+      r.daypart_note = null;
+      r.daypart_preset = null;
+      r.timing_strength = "fair_default";
+    }
+  }
+  return r;
 }

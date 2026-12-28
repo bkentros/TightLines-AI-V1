@@ -1,12 +1,10 @@
-import { freshwaterDailyTimingSupport } from "./timing/freshwaterWeatherRegime.ts";
+import { buildSharedNormalizedOutput, freshwaterDailyTimingSupport, scoreDay } from "./winter/model.ts";
 import { isCoastalFamilyContext } from "./contracts/context.ts";
 import type {
   HowsFishingReport,
   SharedEngineRequest,
   SharedNormalizedOutput,
 } from "./contracts/mod.ts";
-import { buildSharedNormalizedOutput } from "./normalize/buildNormalized.ts";
-import { scoreDay } from "./score/scoreDay.ts";
 import {
   avoidHeatTimingApplies,
   deriveTemperatureMetabolicContext,

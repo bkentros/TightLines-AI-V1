@@ -1,3 +1,4 @@
+import { priorDays } from "../winter/history.ts";
 import { type FreshwaterTimingHour, isThunderstormCode } from "../timing/freshwaterWindows.ts";
 import { timestampedPressureHistory } from "./pressureHistory.ts";
 import type { EngineContext, SharedEngineRequest } from "../contracts/mod.ts";
@@ -679,6 +680,10 @@ export function buildSharedEngineRequestFromEnvData(
     local_timezone: localTimezone,
     context,
     environment: {
+      // Never copy client-supplied bindings, packets or derived history.
+      ...(Array.isArray(th) && Array.isArray(tl) && Number.isInteger(dayOffset) &&
+          dayOffset >= 0 && dayOffset <= 6 && th.length > 14 + dayOffset && tl.length > 14 + dayOffset
+        ? { priorMidpoints: priorDays(th, tl, dayOffset) } : {}),
       current_air_temp_f,
       daily_mean_air_temp_f,
       measured_water_temp_f: measuredWaterTempF,

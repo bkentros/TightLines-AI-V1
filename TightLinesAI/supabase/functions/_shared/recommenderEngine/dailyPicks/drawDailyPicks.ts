@@ -1,6 +1,6 @@
 import type { SharedEngineRequest } from "../../howFishingEngine/contracts/input.ts";
 import { smoothWeatherTransition } from "../../howFishingEngine/score/engineScoreMath.ts";
-import { freshwaterWeatherRegime } from "../../howFishingEngine/timing/freshwaterWeatherRegime.ts";
+import { freshwaterWeatherRegime } from "../../howFishingEngine/winter/model.ts";
 import { buildFreshwaterTimingPlan } from "../../howFishingEngine/timing/freshwaterWindows.ts";
 import { surfaceOpportunity } from "./surfaceOpportunity.ts";
 import type { RecommenderRequest } from "../contracts/input.ts";

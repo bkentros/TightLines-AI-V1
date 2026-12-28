@@ -17,6 +17,7 @@ export type SharedEngineRequest = {
   local_timezone: string;
   context: EngineContext;
   environment: {
+    priorMidpoints?: readonly (number | null)[];
     current_air_temp_f?: number | null;
     daily_mean_air_temp_f?: number | null;
     measured_water_temp_f?: number | null;

@@ -1,8 +1,9 @@
+import { outlook } from "../../howFishingEngine/winter/model.ts";
 import { seasonalBracket } from "../../howFishingEngine/config/seasonalInterpolation.ts";
 import { smoothWeatherTransition } from "../../howFishingEngine/score/engineScoreMath.ts";
 import type { SharedConditionAnalysis } from "../../howFishingEngine/analyzeSharedConditions.ts";
 import type { RecommenderRequest } from "../contracts/input.ts";
-import { analyzeRecommenderConditions } from "../sharedAnalysis.ts";
+import { analyzeRecommenderConditions, buildSharedEngineRequestForRecommender } from "../sharedAnalysis.ts";
 import { resolveDailyPicksSeasonalRow } from "./resolveDailyPicksSeasonalRow.ts";
 import { runDailyPicksEngine } from "./runDailyPicksEngine.ts";
 import {
@@ -11,7 +12,7 @@ import {
 } from "./shapeDailyPicksResponse.ts";
 import type { DailyPicksVariant } from "./selectDailyPicks.ts";
 
-export function runDailyPicksSurface(
+function picks(
   req: RecommenderRequest,
   options: {
     seed: string;
@@ -58,4 +59,44 @@ export function runDailyPicksSurface(
     result,
     seed: options.seed,
   });
+}
+
+export function runDailyPicksSurface(...args: Parameters<typeof picks>) {
+  const r = picks(...args);
+  const w = outlook(buildSharedEngineRequestForRecommender(args[0]));
+  if (!w) return r;
+  const summary = r.scenario_summary;
+  if (w.confidence === "limited" && summary.confidence === "high") {
+    summary.confidence = "medium";
+  }
+  const limited = summary.activity_level === "suppressed" || w.cold > .65 ||
+    w.flowStress > .5;
+  if (limited) {
+    for (const p of Object.values(r.picks)) {
+      if (p.is_surface) {
+        p.why_chosen =
+          "Keep this as a backup for visible surface feeding during a supported window.";
+        continue;
+      }
+      const zone = p.column === "bottom"
+        ? "near the bottom"
+        : p.column === "mid"
+        ? "at mid-depth"
+        : "above the cover";
+      const location = w.river
+        ? "along a slower current seam"
+        : "along a depth change";
+      const purpose = p.primary_pace === "slow"
+        ? "keeps the presentation in reach longer"
+        : p.primary_pace === "fast"
+        ? "can test for a short reaction bite"
+        : "helps you check for following fish";
+      p.why_chosen = `${p.display_name} ${purpose} ${zone} ${location}.`;
+      // Keep the actual retrieve instructions and species-specific profile.
+      p.how_to_fish += w.river
+        ? " Try a short pass along the slower edge first."
+        : " Compare two depths before changing spots.";
+    }
+  }
+  return r;
 }

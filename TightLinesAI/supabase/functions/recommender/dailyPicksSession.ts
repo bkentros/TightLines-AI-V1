@@ -1,3 +1,4 @@
+import { season } from "../_shared/howFishingEngine/winter/history.ts";
 import { DAILY_PICKS_SELECTION_MODEL_VERSION } from "../_shared/dailyPicksSelectionVersion.ts";
 import { CONDITION_MODEL_VERSION } from "../_shared/conditionModelVersion.ts";
 import { nextMidnightInTimeZoneMs } from "../../../lib/forecastSnapshot.ts";
@@ -31,6 +32,7 @@ export type DailyPicksRecommendationSession = {
 export type DailyPicksSessionResponse = DailyPicksFutureResponse & {
   condition_model_version?: string;
   selection_model_version?: string;
+  winter_revision?: number;
   generated_at: string;
   cache_expires_at: string;
   recommendation_session: DailyPicksRecommendationSession;
@@ -264,6 +266,7 @@ function keyFromRow(row: SessionRow): SessionKey {
 }
 
 async function upgradeSession(args: {
+  winter: boolean;
   supabase: SupabaseLike;
   row: SessionRow;
   generatedAt: string;
@@ -273,6 +276,7 @@ async function upgradeSession(args: {
 }): Promise<SessionRow> {
   let row = args.row;
   const isCurrent = (response: DailyPicksSessionResponse) =>
+    (!args.winter || response.winter_revision === 1) &&
     response.condition_model_version === CONDITION_MODEL_VERSION &&
     response.selection_model_version === DAILY_PICKS_SELECTION_MODEL_VERSION;
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -413,6 +417,7 @@ export async function resolveDailyPicksSession(args: {
   result: DailyPicksSessionResponse;
   generatedVariant: DailyPicksVariant | null;
 }> {
+  const winter = !!season(args.req.location.local_date, args.req.location.region_key)?.share;
   let key = buildSessionKey({ userId: args.userId, req: args.req });
   let existing = await readSession({ supabase: args.supabase, key });
   const now = args.now ?? new Date();
@@ -437,12 +442,14 @@ export async function resolveDailyPicksSession(args: {
     options,
   ) => ({
     ...await generateRaw(variant, options),
+    ...(winter ? { winter_revision: 1 } : {}),
     condition_model_version: CONDITION_MODEL_VERSION,
     selection_model_version: DAILY_PICKS_SELECTION_MODEL_VERSION,
   });
 
   if (existing) {
     existing = await upgradeSession({
+      winter,
       supabase: args.supabase,
       row: existing,
       generatedAt,
@@ -482,6 +489,7 @@ export async function resolveDailyPicksSession(args: {
       });
       if (racedExisting) {
         racedExisting = await upgradeSession({
+          winter,
           supabase: args.supabase,
           row: racedExisting,
           generatedAt,
@@ -547,6 +555,7 @@ export async function resolveDailyPicksSession(args: {
     });
     if (racedExisting) {
       racedExisting = await upgradeSession({
+        winter,
         supabase: args.supabase,
         row: racedExisting,
         generatedAt,

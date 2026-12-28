@@ -1,3 +1,4 @@
+import { outlook } from "../_shared/howFishingEngine/winter/model.ts";
 import { nextMidnightInTimeZoneMs } from "../../../lib/forecastSnapshot.ts";
 /**
  * how-fishing — Supabase Edge Function
@@ -370,7 +371,7 @@ Deno.serve(async (req: Request) => {
     const report = runHowFishingReport(sharedReq);
     const surfaced: HowsFishingReport = {
       ...report,
-      summary_line:
+      summary_line: outlook(sharedReq) ? report.summary_line :
         normalizeSurfaceText(buildEngineLedSummaryLine(report, locationName)) ??
           report.summary_line,
       actionable_tip: normalizeSurfaceText(report.actionable_tip) ??
